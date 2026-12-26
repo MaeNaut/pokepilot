@@ -289,7 +289,7 @@ describe("AI model evaluation request parity", () => {
     );
   });
 
-  it("builds recommendation cases from a genuinely empty production slot", async () => {
+  it.each(["en", "ko"] as const)("builds %s recommendation cases from a genuinely empty production slot", async locale => {
     const fixture = aiTeamFixtures[0];
     const dependencies = createFixtureDependencies(fixture);
     const removedPokemon = parseShowdownTeam(fixture.showdownText)[0];
@@ -299,6 +299,7 @@ describe("AI model evaluation request parity", () => {
       0,
       {
         ...dependencies,
+        locale,
         createRecommendationCandidates: async ({ options, occupiedSpeciesKeys }) => {
           const option = options.find((candidate) => candidate.id === removedPokemonId);
 
@@ -357,6 +358,8 @@ describe("AI model evaluation request parity", () => {
     );
 
     expect(evaluationCase.fixtureId).toBe("recommendation-regression");
+    expect(evaluationCase.request.locale).toBe(locale);
+    if (locale === "en") expect(evaluationCase.request.recommendationCandidates[0].displayName).not.toMatch(/[가-힣]/u);
     expect(evaluationCase.request.scope).toBe("recommendation");
     expect(evaluationCase.request.selectedSlot).toBe(0);
     expect(evaluationCase.request.sets).toHaveLength(5);

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { expandModelInput } from "../src/test/expandPokePilotModelInput";
 import { defaultEvs } from "../src/data/natures";
 import type { CopilotAnalysisRequest, CopilotSetOptimizationCandidateSnapshot } from "../src/utils/copilotContracts";
 import { createCopilotAnalysisRequest } from "../src/utils/copilotRequestBuilder";
@@ -6,6 +7,7 @@ import { createEmptyBuildState } from "../src/utils/teamBuildState";
 import { createTeamAnalysisContext } from "../src/utils/teamAnalysisContext";
 import { createDefaultCalculatorField } from "../src/calculator/calculatorViewModel";
 import { serializePokePilotModelRequest } from "./pokepilotModelInput";
+import { createPokePilotPromptParts } from "./pokepilotPromptParts";
 
 function createRequest(scope: CopilotAnalysisRequest["scope"] = "team") {
   const team = Array.from({ length: 6 }, (_, index) => ({
@@ -72,35 +74,110 @@ function createSampleRequest() {
   return request;
 }
 
-function expandModelInput(text: string, stripOwnerMechanics = true): unknown {
-  const { sharedData = {}, ...request } = JSON.parse(text);
-  function expand(value: unknown): unknown {
-    if (Array.isArray(value)) return value.map(expand);
-    if (value !== null && typeof value === "object") {
-      if ("dataRef" in value) {
-        expect(Object.keys(value)).toEqual(["dataRef"]);
-        const entry = sharedData[String(value.dataRef)];
-        expect(entry).toBeDefined();
-        expect(entry).not.toHaveProperty("dataRef");
-        return entry;
-      }
-      return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, expand(entry)]));
-    }
-    return value;
-  }
-  const expanded = expand(request) as { sets: Array<Record<string, unknown>> };
-  if (stripOwnerMechanics) {
-    for (const set of expanded.sets) {
-      delete set.mechanics;
-      if (set.megaEvolution && typeof set.megaEvolution === "object") {
-        delete (set.megaEvolution as Record<string, unknown>).mechanics;
-      }
-    }
-  }
-  return expanded;
-}
+describe("contextual mechanic checks", () => {
+  it("keeps conditional checks out of the cache prefix and never interpolates team labels", () => {
+    const request = createRequest();
+    const initial = createPokePilotPromptParts(request);
+    request.teamName = "private team label";
+    request.sets[0].ability = "Sand Stream";
+    request.sets[1].item = "Focus Sash";
+    const prompt = createPokePilotPromptParts(request);
+    expect(prompt.common).toBe(initial.common);
+    expect(prompt.scope).toBe(initial.scope);
+    expect(prompt.locale).toContain("Focus Sash holder");
+    expect(prompt.locale).not.toContain(request.teamName);
+    request.scope = "recommendation";
+    expect(createPokePilotPromptParts(request).locale).not.toContain("Focus Sash holder");
+  });
+
+  it("requires both sides of a Commander interaction and a relevant Doubles subject", () => {
+    const request = createRequest("pokemon");
+    request.battleFormat = "doubles";
+    request.sets[0].ability = "Commander";
+    const hasCheck = () => createPokePilotPromptParts(request).locale.includes("Order Up");
+    expect(hasCheck()).toBe(false);
+    request.sets[0].moves[0].id = "orderup";
+    expect(hasCheck()).toBe(false);
+    request.sets[0].moves[0].id = "protect";
+    request.sets[1].moves[0].id = "orderup";
+    expect(hasCheck()).toBe(true);
+    request.selectedSlot = 1;
+    expect(hasCheck()).toBe(true);
+    request.selectedSlot = 2;
+    expect(hasCheck()).toBe(false);
+    request.sets = request.sets.slice(0, 2);
+    expect(hasCheck()).toBe(false);
+    request.scope = "team";
+    request.battleFormat = "singles";
+    expect(hasCheck()).toBe(false);
+  });
+
+  it("keeps incidental weather out of the opening and scopes allied hits to Doubles", () => {
+    const request = createRequest("team");
+    request.battleFormat = "doubles";
+    request.sets[0].ability = "Snow Warning";
+    request.sets[1].moves[0].id = "ragefist";
+    const hints = () => createPokePilotPromptParts(request).locale;
+    expect(hints()).toContain("Rage Fist");
+    expect(hints()).not.toContain("actual setters");
+    request.battleFormat = "singles";
+    expect(hints()).not.toContain("Rage Fist");
+    request.sets[2].moves[0].id = "raindance";
+    expect(hints()).toContain("actual setters");
+  });
+
+  it("checks weather beneficiaries across teammates without turning a sample into a team report", () => {
+    const request = createRequest("pokemon");
+    const hints = () => createPokePilotPromptParts(request).locale;
+    request.sets[0].ability = "Drizzle";
+    expect(hints()).not.toContain("Electro Shot");
+    request.sets[1].moves[0].id = "electroshot";
+    expect(hints()).toContain("Electro Shot");
+    request.sets[2].ability = "Drought";
+    expect(hints()).toContain("actual setters");
+    request.selectedSlot = 3;
+    expect(hints()).not.toContain("actual setters");
+    request.selectedSlot = 0;
+    request.scope = "optimization";
+    expect(hints()).not.toContain("actual setters");
+  });
+
+  it("does not transfer a teammate's conversion ability to an unrelated attack", () => {
+    const request = createRequest("pokemon");
+    const [selected, partner] = request.sets;
+    selected.moves[0] = { ...selected.moves[0], id: "round", category: "special" };
+    partner.ability = "Pixilate";
+    const hasCheck = () => createPokePilotPromptParts(request).locale.includes("transformed attack");
+    expect(hasCheck()).toBe(false);
+    partner.moves[0] = { ...selected.moves[0], id: "hypervoice" };
+    expect(hasCheck()).toBe(false);
+    partner.moves[0].id = "round";
+    expect(hasCheck()).toBe(true);
+  });
+});
 
 describe("model input sharing", () => {
+  it("separates a non-leading subject from a teammate's move even with holes in the roster", () => {
+    const request = createRequest("pokemon");
+    request.sets = [request.sets[0], request.sets[4]];
+    request.selectedSlot = 4;
+    const [partner, target] = request.sets;
+    partner.moves[0] = { ...partner.moves[0], id: "electroshot", displayName: "Electro Shot" };
+    target.defensiveProfile.immunities = [{ type: "ground", cause: "typing" }];
+    const original = structuredClone(request);
+    const { text } = serializePokePilotModelRequest(request);
+    const data = JSON.parse(text);
+    expect(data.analysisTarget).toMatchObject({
+      slotIndex: 4, pokemonId: target.pokemonId, displayName: target.displayName,
+      selectedMoves: ["Protect"], immuneTo: ["ground"],
+    });
+    expect(data.currentTeammates).toMatchObject([{ slotIndex: 0, selectedMoves: ["Electro Shot"] }]);
+    expect(expandModelInput(text)).toEqual(original);
+    expect(request).toEqual(original);
+    request.selectedSlot = 3;
+    expect(JSON.parse(serializePokePilotModelRequest(request).text).analysisTarget).toBeNull();
+  });
+
   it.each(["team", "pokemon", "recommendation", "optimization", "matchup"] as const)("uses the same owner links for the %s scope", scope => {
     const request = createRequest(scope);
     const result = serializePokePilotModelRequest(request);
@@ -259,9 +336,26 @@ describe("model input sharing", () => {
         amplifiesTeamThreats: [], addsUnansweredWeaknesses: [], coversTypes: [],
         roleContributions: [], roleRedundancies: [], conceptSynergies: [], conflicts: [] },
     }));
+    const [ghost, fire] = request.recommendationCandidates;
+    ghost.types = ["fire", "ghost"];
+    ghost.fit.resistsTeamThreats = ["fighting", "ice", "normal", "water"];
+    fire.types = ["steel"];
+    fire.commonSet!.ability = "Flash Fire";
+    fire.fit.resistsTeamThreats = ["fire", "ice"];
+    const original = structuredClone(request);
     const result = serializePokePilotModelRequest(request);
+    const [first, second] = JSON.parse(result.text).recommendationCandidates;
+    expect(first.fit).not.toHaveProperty("resistsTeamThreats");
+    expect(first.fit.teamThreatDefense).toEqual([
+      { type: "fighting", relation: "immune" }, { type: "ice", relation: "resists" },
+      { type: "normal", relation: "immune" }, { type: "water", relation: "unsupported" },
+    ]);
+    expect(second.fit.teamThreatDefense).toEqual([
+      { type: "fire", relation: "immune" }, { type: "ice", relation: "resists" },
+    ]);
     expect(result.instructions).not.toBe("");
-    expect(expandModelInput(result.text)).toEqual(request);
+    expect(expandModelInput(result.text)).toEqual(original);
+    expect(request).toEqual(original);
     expect(JSON.stringify(JSON.parse(result.text).sharedData)).toContain(
       "recommendation-target",
     );
@@ -271,6 +365,78 @@ describe("model input sharing", () => {
     expect(JSON.stringify(JSON.parse(result.text).sharedData)).toContain("usage-move");
     expect(JSON.stringify(JSON.parse(result.text).sharedData)).toContain("usage-item");
     expect(JSON.stringify(JSON.parse(result.text).sharedData)).toContain("usage-spread");
+  });
+
+  it("packs only uniform rows and preserves slot direction, duplicate pairs, zeros and immunity", () => {
+    const request = createRequest();
+    const tactics = request.tactics!;
+    tactics.defensiveCoverage = Array.from({ length: 8 }, (_, i) => ({
+      protectedSlotIndex: i % 2, defenderSlotIndex: 5, type: "ground", relation: i % 2 ? "immune" : "resists",
+    }));
+    tactics.unconditionalSpeedOrder = Array.from({ length: 5 }, (_, i) => ({
+      fasterSlotIndex: 0, slowerSlotIndex: i + 1,
+    }));
+    const original = structuredClone(request);
+    const result = serializePokePilotModelRequest(request);
+    expect(result.instructions).toContain("columns");
+    const packed = JSON.parse(result.text);
+    expect(packed.tactics.defensiveCoverage.rows[1]).toEqual([1, 5, "ground", "immune"]);
+    expect(packed.tactics.unconditionalSpeedOrder.rows[4]).toEqual([0, 5]);
+    expect(packed.diagnostics.defensiveMatchups.rows).toHaveLength(18);
+    expect(expandModelInput(result.text)).toEqual(original);
+    expect(request).toEqual(original);
+
+    Object.assign(tactics.defensiveCoverage[2], { futureFlag: true });
+    tactics.unconditionalSpeedOrder.length = 1;
+    const fallback = JSON.parse(serializePokePilotModelRequest(request).text);
+    expect(fallback.tactics.defensiveCoverage).toEqual(tactics.defensiveCoverage);
+    expect(fallback.tactics.unconditionalSpeedOrder).toEqual(tactics.unconditionalSpeedOrder);
+  });
+
+  it("flags new investment only when a general sample can change a zero allocation", () => {
+    const request = createSampleRequest();
+    const plan = request.optimization!;
+    const flagsZero = () => createPokePilotPromptParts(request).locale.includes("Current investment is zero");
+    plan.mode = "general";
+    expect(flagsZero()).toBe(false);
+    plan.candidates[1].evs.attack = 32;
+    plan.candidates[1].evTotal = 32;
+    expect(flagsZero()).toBe(true);
+    plan.currentBuild.evs.hp = 1;
+    expect(flagsZero()).toBe(false);
+  });
+
+  it("keeps the spread, final stats and changes distinct on general set variants", () => {
+    const request = createSampleRequest();
+    const plan = request.optimization!;
+    plan.mode = "general";
+    plan.candidates[1].evs.attack = 32;
+    plan.candidates[2].statPointChanges.attack = -2;
+    plan.candidates[3].finalStats.attack = 134;
+    const { text } = serializePokePilotModelRequest(request);
+    const current = JSON.parse(text).optimization.candidates[0];
+    expect(current.evs.dataRef).toMatch(/^spread/);
+    expect(current.finalStats.dataRef).toMatch(/^stats/);
+    expect(current.statPointChanges.dataRef).toMatch(/^point-change/);
+    expect(current.generalEvidence.dataRef).toMatch(/^variant/);
+    expect(expandModelInput(text)).toEqual(request);
+  });
+
+  it.each(["general", "matchup"] as const)("separates point and actual stat deltas in %s mode", mode => {
+    const request = createSampleRequest();
+    const plan = request.optimization!;
+    plan.mode = mode;
+    const candidate = plan.candidates[1];
+    Object.assign(plan.currentBuild.finalStats, { specialAttack: 144, speed: 167, attack: 174 });
+    Object.assign(candidate.finalStats, { specialAttack: 130, speed: 167, attack: 193 });
+    candidate.statPointChanges.attack = 2;
+    const original = structuredClone(request);
+    const { text } = serializePokePilotModelRequest(request);
+    const result = JSON.parse(text).optimization.candidates[1];
+    expect(result.statPointChanges.attack).toBe(2);
+    expect(result.finalStatChanges).toEqual({ specialAttack: "144 -> 130", attack: "174 -> 193" });
+    expect(expandModelInput(text)).toEqual(original);
+    expect(request).toEqual(original);
   });
 
   it("leaves a small or unshared request byte-for-byte unchanged", () => {
@@ -294,6 +460,7 @@ describe("model input sharing", () => {
         immunities: [{ type: "ground", cause: "ability" }] },
     };
     const result = serializePokePilotModelRequest(request);
+    expect(JSON.parse(result.text).currentTeam[0].immuneTo).not.toContain("ground");
     expect(result.instructions).not.toBe("");
     expect(expandModelInput(result.text)).toEqual(request);
   });

@@ -1,7 +1,7 @@
 # PokePilot Technical Notes
 
 > Architecture in this revision, 2026-11-16: Cloudflare Workers
-> with D1, Durable Objects, Google OAuth, and Regulation M-C data. See
+> with D1, Durable Objects, Google OAuth, and Regulation M-D data. See
 > `docs/ANALYSIS_OPERATIONS.md` for migration rollout status. Detailed M-B
 > data experiments and early persistence alternatives below are retained as
 > implementation history unless a later section explicitly supersedes them.
@@ -499,7 +499,7 @@ Desktop UX decisions after the wide-builder layout change:
 - Account preferences synchronize only language, theme, default battle format,
   tutorial completion, and the latest analysis tab/model/reasoning choice. Current app mode, selected slots, open panels,
   last-opened team, unsaved drafts, and data caches deliberately remain local.
-- Do not store PokeAPI caches, generated Showdown catalogs, M-C legality data,
+- Do not store PokeAPI caches, generated Showdown catalogs, M-D legality data,
   complete usage snapshots, unlimited calculator history, raw chat transcripts, or
   unbounded model output in user-owned D1 rows.
 - Showdown text, calculated stats, validity, diagnostics, and PokePilot request
@@ -586,8 +586,8 @@ Desktop UX decisions after the wide-builder layout change:
 
 ## Regulation Target
 
-The active competitive target is Pokemon Champions Regulation M-C. The current
-implementation uses Pokemon Showdown data as the M-C legality source for:
+The active competitive target is Pokemon Champions Regulation M-D. The current
+implementation uses Pokemon Showdown data as the M-D legality source for:
 
 - legal Pokemon
 - legal items
@@ -748,6 +748,18 @@ contract. Failed requests no longer generate a rules-based replacement:
   then strips the audit before returning the public analysis. Pokemon-scope
   validation also cross-checks public exact-weakness coverage prose and negative
   "no teammate covers this type" claims against every current defensive profile.
+- After auditing the original response, v117 derives up to two defensive
+  matchups from the submitted profiles, separately identifying changed Mega
+  states on the selected Pokemon. Candidate notes use the common ability and
+  actual types. These are type relations, not switch-in or damage guarantees.
+  Sample headings compare the exact candidate with its submitted baseline.
+  The card shows allocated points separately from final stats. Meta cards
+  without set-current can use consistent saved deltas; never use the live editor
+  as a historical baseline. The v2 history contract is unchanged.
+- The renderer only corrects narrowly matched, unambiguous prose conflicts.
+  It does not transfer facts between owners, mark prose verified, remove
+  audit warnings, run a second model call or rewrite stored narratives.
+  See [offline replay](docs/AI_MODEL_EVALUATION.md) for the scope and limits.
 - Production review keeps a structurally valid, correctly scoped public AI
   analysis when only private grounding is incomplete. It removes unknown or
   duplicate actionable candidates, repairs deterministic optimization wording,

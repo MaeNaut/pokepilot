@@ -12,6 +12,7 @@ import {
   validateCopilotStrategyAuditForRequest,
 } from "../src/utils/copilotStrategyAudit.js";
 import { isRecord } from "../src/utils/typeGuards.js";
+import { composePokePilotAnalysis } from "./pokepilotAnalysisCopy.js";
 
 function invalidAnalysis(message: string): Error & { code: "AI_INVALID_RESPONSE" } {
   return Object.assign(new Error(message), { code: "AI_INVALID_RESPONSE" as const });
@@ -91,7 +92,7 @@ function inspectAudit(output: unknown, request: CopilotAnalysisRequest, analysis
   };
 }
 
-/** Strict structural/audit evaluation, not a factual-accuracy certification. Never rewrites prose. */
+/** Strict structural/audit evaluation precedes the same rendering used for delivery. */
 export function validateHostedCopilotAnalysis(output: unknown, request: CopilotAnalysisRequest): CopilotModelOutput {
   const validation = validateCopilotGroundedModelOutput(output);
   if (!validation.success || validation.data.analysis.scope !== request.scope) {
@@ -101,7 +102,7 @@ export function validateHostedCopilotAnalysis(output: unknown, request: CopilotA
   validateRecommendationIds(analysis, request);
   const audit = inspectAudit(output, request, analysis);
   if (audit.auditErrors.length) throw invalidAnalysis("Hosted analysis returned an invalid response.");
-  return analysis;
+  return composePokePilotAnalysis(analysis, request);
 }
 
 export type ReviewedHostedCopilotAnalysis = {
@@ -110,7 +111,7 @@ export type ReviewedHostedCopilotAnalysis = {
   diagnostics: HostedAnalysisDiagnostics;
 };
 
-/** Keep renderable prose unchanged; only invalid or duplicate action cards may be removed. */
+/** Only invalid or duplicate action cards may be removed. Never repair an audit using rendered text. */
 export function reviewHostedCopilotAnalysis(output: unknown, request: CopilotAnalysisRequest): ReviewedHostedCopilotAnalysis {
   const publicOutput = isRecord(output) && "analysis" in output ? output.analysis : output;
   const validation = validateCopilotModelOutput(publicOutput);
@@ -124,7 +125,7 @@ export function reviewHostedCopilotAnalysis(output: unknown, request: CopilotAna
   if (recovered.adjusted) warnings.add("recommendations-adjusted");
   if (audit.auditErrors.length) warnings.add("grounding-incomplete");
   return {
-    analysis: recovered.analysis,
+    analysis: composePokePilotAnalysis(recovered.analysis, request),
     qualityWarnings: [...warnings],
     diagnostics: {
       ...audit,

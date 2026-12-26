@@ -5,6 +5,12 @@ import {
 } from "./pokepilotPrompts";
 
 describe("PokePilot matchup prompt", () => {
+  it("delegates type and point descriptions to the app while retaining tactical reasoning", () => {
+    expect(pokepilotCommonInstructions).toContain("The app renders defensive matchups");
+    expect(getPokePilotScopeInstructions("optimization")).toContain("Do not narrate allocations");
+    expect(getPokePilotScopeInstructions("matchup")).toContain("leave Stat Point changes to the app");
+  });
+
   it("keeps candidate Mega conditions and evidence separate from the current state", () => {
     const instructions = getPokePilotScopeInstructions("recommendation");
     expect(instructions).toContain("candidate.megaEvolution is a separate possible state");

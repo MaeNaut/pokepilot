@@ -1,8 +1,192 @@
 # PokePilot Model Evaluation
 
+## Luna low: structured inputs vs v116 with calculated copy (December 26, 2026)
+
+**Decision: keep v118 locally for evaluation.** Naming the subject and
+separating immunities helped on known cases. Do not treat audit improvements
+as a win for every scope, especially sample recommendations.
+
+[New calls and v116 replay metrics](evaluations/md-luna-low-v118-2026-12-26.csv)
+use the same 30 M-D inputs, two rounds, language, rules, model and output
+schema as the [previous comparison](evaluations/md-luna-low-v116-v117-2026-12-26.csv).
+No matchup calls. For v116 + copy we ran the v117 display code on the **same
+60 saved v116 outputs**. This changes neither provider cost nor model behavior.
+It added 40 summaries, 18 candidate notes and four sample titles without
+repairing any prose or changing recommendation IDs, order or audit results.
+The v117 comparison also reuses the 60 previous calls. v118 has 52 fresh
+team, Pokemon and recommendation calls plus eight fresh calls for the selected
+sample format. All 60 prompt hashes match the final builder. Versions were
+not interleaved this time; cache, timing and generation noise can differ.
+
+| Per 60 results | v116 + copy | v117 | v118 |
+| --- | ---: | ---: | ---: |
+| Calls flagged before / after audit normalization | 16 / 12 | 8 / 6 | 9 / 4 |
+| Individual errors after normalization | 16 | 16 | 6 |
+| Team / Pokemon / recommendation / sample calls flagged | 8 / 4 / 0 / 0 | 3 / 3 / 0 / 0 | 2 / 2 / 0 / 0 |
+| Tactical keyword groups found (not correctness) | 47/50 | 47/50 | 48/50 |
+| Selected Pokemon title matches | 14/14 | 13/14 | 14/14 |
+| Retained / supplied cards | 121/121 | 117/117 | 123/123 |
+| Calculated type entries matching recomputed profiles | 312/312 | 312/312 | 314/314 |
+| Mean input / output tokens | 18,501 / 1,497 | 18,496 / 1,554 | 18,914 / 1,518 |
+| Median / mean elapsed seconds | 12.84 / 11.76 | 12.84 / 12.66 | 12.09 / 12.19 |
+| Estimated USD with cache | 0.128286 | 0.129996 | 0.131689 |
+| Estimated USD without cache | 0.155903 | 0.157590 | 0.159037 |
+
+- Against v116 + copy, ten pairs lost a warning and two gained one. All four
+  v118 warnings came in round two. Mean input grew 413 tokens; estimated
+  spend rose 2.65%. Median time fell, but only 27/60 pairs were faster.
+- The current owner index ties each selected move and defense to its user,
+  separate from projected Mega forms. Both v118 Korean Pelipper runs named
+  Archaludon as the Electro Shot user, matching v116 and fixing the two v117
+  misses. Both v118 Kaba addition runs described Fighting and Flash Fire
+  immunities correctly for the recommended sets. Both older versions called
+  immunities resistances. Candidate choices differed; this is not a fixed-card test.
+- Remaining visible mistakes include Hippowdon described as weak to Fighting
+  (kaba-team-en R2), Blizzard hitting allies (snow-trickroom-team-ko R1) and
+  English "roster" in 3/28 Korean responses. Calculated entries were checked
+  against app mechanics, not external game data; they cannot certify nearby prose.
+
+### Sample input probe
+
+Four sample cases twice each. The signed final stat delta trial ($0.015170)
+and the paired points + stats trial ($0.015479) each described Salamence's
+144 to 130 Special Attack as retained once. The selected before/after format
+($0.015418) got that loss and unchanged Speed 167 right twice, and identified
+zero investment on both Floette runs. However, kiran-optimization-ko R1
+invented Attack investment on Charizard despite all candidates having zero
+Attack points. None of the three trials triggered an audit warning here.
+This was an exploratory choice on the same cases, not independent validation.
+Retest on unseen spreads before claiming a sample-quality gain.
+
+76 new calls total, estimated $0.162338 at app rates, including both discarded
+trials. CSV variant 118 is the final local configuration; sample-delta and
+sample-paired are probes, not extra replicates. Join on id and round. Fields
+ending in 116 describe offline display output. latin flags runs of three or
+more ASCII letters in Korean prose for manual review. Other fields follow
+the v116/v117 key below.
+
+## Live Luna low A/B (December 26, 2026, v116 vs v117)
+
+**Decision: keep the calculated facts, but do not promote v117 as a model
+quality improvement.** The app adds accurate facts without preventing the
+model from making conflicting claims. Test v116 instructions plus the v117
+renderer separately before changing the production prompt.
+
+[Per-call metrics](evaluations/md-luna-low-v116-v117-2026-12-26.csv).
+120 new successful evaluation requests to GPT-6 Luna low, two rounds per
+version and case. No production keys or player requests. The 27 primary
+cases match the earlier 54 v116 low prompt hashes. Three additional team
+cases test known failure patterns (self-weather, snow-trickroom and zardwile),
+using the same final v116 builder rather than draft experiment instructions.
+Within each pair the serialized roster, candidates, language, effort and
+schema were held constant. The first version queued alternated by case and
+reversed in round two. Up to four requests ran concurrently; cache keys were
+separate by core version. This is a reused diagnostic set with repeated
+measures, not a representative sample of users or an independent accuracy test.
+No matchup runs. Each arm has 24 singles, 36 doubles, 28 Korean and 32 English.
+
+| Metric (60 calls per arm) | v116 | v117 |
+| --- | ---: | ---: |
+| Calls with post-normalization audit errors | 12 | 6 |
+| Individual post-normalization errors | 16 | 16 |
+| Primary tactical keyword groups found in raw text | 47/50 | 47/50 |
+| Retained / supplied cards | 121/121 | 117/117 |
+| Selected Pokemon title matches | 14/14 | 13/14 |
+| Mean input / output tokens | 18,501 / 1,497 | 18,496 / 1,554 |
+| Median / mean elapsed seconds | 12.84 / 11.76 | 12.84 / 12.66 |
+| Estimated USD with cache | 0.128286 | 0.129996 |
+| Estimated USD, treating all input as ordinary | 0.155903 | 0.157590 |
+
+Ten pairs lost a warning and four gained one. In v117, 11 errors originated
+in a single protect-ace-team-ko response (round 2), including related plan
+index errors. These counts are not user-visible error rates. v117 was cheaper
+in 28/60 pairs and faster in 24/60. Overall estimated spend rose 1.33%.
+Both arms together cost an estimated $0.258282 using returned usage and the
+[app rates](AI_MD_PROMPT_REVIEW_2026_12_26.md); this is not an invoice.
+
+| Scope | Pairs | Warned v116 / v117 | Median seconds v116 / v117 | Total USD v116 / v117 |
+| --- | ---: | ---: | ---: | ---: |
+| Team | 26 | 8 / 3 | 15.14 / 15.84 | 0.051818 / 0.052732 |
+| Selected Pokemon | 14 | 4 / 3 | 10.79 / 10.49 | 0.022587 / 0.022210 |
+| Addition or replacement | 12 | 0 / 0 | 7.61 / 9.29 | 0.039099 / 0.040343 |
+| Sample | 8 | 0 / 0 | 7.54 / 7.08 | 0.014782 / 0.014712 |
+
+### What changed on screen
+
+- v117 added 40 team or selected-Pokemon summaries and 18 candidate notes.
+  All 278 named summary entries and 34 candidate multipliers matched profiles
+  recomputed from the forms, types and abilities using the app's mechanics.
+  This checks rendering, not the underlying game database. Six sample headings
+  were computed (five point changes, one nature-only change). Both versions
+  handled the previously failing Kiran Charizard zero allocation in both rounds.
+- As a control, applying the renderer offline to the fresh v116 outputs yielded
+  the same counts of correct type entries. Neither arm triggered a targeted
+  narrative repair. The five historical corrections below do not imply that new
+  conflicts are automatically fixed.
+- Manual examples, not exhaustive: in v117 round 1, zardwile-team-en called
+  base Garchomp Ground-immune; snow-trickroom-team-ko treated Inner Focus
+  Oranguru as Electric-immune. Neither was flagged. In md-singles-team-ko
+  round 2, Primarina was grouped with Bug weaknesses despite resisting Bug.
+  In kaba-addition-en round 2, the Heatran note correctly says Fire immunity
+  but the reason describes a resistance. Both versions conflated resistance
+  with an immunity in this case family (e.g. Skeledirge against Fighting).
+- In mugepome-pokemon-ko the selected slot is Pelipper. v116 kept the subject
+  and Electro Shot owner straight twice. v117 focused on Archaludon in round 1
+  while the appended profile described Pelipper, then implied that Pelipper
+  could use its ally's Electro Shot in round 2. In tagerau-optimization-en
+  round 1, v117 called Special Attack retained at 130 despite a 144 to 130
+  change. v116 correctly noted the loss. Final stats and points are separate.
+- Prioritize binding the focus and move owner explicitly, separating immunity
+  from nonzero resistance in candidate evidence, and removing duplicate
+  factual prose rather than growing sentence-specific replacement rules.
+
+CSV: pair by id and round. in/read/write/out/reasoning are tokens; cache reads
+and writes are subsets of input, reasoning is part of output. cost and flat
+are USD; ms is client elapsed time. rawWarn/warn are binary indicators before
+and after private audit normalization; auditN counts remaining errors.
+hits/n/missing reuse the v116 keyword checks (n=0 means unscored). rawChars
+and shownChars count paragraph/card text before/after composition. edited
+counts changed prose, excluding appended notes and generated titles. wrongTarget
+checks the selected-Pokemon title only. spreadCards counts cards with point
+changes. summary and notes count added profile sections and candidate notes.
+hash is the first 12 hex digits of the prompt-parts SHA-256.
+
+## Code-rendered facts (December 26, 2026, v117)
+
+The [v116 Luna review](AI_MD_PROMPT_REVIEW_2026_12_26.md) measured model outputs.
+This follow-up replayed saved evaluation inputs and raw outputs through the
+old and new review paths, without calling the provider or changing user history.
+The new instructions reserve defensive summaries and sample investment changes
+for the app. The replay tests the renderer, **not** new model behavior or cost.
+
+| Archive | Team | Pokemon | Add/replace | Samples | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| M-C | 134 | 210 | 196 | 188 | 728 |
+| M-D | 171 | 88 | 90 | 58 | 407 |
+| Total | 305 | 298 | 286 | 246 | 1,135 |
+
+- 610 Korean and 525 English responses, including repeats and rejected
+  experiments. The 64 selected v116 outputs are a subset of the 407, not
+  another batch. Original input and output objects, raw/normalized audit
+  diagnostics, warning codes, retained IDs, priority and order were unchanged.
+  The existing filter discarded the same one invalid card in both paths.
+- 603 roster summaries and 663 candidate notes were composed from profiles.
+  Of 429 sample cards, 242 had a different nature or allocation and received
+  a generated heading. Including the actual move swap or item when relevant
+  removed all 29 observed duplicate headings within the same sample result.
+- Checked all five edits to existing prose: the reversed Fire/Rock pair and
+  the zero-investment Charizard claim in the selected v116 set, plus three
+  incorrect immunity claims in discarded variants. These are known examples,
+  not an estimate of how many errors remain in free text.
+- All 1,135 results passed schema and history round trips, including 2,443
+  retained actions. Recomposition was idempotent. Candidate IDs, saved sample
+  data and application patches matched. Matchup cards were tested separately
+  with fixtures because the replay corpus did not contain matchup responses.
+  Ongoing tests: `server/pokepilotAnalysisCopy.test.ts` and
+  `src/components/CopilotOptimizationRecommendation.test.ts`.
+
 > Historical evaluation record. Many fixtures below use Regulation M-B because
-> they were captured before the M-C launch. The current public app uses M-C
-> legality and serves hosted analysis through the Cloudflare Worker endpoint
+> they were captured before the M-C launch. Hosted analysis uses the Cloudflare Worker endpoint
 > `/api/pokepilot/analyze`; do not use legacy Vercel/Netlify references in this
 > document as deployment instructions.
 > Older fallback/cache descriptions are historical. The Runtime Failure Handling
@@ -1017,8 +1201,8 @@ ones.
 
 ### Validator Follow-up (October 4)
 
-The runtime now preserves all model-authored titles, paragraphs, and retained
-recommendation reasons. It no longer replaces percentage/KO statements,
+At this point the runtime preserved model-authored titles, paragraphs and
+retained reasons. See v117 above for the later exceptions. It no longer replaces percentage/KO statements,
 Singles/active-count advice, candidate-name mentions, move explanations, or
 meta replacement explanations with generated stock prose. Invalid or duplicate
 actionable cards may still be filtered; a wholly invalid action list is an

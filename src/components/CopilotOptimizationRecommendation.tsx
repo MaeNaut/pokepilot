@@ -8,7 +8,7 @@ import {
   faPersonRunning,
   faTriangleExclamation,
 } from "@fortawesome/free-solid-svg-icons";
-import { getNatureById, statKeys, statLabels } from "../data/natures";
+import { CHAMPIONS_MAX_EV_PER_STAT, CHAMPIONS_MAX_EV_TOTAL, getNatureById, statKeys } from "../data/natures";
 import { statTranslationKeys } from "../i18n/statTranslations";
 import type { TranslationKey } from "../i18n/translations";
 import { useLocalization } from "../i18n/useLocalization";
@@ -34,13 +34,6 @@ const actionTranslationKeys: Record<
 function formatChance(value: number) {
   if (value === 0 || value === 100) return `${value}%`;
   return `${value.toFixed(1)}%`;
-}
-
-function formatSpread(candidate: CopilotSetOptimizationCandidateSnapshot) {
-  return statKeys
-    .filter((stat) => candidate.evs[stat] > 0)
-    .map((stat) => `${statLabels[stat]} ${candidate.evs[stat]}`)
-    .join(" / ");
 }
 
 type OptimizationOutcome = CopilotSetOptimizationCandidateSnapshot[
@@ -182,9 +175,22 @@ export function CopilotOptimizationRecommendation({
   const { t } = useLocalization();
   const nature = getNatureById(candidate.natureId);
   const isCurrent = candidate.id === "set-current";
-  const showStatComparison = !isCurrent && currentCandidate?.id === "set-current" &&
-    currentCandidate.slotIndex === candidate.slotIndex &&
-    statKeys.some((stat) => currentCandidate.finalStats[stat] !== candidate.finalStats[stat]);
+  const baseline = !isCurrent && currentCandidate?.id === "set-current" &&
+    currentCandidate.slotIndex === candidate.slotIndex ? currentCandidate : undefined;
+  const showStatComparison = baseline &&
+    statKeys.some((stat) => baseline.finalStats[stat] !== candidate.finalStats[stat]);
+  // Meta matchup cards omit set-current but keep the signed deltas from that request.
+  const useDeltas = !isCurrent && !currentCandidate && candidate.changedStatPoints > 0;
+  const points = statKeys.map(stat => {
+    const after = candidate.evs[stat];
+    const before = baseline?.evs[stat] ?? (useDeltas ? after - candidate.statPointChanges[stat] : after);
+    return { stat, before, after };
+  });
+  const comparePoints = Boolean(baseline) || (useDeltas &&
+    points.every(({ before }) => before >= 0 && before <= CHAMPIONS_MAX_EV_PER_STAT) &&
+    points.reduce((total, { before }) => total + before, 0) <= CHAMPIONS_MAX_EV_TOTAL &&
+    points.reduce((total, { before, after }) => total + Math.abs(after - before), 0) === candidate.changedStatPoints);
+  const spread = points.filter(({ before, after }) => after || (comparePoints && before));
   const evidence = selectOptimizationEvidence(candidate);
   const hasEvidence = !isCurrent && (evidence.offense.length > 0 || evidence.defense.length > 0 || evidence.showSpeed);
   const speedBenchmark = candidate.speedBenchmark;
@@ -250,14 +256,18 @@ export function CopilotOptimizationRecommendation({
       ) : null}
       <div className="copilot-optimization-spread">
         <small>{t("copilot.optimization.ev-spread-label")}</small>
-        <strong>{formatSpread(candidate) || "0"}</strong>
+        <strong>{spread.length ? spread.map(({ stat, before, after }) => (
+          <span key={stat}>
+            {t(statTranslationKeys[stat])} {comparePoints && before !== after ? `${before}\u2192${after}` : after}
+          </span>
+        )) : "0"}</strong>
       </div>
-      {showStatComparison && currentCandidate ? (
+      {showStatComparison && baseline ? (
         <div className="copilot-optimization-stat-comparison">
           <small>{t("copilot.optimization.stat-comparison-label")}</small>
           <dl>
             {statKeys.map((stat) => {
-              const before = currentCandidate.finalStats[stat];
+              const before = baseline.finalStats[stat];
               const after = candidate.finalStats[stat];
               const delta = after - before;
               return (

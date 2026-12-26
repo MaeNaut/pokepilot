@@ -116,6 +116,7 @@ export function getMissingExpectedRecommendationIds(
 }
 
 export type CreateAiTeamEvaluationCaseOptions = {
+  locale?: CopilotAnalysisRequest["locale"];
   pokemonIndex: PokemonIndexEntry[];
   itemIndex: ItemIndexEntry[];
   abilityIndex?: PokemonAbility[];
@@ -182,6 +183,7 @@ export async function createAiFixtureAnalysisContext(
 export async function createAiTeamEvaluationCase(
   fixture: AiTeamFixture,
   {
+    locale = "ko",
     pokemonIndex,
     itemIndex,
     abilityIndex = [],
@@ -204,7 +206,7 @@ export async function createAiTeamEvaluationCase(
   );
   const request = createCopilotAnalysisRequest({
     scope: "team",
-    locale: "ko",
+    locale,
     battleFormat: fixture.battleFormat,
     teamName: fixture.title,
     team,
@@ -288,6 +290,7 @@ export async function createAiPokemonRecommendationEvaluationCase(
   metadata?: AiEvaluationCaseMetadata,
 ): Promise<AiTeamEvaluationCase> {
   const {
+    locale = "ko",
     pokemonIndex,
     abilityIndex = [],
     showdownData,
@@ -314,7 +317,7 @@ export async function createAiPokemonRecommendationEvaluationCase(
     abilityIndex,
     legality,
     getPokemonDisplayName: (entry, includeForm) =>
-      translatePokemonName("ko", {
+      translatePokemonName(locale, {
         id: entry.name,
         speciesId: entry.speciesKey,
         fallback: entry.displayName,
@@ -323,9 +326,9 @@ export async function createAiPokemonRecommendationEvaluationCase(
         formKind: entry.formKind,
       }),
     getTypeDisplayName: (type) =>
-      translateGameName("ko", "types", type, formatIdLabel(type)),
+      translateGameName(locale, "types", type, formatIdLabel(type)),
     getAbilityDisplayName: (id, fallback) =>
-      translateGameName("ko", "abilities", id, fallback),
+      translateGameName(locale, "abilities", id, fallback),
   });
   const recommendationCandidates = replacementMode
     ? await createUniversalPokemonRecommendationCandidates({
@@ -337,7 +340,7 @@ export async function createAiPokemonRecommendationEvaluationCase(
           diagnostics,
           pokemonIndex,
           getCurrentPokemonDisplayName: (member, entry) =>
-            translatePokemonName("ko", {
+            translatePokemonName(locale, {
               id: entry?.name ?? member.id,
               speciesId: entry?.speciesKey,
               fallback: entry?.displayName ?? member.name,
@@ -384,7 +387,7 @@ export async function createAiPokemonRecommendationEvaluationCase(
 
   const request = createCopilotAnalysisRequest({
     scope: "recommendation",
-    locale: "ko",
+    locale,
     battleFormat: fixture.battleFormat,
     teamName: fixture.title,
     team,

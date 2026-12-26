@@ -1310,11 +1310,22 @@
   background: var(--copilot-accent-surface);
 }
 
+.copilot-optimization-spread > small {
+  flex-shrink: 0;
+}
+
 .copilot-optimization-spread > strong {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 12px;
   color: var(--copilot-accent-text);
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
   font-size: 0.68rem;
   font-weight: var(--font-medium);
+}
+
+.copilot-optimization-spread > strong > span {
+  white-space: nowrap;
 }
 
 .copilot-optimization-stat-comparison {

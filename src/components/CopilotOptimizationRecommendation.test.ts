@@ -113,6 +113,40 @@ function render(input: Candidate, currentItemDisplayName: string | null = null, 
 }
 
 describe("optimization evidence card", () => {
+  it("shows allocated points, including zeroes and removed points, separately from final stats", () => {
+    const current = candidate({ id: "set-current" });
+    const next = candidate({ evs: { ...current.evs, hp: 2, specialAttack: 32, speed: 32 } });
+    const html = render(next, null, current);
+    expect(html).toContain("stat.hp 0\u21922");
+    expect(html).toContain("stat.specialAttack 0\u219232");
+    expect(html).toContain("stat.speed 0\u219232");
+    expect(html).not.toContain("stat.attack ");
+    expect(html).not.toContain("copilot-optimization-stat-comparison");
+
+    const redistributed = render(next, null, {
+      ...current, evs: { ...current.evs, hp: 2, defense: 32, speed: 32 },
+    });
+    expect(redistributed).toContain("stat.defense 32\u21920");
+    expect(redistributed).toContain("stat.speed 32</span>");
+    for (const saved of [undefined, { ...current, slotIndex: 1 }, next]) {
+      const unpaired = render(next, null, saved);
+      expect(unpaired).toContain("stat.specialAttack 32</span>");
+      expect(unpaired).not.toContain("\u2192");
+    }
+  });
+
+  it("recovers the historical allocation from valid matchup deltas without a current card", () => {
+    const zero = candidate().evs;
+    const next = candidate({
+      evs: { ...zero, hp: 2, specialAttack: 32, speed: 32 },
+      statPointChanges: { ...zero, defense: -32, specialAttack: 32 }, changedStatPoints: 64,
+    });
+    expect(render(next)).toContain("stat.defense 32\u21920");
+    expect(render(next)).toContain("stat.specialAttack 0\u219232");
+    expect(render({ ...next, changedStatPoints: 1 })).not.toContain("\u2192");
+    expect(render({ ...next, statPointChanges: { ...zero, speed: -32, specialAttack: 32 } })).not.toContain("\u2192");
+  });
+
   it("shows actual stat changes, including losses despite unchanged point allocation", () => {
     const current = candidate({ id: "set-current", finalStats: { hp: 171, attack: 174, defense: 100, specialAttack: 144, specialDefense: 90, speed: 167 } });
     const next = candidate({ finalStats: { ...current.finalStats, attack: 205, specialAttack: 117, speed: 152 } });

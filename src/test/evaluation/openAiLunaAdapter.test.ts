@@ -1,6 +1,7 @@
 ﻿import { describe, expect, it, vi } from "vitest";
 import OpenAI from "openai";
 import type { ResponseUsage } from "openai/resources/responses/responses";
+import { defaultEvs } from "../../data/natures";
 import { copilotGroundedModelOutputJsonSchema } from "../../utils/copilotModelSchema";
 import {
   analyzeWithOpenAiLuna,
@@ -260,7 +261,8 @@ describe("OpenAI Luna evaluation adapter", () => {
     const result = await createOpenAiLunaAdapter({
       client: { responses: { create } } as never,
     }).analyze({ ...request, scope: "optimization", optimization: {
-      candidates: [{ id: "set-current", offenseBenchmarks: [], defenseBenchmarks: [],
+      currentBuild: { finalStats: defaultEvs },
+      candidates: [{ id: "set-current", finalStats: defaultEvs, offenseBenchmarks: [], defenseBenchmarks: [],
         speedBenchmark: { current: {}, optimized: {} } }],
     } } as unknown as CopilotAnalysisRequest);
     expect(result.output).toBeNull();

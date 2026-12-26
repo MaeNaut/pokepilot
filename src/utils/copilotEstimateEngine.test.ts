@@ -9,8 +9,8 @@ function request(members = 6): CopilotAnalysisRequest {
     typeLabels: [], megaOptions: [], candidateFilters: [], recommendationCandidates: [],
     mechanics: { moves: [], abilities: [], items: [] },
     sets: Array.from({ length: members }, (_, slotIndex) => ({
-      slotIndex, pokemonId: `pokemon-${slotIndex}`, moves: [], megaEvolution: null,
-      ability: null, item: null, defensiveProfile: { weakTo: [], resists: [], immuneTo: [] },
+      slotIndex, pokemonId: `pokemon-${slotIndex}`, displayName: `Pokemon ${slotIndex}`, moves: [], megaEvolution: null,
+      ability: null, item: null, defensiveProfile: { weaknesses: [], resistances: [], immunities: [] },
     })),
     diagnostics: { filledSlots: members },
   } as unknown as CopilotAnalysisRequest;
@@ -62,6 +62,7 @@ it("has no invented estimate for empty input or uncalibrated matchup analysis", 
 it("shares the battle rules and compressed encoding used by the real provider request", () => {
   const parts = createPokePilotPromptParts(request());
   const data = JSON.parse(parts.data);
+  expect(data.currentTeam[0]).toMatchObject({ slotIndex: 0, displayName: "Pokemon 0", immuneTo: [] });
   expect(data.battleRules).toEqual({
     activePokemonPerSide: 1, activeAlliesPerPokemon: 0, selectedPokemonPerBattle: 3, maximumActivatedMegas: 1,
   });

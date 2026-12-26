@@ -1,6 +1,8 @@
 import type { CopilotAnalysisRequest, CopilotMegaEvolutionSnapshot, CopilotSetSnapshot } from "../src/utils/copilotContracts.js";
 import { normalizeShowdownId } from "../src/api/showdownIds.js";
+import { statKeys } from "../src/data/natures.js";
 import type { CopilotMechanicEntry } from "../src/utils/copilotMechanics.js";
+import { createPokemonDefensiveProfile } from "../src/utils/teamDiagnostics.js";
 
 const ownerMechanicsInstructions =
   "Each set.mechanics links effects to that current set's selected moves, " +
@@ -58,6 +60,56 @@ function bindOwnerMechanics(request: CopilotAnalysisRequest): { request: OwnerBo
   return { request: modelRequest, linked };
 }
 
+function currentOwner(set: CopilotSetSnapshot) {
+  const { weaknesses, resistances, immunities } = set.defensiveProfile;
+  return {
+    slotIndex: set.slotIndex, pokemonId: set.pokemonId, displayName: set.displayName,
+    selectedMoves: set.moves.map(move => move.displayName),
+    weakTo: weaknesses.map(entry => entry.type),
+    resists: resistances.map(entry => entry.type),
+    immuneTo: immunities.map(entry => entry.type),
+  };
+}
+
+function ownerIndex({ scope, sets, selectedSlot }: CopilotAnalysisRequest) {
+  if (scope === "team" && sets.length > 1) return { currentTeam: sets.map(currentOwner) };
+  if (scope !== "pokemon") return {};
+  const target = sets.find(set => set.slotIndex === selectedSlot);
+  return {
+    analysisTarget: target ? currentOwner(target) : null,
+    currentTeammates: sets.filter(set => set !== target).map(currentOwner),
+  };
+}
+
+function modelCandidate(candidate: CopilotAnalysisRequest["recommendationCandidates"][number]) {
+  // The ranking and audit contract groups both ways of handling an incoming type.
+  const { resistsTeamThreats, ...fit } = candidate.fit;
+  const ability = candidate.commonSet?.ability ?? candidate.abilities[0]?.id ?? "";
+  const profile = createPokemonDefensiveProfile(candidate, ability);
+  const teamThreatDefense = resistsTeamThreats.map(type => ({
+    type,
+    relation: profile.immunities.some(entry => entry.type === type) ? "immune"
+      : profile.resistances.some(entry => entry.type === type) ? "resists" : "unsupported",
+  }));
+  return { ...candidate, fit: { ...fit, teamThreatDefense } };
+}
+
+function modelEvidence(request: OwnerBoundRequest) {
+  if (request.scope === "recommendation") {
+    return { ...request, recommendationCandidates: request.recommendationCandidates.map(modelCandidate) };
+  }
+  const plan = request.optimization;
+  if (request.scope !== "optimization" || !plan) return request;
+  const current = plan.currentBuild.finalStats;
+  const candidates = plan.candidates.map(candidate => ({
+    ...candidate,
+    finalStatChanges: Object.fromEntries(statKeys
+      .filter(key => candidate.finalStats[key] !== current[key])
+      .map(key => [key, `${current[key]} -> ${candidate.finalStats[key]}`])),
+  }));
+  return { ...request, optimization: { ...plan, candidates } };
+}
+
 const sharedDataInstructions =
   "Input encoding: request.sharedData holds exact shared records. An object " +
   "with dataRef stands for the complete record at sharedData[dataRef], including " +
@@ -72,10 +124,24 @@ type SharedRecord = {
   occurrences: object[];
 };
 
+const tableInstructions =
+  "For {columns,rows}, read each row as one record in the listed column order. Slot indexes are unchanged.";
+
+function packTable(records: readonly Record<string, unknown>[]) {
+  if (records.length < 4) return null;
+  const columns = Object.keys(records[0]);
+  // Never replace a missing field with null or drop a field introduced in a later row.
+  if (!records.every(row => Object.keys(row).length === columns.length &&
+    columns.every(key => Object.prototype.hasOwnProperty.call(row, key) && row[key] !== undefined))) return null;
+  return { columns, rows: records.map(row => columns.map(key => row[key])) };
+}
+
 /** Keep the validated request intact; share exact records only at the model boundary. */
 export function serializePokePilotModelRequest(request: CopilotAnalysisRequest) {
   const bound = bindOwnerMechanics(request);
-  const originalText = JSON.stringify(bound.request);
+  const owners = ownerIndex(request);
+  const evidence = modelEvidence(bound.request);
+  const originalText = JSON.stringify({ ...owners, ...evidence });
   const ownerInstructions = bound.linked ? ownerMechanicsInstructions : "";
   const records = new Map<string, SharedRecord>();
   const ownerRecords = new Set<object>();
@@ -129,6 +195,12 @@ export function serializePokePilotModelRequest(request: CopilotAnalysisRequest) 
   for (const move of request.optimization?.moveMechanics ?? []) collect("move", move);
   for (const item of request.optimization?.itemMechanics ?? []) collect("item", item);
   for (const candidate of request.optimization?.candidates ?? []) {
+    if (request.optimization?.mode === "general") {
+      collect("spread", candidate.evs);
+      collect("stats", candidate.finalStats);
+      collect("point-change", candidate.statPointChanges);
+      if (candidate.generalEvidence) collect("variant", candidate.generalEvidence);
+    }
     for (const benchmark of [...candidate.offenseBenchmarks, ...candidate.defenseBenchmarks]) {
       collect("damage", benchmark.current);
       collect("damage", benchmark.optimized);
@@ -173,7 +245,7 @@ export function serializePokePilotModelRequest(request: CopilotAnalysisRequest) 
     }
   }
 
-  const references = new WeakMap<object, { dataRef: string }>();
+  const references = new WeakMap<object, object>();
   const sharedData: Record<string, object> = {};
   for (const { kind, value, occurrences } of records.values()) {
     if (occurrences.length < 2) continue;
@@ -192,15 +264,30 @@ export function serializePokePilotModelRequest(request: CopilotAnalysisRequest) 
     return { text: originalText, instructions: ownerInstructions };
   }
 
-  const compactRequest = JSON.parse(JSON.stringify(bound.request, (_key, value: unknown) =>
+  let usedTable = false;
+  for (const rows of [
+    request.tactics?.defensiveCoverage,
+    request.tactics?.unconditionalSpeedOrder,
+    request.diagnostics.defensiveMatchups,
+  ]) {
+    const table = rows && packTable(rows);
+    if (table) {
+      references.set(rows, table);
+      usedTable = true;
+    }
+  }
+
+  const compactRequest = JSON.parse(JSON.stringify(evidence, (_key, value: unknown) =>
     value !== null && typeof value === "object"
       ? references.get(value) ?? value
       : value,
   )) as Record<string, unknown>;
   // Serialize the table separately so its records remain complete, never references.
-  const text = JSON.stringify({ sharedData, ...compactRequest });
-  if (!bound.linked && text.length + sharedDataInstructions.length + 64 >= originalText.length) {
+  const text = JSON.stringify({ ...owners, sharedData, ...compactRequest });
+  const instructions = [sharedDataInstructions, ownerInstructions, usedTable && tableInstructions]
+    .filter(Boolean).join("\n\n");
+  if (!bound.linked && text.length + instructions.length + 64 >= originalText.length) {
     return { text: originalText, instructions: ownerInstructions };
   }
-  return { text, instructions: [sharedDataInstructions, ownerInstructions].filter(Boolean).join("\n\n") };
+  return { text, instructions };
 }
