@@ -86,6 +86,11 @@ build, and a Worker dry run. Do not deploy when any command or CI job fails.
 - Confirm `wrangler.jsonc` names the `pokepilot` Worker, the `ASSETS` binding,
   the D1 `DB` binding, the `POKEPILOT_ANALYSIS_GATE` Durable Object binding,
   and the `pokepilot.app` route.
+- Production CI uploads the Worker using a transient copy without `routes`,
+  then applies triggers from the full `wrangler.jsonc`. After a dashboard
+  secret edit this avoids account-wide domain discovery during upload.
+  Keep both steps. If trigger deployment fails, the new code may already
+  be live; check the domain and cron before retrying.
 - Confirm all checked-in D1 migrations have been applied in order, including
   `service_usage_metrics`.
   Apply pending migrations before deploying Worker code that reads the new tables.

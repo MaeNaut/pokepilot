@@ -39,6 +39,20 @@ describe("Cloudflare production / QA configuration", () => {
     expect(new Set(refs)).toEqual(new Set([token]));
   });
 
+  it("keeps domain discovery out of the Worker upload but still publishes the configured domain", () => {
+    const workflow = readFileSync(".github/workflows/ci.yml", "utf8");
+    expect(production.routes).toEqual([{ pattern: "pokepilot.app", custom_domain: true }]);
+    expect(production.workers_dev).toBe(true);
+    const commands = workflow.split(/\r?\n/).map(line => line.trim());
+    const upload = commands.indexOf("npx --no-install wrangler deploy --config wrangler.worker.jsonc");
+    expect(upload).toBeGreaterThan(0);
+    expect(commands.slice(upload - 1, upload + 2)).toEqual([
+      "jq 'del(.routes)' wrangler.jsonc > wrangler.worker.jsonc",
+      "npx --no-install wrangler deploy --config wrangler.worker.jsonc",
+      "npx --no-install wrangler triggers deploy --config wrangler.jsonc",
+    ]);
+  });
+
   it("deploys develop only to QA without copying production secrets", () => {
     const workflow = readFileSync(".github/workflows/qa.yml", "utf8");
     expect(workflow).toContain("branches: [develop]");
