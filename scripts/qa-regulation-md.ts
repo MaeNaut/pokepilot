@@ -3,9 +3,9 @@ import { hasKoreanGameDescription, translateGameName } from "../src/i18n/gameTra
 import { getPokeApiLookupId, getPreferredPokeApiId, toPokemonLookupId } from "../src/utils/pokemonAliases";
 
 const load = async (file: string) => JSON.parse(await readFile(new URL(`../public/data/${file}`, import.meta.url), "utf8"));
-const current = await load("showdown-regulation-mc.json");
-const previous = await load("showdown-regulation-mb.json");
-const battle = await load("showdown-battle-mc.json");
+const current = await load("showdown-regulation-md.json");
+const previous = await load("showdown-regulation-mc.json");
+const battle = await load("showdown-battle-md.json");
 const added: string[] = current.pokemonIds.filter((id: string) => !previous.pokemonIds.includes(id));
 const categories = {
   moves: [...new Set<string>(current.moveByPokemon.flatMap(([, ids]: [string, string[]]) => ids))],
@@ -25,7 +25,7 @@ for (const id of added) {
     if (!response.ok) { console.log(JSON.stringify({ id, lookup, api: response.status })); continue; }
     const p = await response.json();
     const urls = [
-      `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-ix/champions/${p.id}.png`,
+      `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-ix/champions/icons/${p.id}.png`,
       p.sprites.versions?.["generation-ix"]?.["scarlet-violet"]?.front_default,
       p.sprites.front_default,
       p.sprites.other?.["official-artwork"]?.front_default,

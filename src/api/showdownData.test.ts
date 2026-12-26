@@ -6,7 +6,7 @@ describe("Showdown move mechanics normalization", () => {
     vi.resetModules();
     const old = { cachedAt: Date.now(), speciesById: {}, movesById: { wish: { description: "Old short summary" } } };
     const storage = {
-      getItem: vi.fn((key: string) => key.endsWith("mc-v4") ? JSON.stringify(old) : null),
+      getItem: vi.fn((key: string) => key.endsWith("mc-v5") ? JSON.stringify(old) : null),
       setItem: vi.fn(), removeItem: vi.fn(),
     };
     const desc = "The Pokemon at the user's position recovers HP next turn.";
@@ -19,8 +19,8 @@ describe("Showdown move mechanics normalization", () => {
       const { loadShowdownData } = await import("./showdownData");
       expect((await loadShowdownData()).movesById.wish.detailedDescription).toBe(desc);
       expect(fetchMock).toHaveBeenCalledOnce();
-      expect(storage.removeItem).toHaveBeenCalledWith("pokepilot:showdown-data:mc-v4");
-      expect(storage.setItem).toHaveBeenCalledWith("pokepilot:showdown-data:mc-v5", expect.any(String));
+      expect(storage.removeItem).toHaveBeenCalledWith("pokepilot:showdown-data:mc-v5");
+      expect(storage.setItem).toHaveBeenCalledWith("pokepilot:showdown-data:md-v1", expect.any(String));
     } finally {
       vi.unstubAllGlobals();
     }

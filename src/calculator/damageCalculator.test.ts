@@ -243,6 +243,26 @@ function createPokemon(
 }
 
 describe("Champions damage calculator adapter", () => {
+  it("applies the M-D Choice items and Assault Vest only to the corresponding damage category", () => {
+    const band = { id: "choice-band", name: "Choice Band" };
+    const specs = { id: "choice-specs", name: "Choice Specs" };
+    const vest = { id: "assault-vest", name: "Assault Vest" };
+    function damage(move: PokemonMove, item: CalculatorPokemon["item"], defenderItem: CalculatorPokemon["item"] = null) {
+      const result = calculateChampionsDamage(
+        createPokemon(garchomp, { move, item }),
+        createPokemon(garchomp, { item: defenderItem }),
+        field,
+      );
+      if (result.status !== "ready") throw new Error(result.status);
+      return result.maxDamage;
+    }
+    expect(damage(earthquake, band)).toBeGreaterThan(damage(earthquake, null));
+    expect(damage(earthquake, specs, vest)).toBe(damage(earthquake, null));
+    expect(damage(moonblast, specs)).toBeGreaterThan(damage(moonblast, null));
+    expect(damage(moonblast, band)).toBe(damage(moonblast, null));
+    expect(damage(moonblast, null, vest)).toBeLessThan(damage(moonblast, null));
+  });
+
   it("applies Mega Feraligatr's Dragonize to Normal attacks", () => {
     const megaFeraligatr: TeamMember = {
       ...garchomp,

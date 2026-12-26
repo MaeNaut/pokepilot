@@ -89,7 +89,7 @@ type ShowdownDataCachePayload = ShowdownDataSnapshot & {
   cachedAt: number;
 };
 
-const SHOWDOWN_DATA_CACHE_KEY = "pokepilot:showdown-data:mc-v5";
+const SHOWDOWN_DATA_CACHE_KEY = "pokepilot:showdown-data:md-v1";
 const SHOWDOWN_DATA_CACHE_TTL_MS = 1000 * 60 * 60 * 12;
 
 const MOVE_FLAG_TAG_LABELS: Record<string, string> = {
@@ -451,7 +451,7 @@ export function normalizeShowdownSnapshot(
 
 function getCachedSnapshot() {
   try {
-    localStorage.removeItem("pokepilot:showdown-data:mc-v4");
+    localStorage.removeItem("pokepilot:showdown-data:mc-v5");
     const cachedValue = localStorage.getItem(SHOWDOWN_DATA_CACHE_KEY);
 
     if (!cachedValue) {
@@ -510,7 +510,7 @@ export async function loadShowdownData(): Promise<ShowdownDataSnapshot> {
       return cached;
     }
 
-    const data = await fetchJson<{ species: Record<string, RawShowdownSpecies>; moves: Record<string, RawShowdownMove> }>("/data/showdown-battle-mc.json");
+    const data = await fetchJson<{ species: Record<string, RawShowdownSpecies>; moves: Record<string, RawShowdownMove> }>("/data/showdown-battle-md.json");
     const snapshot = normalizeShowdownSnapshot(data.species, data.moves);
 
     saveSnapshot(snapshot);

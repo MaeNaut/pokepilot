@@ -67,9 +67,19 @@ export function compactCopilotMechanicEffect(value: string | undefined) {
     return undefined;
   }
 
-  return compact.length <= maxEffectLength
-    ? compact
-    : `${compact.slice(0, maxEffectLength - 3).trimEnd()}...`;
+  if (compact.length <= maxEffectLength) return compact;
+
+  // Preserve weather and move-order prerequisites without displacing unrelated rules
+  // such as the duration of a delayed heal for a generic "Fails if" clause.
+  const failure = compact.match(/(?: Lasts for [^.]+\.)? Fails (?:unless |if the user moves last )[^.]+\.$/)?.[0];
+  if (!failure || failure.length >= maxEffectLength / 2) {
+    return `${compact.slice(0, maxEffectLength - 3).trimEnd()}...`;
+  }
+  const head = compact.slice(0, maxEffectLength - failure.length - 3);
+  const boundary = head.lastIndexOf(". ");
+  return boundary > 0
+    ? head.slice(0, boundary + 1) + failure
+    : `${head.trimEnd()}...${failure}`;
 }
 
 function compactTags(tags: string[] | undefined) {

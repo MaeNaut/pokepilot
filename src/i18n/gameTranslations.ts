@@ -146,6 +146,12 @@ type PokemonNameOptions = {
 
 const koreanFormLabels: Record<string, string> = {
   amped: "하이한 모습",
+  "battle bond": "유대변화",
+  "family of three": "세 식구",
+  "family of four": "네 식구",
+  curly: "젖힌 모습",
+  droopy: "늘어진 모습",
+  stretchy: "뻗은 모습",
   "low key": "로우한 모습",
   green: "초록 깃털",
   yellow: "노랑 깃털",
@@ -180,6 +186,14 @@ const koreanRegionalVariants: Record<string, string> = {
 
 function translateFallbackFormLabel(label: string) {
   return koreanFormLabels[label.trim().toLowerCase()] ?? label;
+}
+
+function koreanMegaLabel(label: string, baseName = "") {
+  const match = /^(?:(curly|droopy|stretchy)[ -])?mega(?:\s+([xyz]))?$/i.exec(label.trim());
+  if (!match) return null;
+  const form = match[1] ? ` ${translateFallbackFormLabel(match[1])}` : "";
+  const suffix = match[2] ? (baseName ? "" : " ") + match[2].toUpperCase() : "";
+  return `메가${baseName}${suffix}${form}`;
 }
 
 function getKoreanRegionalName(baseName: string, formLabel: string) {
@@ -249,13 +263,9 @@ export function translatePokemonName(locale: Locale, options: PokemonNameOptions
   }
 
   if (baseName && options.formLabel) {
-    const megaMatch =
-      options.formKind === "mega"
-        ? /^mega(?:\s+([xyz]))?$/i.exec(options.formLabel.trim())
-        : null;
-
-    if (megaMatch) {
-      return `메가${baseName}${megaMatch[1]?.toUpperCase() ?? ""}`;
+    if (options.formKind === "mega") {
+      const mega = koreanMegaLabel(options.formLabel, baseName);
+      if (mega) return mega;
     }
 
     return `${baseName} ${translateFallbackFormLabel(options.formLabel)}`;
@@ -279,11 +289,8 @@ export function translatePokemonFormName(
     return fallback;
   }
 
-  const megaMatch = /^mega(?:\s+([xyz]))?$/i.exec(fallback.trim());
-
-  if (megaMatch) {
-    return `메가${megaMatch[1] ? ` ${megaMatch[1].toUpperCase()}` : ""}`;
-  }
+  const mega = koreanMegaLabel(fallback);
+  if (mega) return mega;
 
   if (normalizeTranslationId(pokemonId) === "pyroarmale") {
     return translateFallbackFormLabel(fallback);

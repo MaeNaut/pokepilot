@@ -29,6 +29,7 @@ const koChampionsMegaStoneNames = {
   golurkite: "골루그나이트",
   greninjite: "개굴닌자나이트",
   hawluchanite: "루차불나이트",
+  heatranite: "히드런나이트",
   malamarite: "칼라마네로나이트",
   lucarionitez: "루카리오나이트Z",
   meganiumite: "메가니움나이트",
@@ -42,6 +43,7 @@ const koChampionsMegaStoneNames = {
   skarmorite: "무장조나이트",
   staraptite: "찌르호크나이트",
   starminite: "아쿠스타나이트",
+  tatsugirinite: "싸리용나이트",
   victreebelite: "우츠보트나이트",
 } satisfies Record<string, string>;
 
@@ -59,6 +61,7 @@ export const koGameOverrides: Partial<
   // PokeAPI snapshot never overwrites them.
   abilities: {
     auraguard: "파동의방호",
+    specialorder: "특상",
   },
   items: {
     ...koChampionsMegaStoneNames,
@@ -72,6 +75,12 @@ export const koGameDescriptionOverrides: Partial<
   abilities: {
     armortail: "자신과 같은 편의 포켓몬은 상대의 우선도 기술을 받지 않는다.",
     auraguard: "접촉 기술로 받는 데미지가 절반이 된다.",
+    battlebond: "배틀 중 한 번, 공격으로 상대를 쓰러뜨리면 공격, 특수공격, 스피드가 1단계씩 올라간다.",
+    commander: "같은 편 어써러셔의 입속에 들어가 어써러셔의 공격, 방어, 특수공격, 특수방어, 스피드를 2단계씩 올린다.",
+    costar: "등장했을 때 같은 편 포켓몬의 능력 변화를 복사한다.",
+    flashfire: "불꽃타입 기술을 무효화하고 자신의 불꽃타입 기술 위력을 1.5배로 올린다. 메가진화해도 위력 상승은 유지된다.",
+    specialorder: "등장했을 때 특수공격이 1단계 올라간다.",
+    stalwart: "기술을 끌어모으는 특성이나 기술과 상대의 대타출동을 무시한다.",
     cudchew:
       "나무열매를 먹으면 다음 턴이 끝날 때 같은 나무열매를 한 번 더 먹는다.",
     dragonize: "노말타입 기술이 드래곤타입이 되고 위력이 1.2배가 된다.",
@@ -108,10 +117,13 @@ export const koGameDescriptionOverrides: Partial<
   },
   items: {
     ...koChampionsMegaStoneDescriptions,
+    mirrorherb: "상대의 능력이 올라갔을 때 한 번만 같은 만큼 자신의 능력도 올린다.",
     fairyfeather: "지니게 하면 페어리타입 기술의 위력이 1.2배가 된다.",
     leek: "파오리 또는 창파나이트에게 지니게 하면 급소율이 2단계 올라간다.",
   },
   moves: {
+    doodle: "자신과 같은 편의 특성을 대상의 특성과 똑같이 바꾼다.",
+    orderup: "사령탑 상태라면 싸리용의 모습에 따라 어써러셔의 공격(젖힌 모습), 방어(늘어진 모습), 스피드(뻗은 모습) 중 하나가 1단계 올라간다.",
     alluringvoice:
       "이번 턴에 능력치가 오른 상대라면 반드시 혼란 상태로 만든다.",
     aquacutter: "급소에 맞기 쉽다.",

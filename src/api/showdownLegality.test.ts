@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { regulationMcSnapshotFixture } from "../test/fixtures/showdownLegalityFixtures";
+import { regulationMdSnapshotFixture } from "../test/fixtures/showdownLegalityFixtures";
 import {
   getPokemonCandidateAbilities,
   getLegalAbilities,
@@ -33,7 +33,7 @@ function createFetchResponse(payload: unknown) {
   } as Response;
 }
 
-describe("Showdown Regulation M-C compact snapshot", () => {
+describe("Showdown Regulation M-D compact snapshot", () => {
   beforeEach(() => {
     vi.stubGlobal("localStorage", createMemoryStorage());
     vi.stubGlobal(
@@ -41,8 +41,8 @@ describe("Showdown Regulation M-C compact snapshot", () => {
       vi.fn(async (input: string | URL | Request) => {
         const url = String(input);
 
-        if (url.endsWith("/data/showdown-regulation-mc.json")) {
-          return createFetchResponse(regulationMcSnapshotFixture);
+        if (url.endsWith("/data/showdown-regulation-md.json")) {
+          return createFetchResponse(regulationMdSnapshotFixture);
         }
 
         throw new Error(`Unexpected fixture URL: ${url}`);
@@ -56,10 +56,10 @@ describe("Showdown Regulation M-C compact snapshot", () => {
 
   it("loads the compact snapshot once and reuses it for the session", async () => {
     const [snapshot, duplicateSnapshot] = await Promise.all([
-      loadShowdownLegality("gen9championsvgc2026regmc"),
-      loadShowdownLegality("gen9championsvgc2026regmc"),
+      loadShowdownLegality("gen9championsvgc2026regmd"),
+      loadShowdownLegality("gen9championsvgc2026regmd"),
     ]);
-    const reusedSnapshot = await loadShowdownLegality("gen9-regulation-mc");
+    const reusedSnapshot = await loadShowdownLegality("gen9-regulation-md");
 
     expect(snapshot.error).toBeUndefined();
     expect(snapshot.dataMod).toBe("champions");
@@ -76,7 +76,7 @@ describe("Showdown Regulation M-C compact snapshot", () => {
 
   it("prefers an explicit form learnset over the base species map", () => {
     const snapshot = hydrateShowdownLegalitySnapshot(
-      regulationMcSnapshotFixture,
+      regulationMdSnapshotFixture,
     );
     const moves = getLegalMoves(snapshot, "rotom-wash", "rotom");
 
@@ -90,7 +90,7 @@ describe("Showdown Regulation M-C compact snapshot", () => {
 
   it("preserves Champions-only signature moves for exceptional forms", () => {
     const snapshot = hydrateShowdownLegalitySnapshot(
-      regulationMcSnapshotFixture,
+      regulationMdSnapshotFixture,
     );
     const moves = getLegalMoves(snapshot, "floette-eternal", "floette");
 
@@ -102,9 +102,9 @@ describe("Showdown Regulation M-C compact snapshot", () => {
 
   it("does not truncate hyphenated base species into a false lookup key", () => {
     const snapshot = hydrateShowdownLegalitySnapshot({
-      ...regulationMcSnapshotFixture,
+      ...regulationMdSnapshotFixture,
       moveByPokemon: [
-        ...regulationMcSnapshotFixture.moveByPokemon,
+        ...regulationMdSnapshotFixture.moveByPokemon,
         ["mrmime", ["protect"]],
         ["mr", ["shadowball"]],
       ],
@@ -117,9 +117,9 @@ describe("Showdown Regulation M-C compact snapshot", () => {
 
   it("exposes legal Mega-only abilities through base Pokemon candidate filters", () => {
     const snapshot = hydrateShowdownLegalitySnapshot({
-      ...regulationMcSnapshotFixture,
+      ...regulationMdSnapshotFixture,
       pokemonIds: [
-        ...regulationMcSnapshotFixture.pokemonIds,
+        ...regulationMdSnapshotFixture.pokemonIds,
         "eelektross",
         "eelektrossmega",
         "slowbrogalar",
@@ -128,7 +128,7 @@ describe("Showdown Regulation M-C compact snapshot", () => {
         "victreebelmega",
       ],
       knownPokemonIds: [
-        ...regulationMcSnapshotFixture.knownPokemonIds,
+        ...regulationMdSnapshotFixture.knownPokemonIds,
         "eelektross",
         "eelektrossmega",
         "slowbrogalar",
@@ -137,7 +137,7 @@ describe("Showdown Regulation M-C compact snapshot", () => {
         "victreebelmega",
       ],
       abilityByPokemon: [
-        ...regulationMcSnapshotFixture.abilityByPokemon,
+        ...regulationMdSnapshotFixture.abilityByPokemon,
         ["eelektross", ["levitate"]],
         ["eelektrossmega", ["eelevate"]],
         ["slowbrogalar", ["quickdraw"]],

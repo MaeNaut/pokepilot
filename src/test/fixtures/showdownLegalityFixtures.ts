@@ -97,9 +97,9 @@ export const showdownMovesFixture = {
   },
 };
 
-export const regulationMcSnapshotFixture = {
+export const regulationMdSnapshotFixture = {
   schemaVersion: 1,
-  formatId: "gen9-regulation-mc",
+  formatId: "gen9-regulation-md",
   dataMod: "champions",
   generatedAt: 1_788_835_200_000,
   pokemonIds: ["floetteeternal", "rotomwash"],

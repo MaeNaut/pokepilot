@@ -59,7 +59,7 @@ const coachScraftyFixture: AiTeamFixture = {
   schemaVersion: 1,
   id: "doubles-constructed-coach-scrafty",
   title: "Coach Scrafty",
-  regulation: "M-C",
+  regulation: "M-D",
   battleFormat: "doubles",
   source: {
     origin: "constructed",

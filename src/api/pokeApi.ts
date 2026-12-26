@@ -35,7 +35,6 @@ import {
 } from "../utils/pokemonSprites";
 
 const POKEAPI_BASE_URL = "https://pokeapi.co/api/v2";
-const SHOWDOWN_FORMAT_ID = "gen9-regulation-mc";
 type PokeApiPokemon = {
   id: number;
   name: string;
@@ -404,7 +403,7 @@ async function fetchPokemonFromSources(
   const [response, showdownData, showdownLegality] = await Promise.all([
     fetch(`${POKEAPI_BASE_URL}/pokemon/${apiLookup}`, { signal: AbortSignal.timeout(4000) }).catch(() => null),
     loadShowdownData(),
-    loadShowdownLegality(SHOWDOWN_FORMAT_ID).catch(() => null),
+    loadShowdownLegality().catch(() => null),
   ]);
 
   const species = findShowdownSpecies(

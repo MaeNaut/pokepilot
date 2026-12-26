@@ -1,5 +1,6 @@
 import type { ShowdownDataSnapshot } from "../api/showdownData";
 import { formatIdLabel, normalizeShowdownId } from "../api/showdownIds";
+import { getAutomaticFieldReference } from "../calculator/automaticEnvironment";
 import { calculateChampionsStats, defaultEvs, getNatureById, statKeys, } from "../data/natures";
 import { translateGameName, translatePokemonName, type Locale, } from "../i18n/gameTranslations";
 import { type PokemonIndexEntry, type PokemonItem, type PokemonMove, type PokemonType, type TeamSlot } from "../types";
@@ -25,8 +26,17 @@ function localizeRecommendationCandidates(
   sets: CopilotSetSnapshot[],
   abilityIndex: NonNullable<CreateCopilotRequestInput["abilityIndex"]>,
 ) {
+  const findForm = (id: string) =>
+    pokemonIndex.find((pokemon) => normalizeShowdownId(pokemon.name) === normalizeShowdownId(id));
+  const formAbilities = (candidate: CopilotRecommendationCandidateSnapshot) => {
+    // Search includes other Mega branches; the model gets only this form and the held-stone projection.
+    const abilities = findForm(candidate.pokemonId)?.abilities;
+    if (!abilities?.length) return candidate.abilities;
+    const ids = abilities.map(normalizeShowdownId);
+    return candidate.abilities.filter((ability) => ids.includes(normalizeShowdownId(ability.id)));
+  };
   const pokemonName = (id: string, fallback: string) => {
-    const entry = pokemonIndex.find((pokemon) => normalizeShowdownId(pokemon.name) === normalizeShowdownId(id));
+    const entry = findForm(id);
     return translatePokemonName(locale, {
       id,
       fallback: entry ? getPokemonNameFallback(entry, true) :
@@ -42,7 +52,7 @@ function localizeRecommendationCandidates(
     ...candidate,
     displayName: pokemonName(candidate.pokemonId, candidate.displayName),
     typeDisplayNames: candidate.types.map((type) => localizeType(locale, type)),
-    abilities: candidate.abilities.map((ability) => ({
+    abilities: formAbilities(candidate).map((ability) => ({
       ...ability,
       displayName: translateGameName(locale, "abilities", ability.id,
         abilityIndex.find((entry) => normalizeShowdownId(entry.id) === normalizeShowdownId(ability.id))?.name ??
@@ -468,13 +478,13 @@ export function createCopilotAnalysisRequest({
     const id = normalizeShowdownId(ability);
     const effect = abilityById.get(id)?.effect;
     // Field setters need canonical rules too, without inventing a selected move.
-    const weather = id === "sandstream" ? showdownData?.movesById.sandstorm?.description : undefined;
-    const terrainMove = id === "psychicsurge" ? showdownData?.movesById.psychicterrain : undefined;
-    const terrain = terrainMove?.detailedDescription ?? terrainMove?.description;
-    return weather || terrain
-      ? [effect, weather && `Weather rules: ${weather}`, terrain && `Terrain rules: ${terrain}`]
-        .filter(Boolean).join(" ")
-      : effect;
+    const field = getAutomaticFieldReference(id);
+    if (!field) return effect;
+    const move = showdownData?.movesById[field.moveId];
+    // The move's failure condition is not an activation condition of the ability.
+    const rules = (move?.detailedDescription ?? move?.description)
+      ?.replace(/ Fails if the current (?:weather|terrain) is [^.]+\.$/, "");
+    return rules ? [effect, `${field.kind} rules: ${rules}`].filter(Boolean).join(" ") : effect;
   };
   const sets = team.flatMap((member, slotIndex) => {
     if (!member) {

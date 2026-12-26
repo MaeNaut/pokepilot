@@ -13,13 +13,16 @@ export function isMegaPokemonName(name: string) {
   return name.includes("-mega");
 }
 
-const GENDERED_MEGA_BASE_FORMS: Record<string, string> = {
+const MEGA_BASE_FORMS: Record<string, string> = {
+  "tatsugiri-curly-mega": "tatsugiri",
+  "tatsugiri-droopy-mega": "tatsugiri-droopy",
+  "tatsugiri-stretchy-mega": "tatsugiri-stretchy",
   "meowstic-male-mega": "meowstic-male",
   "meowstic-female-mega": "meowstic-female",
 };
 
 export function isMegaFormCompatible(pokemonId: string, megaPokemonId: string) {
-  const requiredBaseForm = GENDERED_MEGA_BASE_FORMS[megaPokemonId];
+  const requiredBaseForm = MEGA_BASE_FORMS[megaPokemonId];
 
   return !requiredBaseForm ||
     pokemonId === requiredBaseForm ||
@@ -27,6 +30,7 @@ export function isMegaFormCompatible(pokemonId: string, megaPokemonId: string) {
 }
 
 export function getMegaSpeciesKey(name: string) {
+  if (MEGA_BASE_FORMS[name]) return MEGA_BASE_FORMS[name];
   if (!isMegaPokemonName(name)) {
     return name;
   }

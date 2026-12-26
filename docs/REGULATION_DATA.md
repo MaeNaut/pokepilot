@@ -1,10 +1,78 @@
-# Regulation M-C data
+# Regulation M-D data
 
-The active legality snapshot is `showdown-regulation-mc.json`. Battle data is
-generated as `showdown-battle-mc.json`, merging the Showdown base move table with
-the Champions move overrides. Run `npm run data:showdown` to regenerate both.
-The current upstream `champions` mod represents M-C; verify this at the next
-regulation change before running the generator.
+[Official rules](https://champions-news.pokemon-home.com/ko/page/878.html):
+December 2, 2026 through March 3, 2027 at 10:59 KST. On December 25 the
+official roster and the picker both had 288 entries across 254 dex numbers;
+all 178 Korean held-item names matched. The 382 legal Showdown IDs also
+include battle states, Mega Evolutions and cosmetic forms. Do not compare
+that internal total directly to the number of selectable Pokemon.
+
+Run `npm run data:showdown` to generate `showdown-{regulation,battle,items,abilities}-md.json`.
+Showdown now publishes its English text separately; prefer the Champions
+descriptions over generic ones, including Rock Slide's 20% flinch chance.
+Battle Bond is exclusive to Greninja-Bond. Each Tatsugiri form evolves
+to its own Mega form. Keep the previous M-C legality snapshot for delta QA.
+
+At the next rules change, verify the Champions mod against the official
+roster and item list before updating the generator, file suffixes, caches,
+translations, validity messages, help and AI instructions. Run
+`npx tsx scripts/qa-regulation-md.ts` for new form assets and
+`npx tsx scripts/qa-battle-usage.ts` for both live formats. On December 25,
+M9 returned 288 sets per format with no catalog issues. Historical guides
+and evaluation fixtures keep their original regulation labels.
+
+## Luna low team QA (2026-12-25)
+
+Three live Korean team analyses using the evaluation key and the normal
+request builder, model adapter and output review (gpt-6-luna low, prompt
+115). These were manually assembled legal sets informed by M9 samples,
+not ranked teams or production account tests. No extra evaluation
+instructions were added to the prompt.
+
+| Format | Total tokens | API seconds | Estimated USD |
+| --- | ---: | ---: | ---: |
+| Singles | 15,511 | 15.400 | 0.00246800 |
+| Doubles | 18,678 | 17.085 | 0.00272354 |
+| Doubles after Korean label fix | 18,031 | 12.418 | 0.00202263 |
+
+- Singles: Greninja-Bond, Latias, Heatran, Rillaboom, Primarina, Regieleki.
+  Correct Battle Bond stats, Mega Latias stat changes and Choice Specs
+  restriction. The audit referenced moves outside the matching plan actions.
+- Doubles: Tatsugiri-Stretchy, Dondozo, Heatran, Whimsicott, Regidrago,
+  Rillaboom. Both runs distinguished Commander from Special Order and
+  identified the Stretchy Speed bonus. The corrected input changed only
+  the Korean Mega Tatsugiri label. Both audits assigned Order Up to
+  Tatsugiri as well as Dondozo; only Dondozo owns the move. The first
+  answer also described Water Compaction as retained rather than gained.
+- All three returned `grounding-incomplete`. Heatran's 0.25x resistance
+  was described imprecisely as half damage for Bug (Singles) and Ice
+  (Doubles recheck). The source multipliers were correct. Do not treat
+  completed requests as proof that all prose or internal claims passed.
+
+## Damage engine
+
+The registry release of `@smogon/calc` 0.12.0 lacks the Champions M-D
+item modifiers. Until a published version includes [upstream #866](https://github.com/smogon/damage-calc/pull/866),
+the lockfile pins the local MIT-licensed package in `vendor/`. Revert to
+the registry once the M-D damage regressions pass against a release.
+Slow Start models the entry state, not a five-turn countdown.
+
+To reproduce the package, check out `smogon/damage-calc` commit
+`1b27e837b0f31729443f79c04c6bebb47e990a8f` in a temporary directory.
+Use TypeScript 4.9.5 and @types/node 18, not the app's newer compiler:
+the upstream CommonJS wrapper depends on the order of exported assignments.
+From the upstream root, compile the unmodified source:
+
+```sh
+tsc calc/src/index.ts --target es5 --module commonjs --lib es2019,dom --downlevelIteration --declaration --esModuleInterop --types node --skipLibCheck --strict --removeComments --outDir package/dist
+```
+
+Copy the upstream LICENSE and calc/package.json to package/. Remove
+scripts, devDependencies and unpkg from that manifest, set gitHead to the
+commit above and version to `0.12.0-md.1b27e83.1`, then run
+`npm pack ./package --ignore-scripts`. No remote code runs at app startup.
+
+## Data sources
 
 Pokemon battle data requires Showdown, while PokeAPI is an optional image source
 with a four-second request timeout. Missing artwork falls back to Showdown.

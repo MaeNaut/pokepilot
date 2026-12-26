@@ -5,6 +5,7 @@ import { parseShowdownStaticExport } from "./lib/showdownStaticExport.mjs";
 import { readModData, mergeModData } from "./lib/showdownModData.mjs";
 
 const SHOWDOWN_DATA_URL = "https://play.pokemonshowdown.com/data";
+const SHOWDOWN_TEXT_URL = "https://raw.githubusercontent.com/smogon/pokemon-showdown/master/data/text";
 const SHOWDOWN_MODS_URL =
   "https://raw.githubusercontent.com/smogon/pokemon-showdown/master/data/mods";
 const SOURCES = {
@@ -17,7 +18,7 @@ const SOURCES = {
   pokedex: `${SHOWDOWN_DATA_URL}/pokedex.json`,
   teambuilderTables: `${SHOWDOWN_DATA_URL}/teambuilder-tables.js`,
 };
-const REGULATION_MC_FORMAT_ID = "gen9-regulation-mc";
+const REGULATION_MD_FORMAT_ID = "gen9-regulation-md";
 const LEGALITY_EXCLUDED_TIERS = new Set(["illegal"]);
 const FLAT_RULE_BANNED_TAGS = new Set(["mythical", "restricted legendary"]);
 const LEARNSET_PARENT_OVERRIDES = new Map([
@@ -74,6 +75,17 @@ function compareCatalogEntries(first, second) {
   const secondNumber = second.number > 0 ? second.number : Number.MAX_SAFE_INTEGER;
 
   return firstNumber - secondNumber || first.name.localeCompare(second.name);
+}
+
+// Showdown now publishes descriptions separately from the numeric battle data.
+export function withChampionsText(entries, texts) {
+  return Object.fromEntries(Object.entries(entries).map(([id, entry]) => {
+    const text = texts[id];
+    const variant = text?.champions;
+    const shortDesc = variant?.shortDesc ?? variant?.desc ?? text?.shortDesc ?? entry.shortDesc;
+    const desc = variant?.desc ?? variant?.shortDesc ?? text?.desc ?? shortDesc ?? entry.desc;
+    return [id, { ...entry, shortDesc, desc }];
+  }));
 }
 
 function normalizeItems(rawItems) {
@@ -301,7 +313,7 @@ function sortedSetEntries(entries) {
     .map(([key, values]) => [key, sortedValues(values)]);
 }
 
-export function buildRegulationMcSnapshot({
+export function buildRegulationMdSnapshot({
   baseLearnsets,
   championsFormatsText,
   championsItemsText,
@@ -397,7 +409,7 @@ export function buildRegulationMcSnapshot({
     tableItems.size > 0 ? tableItems : parseItems(championsItemsText);
   const snapshot = {
     schemaVersion: 1,
-    formatId: REGULATION_MC_FORMAT_ID,
+    formatId: REGULATION_MD_FORMAT_ID,
     dataMod: "champions",
     generatedAt: Date.now(),
     sources: {
@@ -422,7 +434,7 @@ export function buildRegulationMcSnapshot({
     snapshot.abilityByPokemon.length < 50 ||
     snapshot.moveByPokemon.length < 50
   ) {
-    throw new Error("Generated Regulation M-C snapshot failed its sanity checks.");
+    throw new Error("Generated Regulation M-D snapshot failed its sanity checks.");
   }
 
   return snapshot;
@@ -463,44 +475,52 @@ export async function generateShowdownCatalogs() {
     SOURCES.abilities,
   );
   const generatedAt = new Date().toISOString();
-  const [baseMoves, modMoves] = await Promise.all([
+  const [baseMoves, modMoves, moveText, itemText, abilityText] = await Promise.all([
     fetchJson(`${SHOWDOWN_DATA_URL}/moves.json`),
     fetchSource(`${SHOWDOWN_MODS_URL}/champions/moves.ts`).then(readModData),
+    ...["moves", "items", "abilities"].map(name =>
+      fetchSource(`${SHOWDOWN_TEXT_URL}/${name}.ts`).then(readModData)),
   ]);
-  const battleSpecies = pokedex;
+  // Battle Bond is a separate, non-trainable Greninja in Champions.
+  const battleSpecies = { ...pokedex, greninja: {
+    ...pokedex.greninja,
+    abilities: Object.fromEntries(Object.entries(pokedex.greninja.abilities)
+      .filter(([, ability]) => ability !== "Battle Bond")),
+  } };
+  const moves = withChampionsText(mergeModData(baseMoves, modMoves), moveText);
+  const snapshot = buildRegulationMdSnapshot({
+    baseLearnsets, championsFormatsText, championsItemsText,
+    championsLearnsetsText, pokedex: battleSpecies, teambuilderTablesText,
+  });
+  if (!["greninjabond", "heatranmega", "tatsugiricurlymega", "latiasmega", "latiosmega"]
+    .every(id => snapshot.pokemonIds.includes(id)) ||
+    !snapshot.itemIds.includes("assaultvest") || moves.rockslide.accuracy !== 95 ||
+    !moves.rockslide.shortDesc || !itemText.heatranite || !abilityText.specialorder) {
+    throw new Error("Missing Champions M-D species, items, move data or descriptions.");
+  }
 
   await mkdir(outputDirectory, { recursive: true });
   await Promise.all([
-    writeDataFile("showdown-battle-mc.json", {
+    writeDataFile("showdown-battle-md.json", {
       species: battleSpecies,
-      moves: mergeModData(baseMoves, modMoves),
+      moves,
     }),
-    writeDataFile("showdown-items.json", {
+    writeDataFile("showdown-items-md.json", {
       schemaVersion: 1,
       generatedAt,
       source: SOURCES.items,
-      items: normalizeItems(rawItems),
+      items: normalizeItems(withChampionsText(rawItems, itemText)),
     }),
-    writeDataFile("showdown-abilities.json", {
+    writeDataFile("showdown-abilities-md.json", {
       schemaVersion: 1,
       generatedAt,
       source: SOURCES.abilities,
-      abilities: normalizeAbilities(rawAbilities),
+      abilities: normalizeAbilities(withChampionsText(rawAbilities, abilityText)),
     }),
-    writeDataFile(
-      "showdown-regulation-mc.json",
-      buildRegulationMcSnapshot({
-        baseLearnsets,
-        championsFormatsText,
-        championsItemsText,
-        championsLearnsetsText,
-        pokedex: battleSpecies,
-        teambuilderTablesText,
-      }),
-    ),
+    writeDataFile("showdown-regulation-md.json", snapshot),
   ]);
 
-  console.log("Generated compact Showdown catalogs and Regulation M-C snapshot.");
+  console.log("Generated compact Showdown catalogs and Regulation M-D snapshot.");
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

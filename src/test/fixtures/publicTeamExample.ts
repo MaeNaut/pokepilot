@@ -6,7 +6,7 @@ import { calculateChampionsDamage, type CalculatorPokemon } from "../../calculat
 import { createDefaultCalculatorField, getCalculatorMaxHp } from "../../calculator/calculatorViewModel";
 import type { StatBlock } from "../../types";
 
-const raw = JSON.parse(readFileSync(new URL("../../../public/data/showdown-battle-mc.json", import.meta.url), "utf8"));
+const raw = JSON.parse(readFileSync(new URL("../../../public/data/showdown-battle-md.json", import.meta.url), "utf8"));
 const snapshot = normalizeShowdownSnapshot(raw.species, raw.moves);
 export const publicExampleText = readFileSync(new URL("../../../public/help/kabamanda-team.txt", import.meta.url), "utf8");
 export const publicExampleTeam = parseShowdownTeam(publicExampleText);

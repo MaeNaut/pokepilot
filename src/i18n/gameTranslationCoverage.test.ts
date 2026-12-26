@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import regulationMcSnapshotJson from "../../public/data/showdown-regulation-mc.json";
+import regulationMdSnapshotJson from "../../public/data/showdown-regulation-md.json";
 import {
   hasKoreanGameDescription,
   translateGameName,
@@ -7,14 +7,14 @@ import {
   type GameTranslationCategory,
 } from "./gameTranslations";
 
-type RegulationMcSnapshot = {
+type RegulationMdSnapshot = {
   itemIds: string[];
   abilityByPokemon: Array<[string, string[]]>;
   moveByPokemon: Array<[string, string[]]>;
 };
 
-const regulationMcSnapshot =
-  regulationMcSnapshotJson as unknown as RegulationMcSnapshot;
+const regulationMdSnapshot =
+  regulationMdSnapshotJson as unknown as RegulationMdSnapshot;
 const missingFallback = "__MISSING_KOREAN_TRANSLATION__";
 const koreanTextPattern = /[가-힣]/;
 
@@ -44,13 +44,13 @@ function expectKoreanDescriptions(
   expect(missing).toEqual([]);
 }
 
-describe("Regulation M-C Korean translation coverage", () => {
+describe("Regulation M-D Korean translation coverage", () => {
   const moveIds = unique(
-    regulationMcSnapshot.moveByPokemon.flatMap(([, ids]) => ids),
+    regulationMdSnapshot.moveByPokemon.flatMap(([, ids]) => ids),
   );
-  const itemIds = unique(regulationMcSnapshot.itemIds);
+  const itemIds = unique(regulationMdSnapshot.itemIds);
   const abilityIds = unique(
-    regulationMcSnapshot.abilityByPokemon.flatMap(([, ids]) => ids),
+    regulationMdSnapshot.abilityByPokemon.flatMap(([, ids]) => ids),
   );
 
   it("has Korean names for every selectable move, item, and ability", () => {

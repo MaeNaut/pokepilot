@@ -109,7 +109,7 @@ this repository.
 - Load Team Builder and Calculator without console errors on desktop and mobile.
 - Select a Pokemon, apply a sample where usage data exists, edit moves/EVs, and
   validate Showdown import and export.
-- Confirm M-C legal forms appear where intended and in-battle-only forms remain
+- Confirm M-D legal forms appear where intended and in-battle-only forms remain
   post-selection controls.
 - Verify saved-team save, rename, duplicate, bench transfer, reload, and image export.
 - Confirm PokePilot gating when signed out and when no personal key is registered,

@@ -13,6 +13,16 @@ const terrainAbilities: Record<string, CalculatorField["terrain"]> = {
   mistysurge: "misty", hadronengine: "electric",
 };
 
+const weatherMoveIds = { sun: "sunnyday", rain: "raindance", sand: "sandstorm", snow: "snowscape" };
+
+export function getAutomaticFieldReference(abilityId: string) {
+  const weather = weatherAbilities[abilityId];
+  if (weather && weather !== "none") return { kind: "Weather", moveId: weatherMoveIds[weather] };
+  const terrain = terrainAbilities[abilityId];
+  if (terrain && terrain !== "none") return { kind: "Terrain", moveId: `${terrain}terrain` };
+  return null;
+}
+
 export function environmentSourceKey(source: EnvironmentSource) {
   return JSON.stringify([source.identity, normalizeShowdownId(source.ability)]);
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildRegulationMcSnapshot } from "./generate-showdown-catalogs.mjs";
+import { buildRegulationMdSnapshot } from "./generate-showdown-catalogs.mjs";
 
 function input() {
   const filler = Object.fromEntries(Array.from({ length: 55 }, (_, index) => [`filler${index}`, {
@@ -37,13 +37,13 @@ function input() {
 
 describe("Champions form catalog generation", () => {
   it("retains female-only abilities and learnsets when format data inherits the male species", () => {
-    const snapshot = buildRegulationMcSnapshot(input());
+    const snapshot = buildRegulationMdSnapshot(input());
     expect(snapshot.pokemonIds).toContain("meowsticf");
     expect(new Map(snapshot.abilityByPokemon).get("meowsticf")).toEqual(["competitive"]);
     expect(new Map(snapshot.moveByPokemon).get("meowsticf")).toEqual(["expandingforce"]);
   });
   it("inherits Champions form moves instead of outdated base-game learnsets", () => {
-    const snapshot = buildRegulationMcSnapshot(input());
+    const snapshot = buildRegulationMdSnapshot(input());
     expect(new Map(snapshot.moveByPokemon).get("gourgeistlarge")).toEqual(["curse", "poltergeist"]);
   });
 });

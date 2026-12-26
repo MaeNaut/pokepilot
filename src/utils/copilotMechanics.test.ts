@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  compactCopilotMechanicEffect,
   createCopilotMechanicsSnapshot,
   type CopilotMechanicsSetInput,
 } from "./copilotMechanics";
@@ -17,6 +18,34 @@ function createSet(
 }
 
 describe("PokePilot mechanics dictionary", () => {
+  it.each(["Fails unless the weather is Snow.", "Fails if the user moves last this turn."])(
+    "keeps a trailing activation requirement when the description is too long: %s", requirement => {
+      const effect = "Protects the user's side for 5 turns.";
+      const text = [effect, "Critical hits ignore this protection. ".repeat(16), requirement].join(" ");
+      const compact = compactCopilotMechanicEffect(text)!;
+      expect(compact.length).toBeLessThanOrEqual(500);
+      expect(compact.startsWith(effect)).toBe(true);
+      expect(compact.endsWith(requirement)).toBe(true);
+      expect(compactCopilotMechanicEffect(compact)).toBe(compact);
+    },
+  );
+
+  it("preserves short effects and bounds unusually long exclusion lists", () => {
+    const effect = "Has a chance to protect the user. Fails if the user moves last.";
+    expect(compactCopilotMechanicEffect(effect)).toBe(effect);
+    const long = "Uses the target's move. Fails if it is " + "an excluded move, ".repeat(48);
+    expect(compactCopilotMechanicEffect(long)).toBe(long.slice(0, 497).trimEnd() + "...");
+  });
+
+  it("keeps screen duration with the activation requirement and does not displace delayed healing", () => {
+    const duration = "Lasts for 8 turns if the user is holding Light Clay. Fails unless the weather is Snow.";
+    expect(compactCopilotMechanicEffect("Removable with a move. ".repeat(23) + duration)?.endsWith(duration)).toBe(true);
+    const healing = "The effect persists until an eligible replacement switches in.";
+    const text = "Healing happens before hazards. ".repeat(13) + healing +
+      " Fails if the user is the last unfainted Pokemon in its party.";
+    expect(compactCopilotMechanicEffect(text)).toContain(healing);
+  });
+
   it("deduplicates selected mechanics without deriving team strategy", () => {
     const mechanics = createCopilotMechanicsSnapshot([
       createSet({

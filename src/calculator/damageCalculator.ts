@@ -310,7 +310,8 @@ function createEnginePokemon(
     {
       level: CALCULATOR_LEVEL,
       ability: pokemon.ability || undefined,
-      abilityOn: options.abilityOn,
+      // The calculator models entry, before Slow Start has worn off.
+      abilityOn: normalizeId(pokemon.ability) === "slowstart" || options.abilityOn,
       item: pokemon.item?.name || undefined,
       nature: getNatureById(pokemon.natureId).label,
       evs: toEngineEvs(pokemon.evs),
@@ -455,7 +456,6 @@ export function calculateChampionsDamage(
   const engineMove = new Move(generation, engineMoveName, {
     ability: attacker.ability || undefined,
     item: attacker.item?.name || undefined,
-    species: attacker.member.showdownName ?? attacker.member.name,
     isCrit: field.isCritical,
     overrides: getMoveOverrides(attacker.move, field.isSpread),
   });

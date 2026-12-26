@@ -38,15 +38,14 @@ type ItemCatalog = {
 const POKEAPI_ITEM_SPRITES_URL =
   "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items";
 const POKEAPI_GEN9_ITEM_SPRITES_URL = `${POKEAPI_ITEM_SPRITES_URL}/gen9`;
-const ITEM_CATALOG_URL = "/data/showdown-items.json";
-const ABILITY_CATALOG_URL = "/data/showdown-abilities.json";
+const ITEM_CATALOG_URL = "/data/showdown-items-md.json";
+const ABILITY_CATALOG_URL = "/data/showdown-abilities-md.json";
 
 let itemCatalogPromise: Promise<ItemCatalog> | null = null;
 let abilityCatalogPromise: Promise<Map<string, PokemonAbility>> | null = null;
 
 function getItemSpriteUrl(assetId: string) {
-  // PokeAPI has no gen9 Garchompite image; avoid a failed request before fallback.
-  if (assetId === "garchompite") return getItemFallbackSpriteUrl(assetId);
+  if (["garchompite", "latiasite", "latiosite"].includes(assetId)) return getItemFallbackSpriteUrl(assetId);
   return `${POKEAPI_GEN9_ITEM_SPRITES_URL}/${assetId}.png`;
 }
 

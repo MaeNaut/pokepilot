@@ -31,7 +31,7 @@ Users can build or describe a team, then PokePilot analyzes it and provides:
 ## Current Production Scope
 
 The public beta is live at [pokepilot.app](https://pokepilot.app). The shipped
-product includes Regulation M-C data, a Team Builder, a damage Calculator,
+product includes Regulation M-D data, a Team Builder, a damage Calculator,
 PokePilot analysis and recommendations, bilingual UI, responsive layouts, and
 Google sign-in. Signed-in users can synchronize saved teams, bounded analysis
 history, and interface preferences through Cloudflare D1; Cloudflare Durable Objects

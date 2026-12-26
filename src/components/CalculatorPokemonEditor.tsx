@@ -280,6 +280,7 @@ export function CalculatorPokemonEditor({
     ? pokemonIndex.find(
         (entry) =>
           entry.speciesKey === speciesKey &&
+          isMegaFormCompatible(entry.name, member?.id ?? "") &&
           entry.isSelectorOption &&
           entry.formKind !== "regional",
       )

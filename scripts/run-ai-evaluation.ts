@@ -240,7 +240,7 @@ async function main() {
   const restoreRuntime = installAiEvaluationRuntime(projectRoot);
 
   try {
-    console.log("Loading production Pokemon, item, and Regulation M-C data...");
+    console.log("Loading production Pokemon, item, and Regulation M-D data...");
     const [pokemonIndex, itemIndex, abilityIndex, legality, showdownData] = await Promise.all([
       fetchPokemonIndex(),
       fetchItemIndex(),

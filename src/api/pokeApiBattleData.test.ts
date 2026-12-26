@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  regulationMcSnapshotFixture,
+  regulationMdSnapshotFixture,
   showdownMovesFixture,
   showdownPokedexFixture,
 } from "../test/fixtures/showdownLegalityFixtures";
@@ -90,12 +90,12 @@ describe("Showdown-primary Pokemon battle data", () => {
           return createResponse(pokeApiMegaScraftyFixture);
         }
 
-        if (url.endsWith("/showdown-battle-mc.json")) {
+        if (url.endsWith("/showdown-battle-md.json")) {
           return createResponse({ species: { ...showdownPokedexFixture, scraftymega: { ...showdownPokedexFixture.rotom, name: "Scrafty-Mega" } }, moves: showdownMovesFixture });
         }
 
-        if (url.endsWith("/data/showdown-regulation-mc.json")) {
-          return createResponse(regulationMcSnapshotFixture);
+        if (url.endsWith("/data/showdown-regulation-md.json")) {
+          return createResponse(regulationMdSnapshotFixture);
         }
 
         throw new Error(`Unexpected fixture URL: ${url}`);
@@ -151,10 +151,10 @@ describe("Showdown-primary Pokemon battle data", () => {
     expect(
       requestedUrls.filter((url) => url.endsWith("/api/v2/pokemon/rotom-wash")),
     ).toHaveLength(1);
-    expect(requestedUrls.filter((url) => url.endsWith("/showdown-battle-mc.json"))).toHaveLength(1);
+    expect(requestedUrls.filter((url) => url.endsWith("/showdown-battle-md.json"))).toHaveLength(1);
     expect(
       requestedUrls.filter((url) =>
-        url.endsWith("/data/showdown-regulation-mc.json"),
+        url.endsWith("/data/showdown-regulation-md.json"),
       ),
     ).toHaveLength(1);
     expect(

@@ -141,7 +141,7 @@ function validateEvs(slotIndex: number, buildState: TeamBuildState) {
         "ev-total",
         "ev-total",
         "ev",
-        `EV total is ${total}; Regulation M-C allows ${CHAMPIONS_MAX_EV_TOTAL}.`,
+        `EV total is ${total}; Regulation M-D allows ${CHAMPIONS_MAX_EV_TOTAL}.`,
         { total, max: CHAMPIONS_MAX_EV_TOTAL },
       ),
     );
@@ -280,7 +280,7 @@ function validateSlot(
         "legality-unavailable",
         "legality-unavailable",
         "pokemon",
-        "Regulation M-C legality data is not available yet.",
+        "Regulation M-D legality data is not available yet.",
         undefined,
         "unavailable",
       ),
@@ -293,7 +293,7 @@ function validateSlot(
           "illegal-pokemon",
           "illegal-pokemon",
           "pokemon",
-          `${member.name} is not legal in Regulation M-C.`,
+          `${member.name} is not legal in Regulation M-D.`,
           { pokemonId: member.id, pokemonName: member.name },
         ),
       );
@@ -306,7 +306,7 @@ function validateSlot(
           "illegal-item",
           "illegal-item",
           "item",
-          `${activeItem.name} is not legal in Regulation M-C.`,
+          `${activeItem.name} is not legal in Regulation M-D.`,
           { itemId: activeItem.id || activeItem.name, itemName: activeItem.name },
         ),
       );

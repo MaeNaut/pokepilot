@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { expandModelInput } from "../test/expandPokePilotModelInput";
 import type { PokemonIndexEntry } from "../types";
 import { createCopilotAnalysisRequest } from "./copilotRequestBuilder";
 import { validateCopilotAnalysisRequest } from "./copilotRequestContract";
@@ -46,6 +47,28 @@ function request(candidates = [candidate()], locale: "en" | "ko" = "en", index =
 }
 
 describe("recommendation candidate Mega state", () => {
+  it.each([
+    ["Charizardite Y", "drought"],
+    ["Charizardite X", "toughclaws"],
+    ["Choice Scarf", undefined],
+  ])("keeps search-only abilities out of the current form with %s", (item, projected) => {
+    const input = candidate(item);
+    input.abilities.push({ id: "drought", displayName: "Drought" }, { id: "toughclaws", displayName: "Tough Claws" });
+    const [entry] = request([input]).recommendationCandidates;
+    expect(entry.abilities.map((ability) => ability.id)).toEqual(["blaze"]);
+    expect(entry.megaEvolution?.ability?.id).toBe(projected);
+    expect(input.abilities).toHaveLength(3);
+    expect(request([input], "en", []).recommendationCandidates[0].abilities).toHaveLength(3);
+  });
+
+  it("keeps the ability native to an already active Mega form", () => {
+    const input = { ...candidate(), pokemonId: "charizard-mega-y", requiresMegaStone: true };
+    input.abilities.push({ id: "drought", displayName: "Drought" });
+    const [entry] = request([input]).recommendationCandidates;
+    expect(entry.abilities.map((ability) => ability.id)).toEqual(["drought"]);
+    expect(entry.megaEvolution).toBeNull();
+  });
+
   it("adds the held-stone projection without replacing current ability, types or fit", () => {
     const input = candidate();
     const original = structuredClone(input);
@@ -129,15 +152,6 @@ describe("recommendation candidate Mega state", () => {
 
   it("round-trips both states through lossless compact encoding", () => {
     const original = JSON.parse(JSON.stringify(request([candidate(), candidate()])));
-    const encoded = JSON.parse(serializePokePilotModelRequest(original).text);
-    const table = encoded.sharedData;
-    delete encoded.sharedData;
-    const expand = (value: unknown): unknown => {
-      if (Array.isArray(value)) return value.map(expand);
-      if (!value || typeof value !== "object") return value;
-      if ("dataRef" in value) return expand(table[String(value.dataRef)]);
-      return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, expand(item)]));
-    };
-    expect(expand(encoded)).toEqual(original);
+    expect(expandModelInput(serializePokePilotModelRequest(original).text)).toEqual(original);
   });
 });

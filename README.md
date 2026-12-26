@@ -1,7 +1,7 @@
 # PokePilot
 
 PokePilot is an unofficial AI-assisted team builder and damage calculator for
-Pokemon-style turn-based battles. It combines Regulation M-C legality, usage
+Pokemon-style turn-based battles. It combines Regulation M-D legality, usage
 data, matchup diagnostics, and structured AI strategy guidance in one
 responsive web app.
 
@@ -17,7 +17,7 @@ responsive web app.
 - Start a fresh first visit with the public Kabamanda example, or reload it from the team menu's Example teams section. Examples are editable working copies, not personal saved teams; saving or confirming analysis creates a normal saved team. Existing saved teams take priority, and logout or starting an empty team does not reload the example automatically.
 - Public examples wait for the Pokemon catalog before loading so form names are ready on first render. Showdown imports preserve canonical form IDs even without a loaded catalog; Mega Lucario Z has explicit icon/artwork fallbacks when PokeAPI is unavailable.
 - Edit forms, items, abilities, natures, EVs, moves, Mega Evolution, and current HP.
-- Filter Pokemon, items, abilities, and moves against Regulation M-C legality.
+- Filter Pokemon, items, abilities, and moves against Regulation M-D legality.
 - Import and export Pokemon Showdown text for individual sets and complete teams.
 - Load usage-ranked Pokemon and automatic samples from daily Champions battle statistics.
 - Inspect defensive matchups, offensive coverage, validity, and damage ranges.
@@ -120,7 +120,7 @@ Usage updates do not change the app's supported regulation or battle rules.
 - [Roadmap](./ROADMAP.md)
 - [Active TODO](./TODO.md)
 - [Technical notes](./TECH_NOTES.md)
-- [Regulation M-C data](./docs/REGULATION_DATA.md)
+- [Regulation M-D data](./docs/REGULATION_DATA.md)
 - [Account authentication](./docs/account-auth.md)
 - [Personal API keys and model selection](./docs/personal-api-key.md)
 - [API key setup guide](https://pokepilot.app/help/api-key-en.html) / [한국어](https://pokepilot.app/help/api-key-ko.html)

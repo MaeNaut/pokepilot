@@ -91,7 +91,7 @@ it.each(["special", "physical"] as const)("imports the downloadable %s build wit
   expect(set).toMatchObject({ pokemonName: "Hippowdon", itemName: "Leftovers", ability: "Sand Stream", nature: "impish" });
   expect(normalizeImportedEvs(set.evs ?? {})).toEqual(defender.evs);
   expect(set.moves).toEqual(["Yawn", "Earthquake", "Stealth Rock", "Whirlwind"]);
-  const rules = hydrateShowdownLegalitySnapshot(JSON.parse(readFileSync(new URL("../public/data/showdown-regulation-mc.json", import.meta.url), "utf8")));
+  const rules = hydrateShowdownLegalitySnapshot(JSON.parse(readFileSync(new URL("../public/data/showdown-regulation-md.json", import.meta.url), "utf8")));
   expect(isPokemonLegal(rules, set.pokemonName)).toBe(true);
   expect(isItemLegal(rules, set.itemName ?? "")).toBe(true);
   expect(getLegalAbilities(rules, set.pokemonName)?.has(toID(set.ability ?? ""))).toBe(true);

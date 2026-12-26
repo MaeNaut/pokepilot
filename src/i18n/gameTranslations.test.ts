@@ -188,6 +188,32 @@ describe("Korean game translations", () => {
     );
   });
 
+  it.each([
+    ["Curly", "젖힌 모습"],
+    ["Droopy", "늘어진 모습"],
+    ["Stretchy", "뻗은 모습"],
+  ])("localizes the %s Mega Tatsugiri analysis and form labels", (form, label) => {
+    const id = "tatsugiri-" + form.toLowerCase() + "-mega";
+    const formLabel = form + " Mega";
+    expect(translatePokemonName("ko", {
+      id, speciesId: "tatsugiri", fallback: "Tatsugiri " + formLabel,
+      formLabel, formKind: "mega",
+    })).toBe("메가싸리용 " + label);
+    expect(translatePokemonFormName("ko", id, formLabel)).toBe("메가 " + label);
+  });
+
+  it.each([
+    ["three", "세 식구"],
+    ["four", "네 식구"],
+  ])("keeps Maushold's family of %s localized in analysis inputs", (family, label) => {
+    const id = "maushold-family-of-" + family;
+    const formLabel = family === "four" ? "Family Of Four" : "Family Of Three";
+    expect(translatePokemonName("ko", {
+      id, speciesId: "maushold", fallback: "Maushold " + formLabel,
+      formLabel, formKind: "form",
+    })).toBe("파밀리쥐 " + label);
+  });
+
   it("keeps named default forms distinct from their base species", () => {
     expect(
       translatePokemonName("ko", {

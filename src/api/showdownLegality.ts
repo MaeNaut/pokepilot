@@ -31,19 +31,19 @@ export type ShowdownLegalityPayload = {
   moveByPokemon: Array<[string, string[]]>;
 };
 
-const SHOWDOWN_DEFAULT_FORMAT_ID = "gen9-regulation-mc";
-const REGULATION_MC_SNAPSHOT_URL = "/data/showdown-regulation-mc.json";
-let regulationMcSnapshotPromise: Promise<ShowdownLegalitySnapshot> | null = null;
+const SHOWDOWN_DEFAULT_FORMAT_ID = "gen9-regulation-md";
+const REGULATION_MD_SNAPSHOT_URL = "/data/showdown-regulation-md.json";
+let regulationMdSnapshotPromise: Promise<ShowdownLegalitySnapshot> | null = null;
 
-function isRegulationMcFormat(formatId: string) {
+function isRegulationMdFormat(formatId: string) {
   const normalized = normalizeShowdownId(formatId);
 
   return (
-    normalized === "gen9regulationmc" ||
-    normalized === "gen9championsbssregmc" ||
-    normalized === "gen9championsvgc2026regmc" ||
-    normalized.includes("championsregmc") ||
-    normalized.includes("regulationmc")
+    normalized === "gen9regulationmd" ||
+    normalized === "gen9championsbssregmd" ||
+    normalized === "gen9championsvgc2026regmd" ||
+    normalized.includes("championsregmd") ||
+    normalized.includes("regulationmd")
   );
 }
 
@@ -119,7 +119,7 @@ export function hydrateShowdownLegalitySnapshot(
   loadedFormatId: string = SHOWDOWN_DEFAULT_FORMAT_ID,
 ): ShowdownLegalitySnapshot {
   if (!hasSnapshotArrays(payload) || payload.formatId !== SHOWDOWN_DEFAULT_FORMAT_ID || payload.dataMod !== "champions") {
-    throw new Error("Unsupported Regulation M-C legality snapshot.");
+    throw new Error("Unsupported Regulation M-D legality snapshot.");
   }
 
   return {
@@ -140,11 +140,11 @@ export function hydrateShowdownLegalitySnapshot(
 }
 
 async function fetchSnapshotPayload() {
-  const response = await fetch(REGULATION_MC_SNAPSHOT_URL);
+  const response = await fetch(REGULATION_MD_SNAPSHOT_URL);
 
   if (!response.ok) {
     throw new Error(
-      `Regulation M-C snapshot request failed (${response.status}).`,
+      `Regulation M-D snapshot request failed (${response.status}).`,
     );
   }
 
@@ -171,23 +171,23 @@ export async function loadShowdownLegality(
 ): Promise<ShowdownLegalitySnapshot> {
   cleanLegacyDataCaches();
 
-  if (!isRegulationMcFormat(formatId)) {
+  if (!isRegulationMdFormat(formatId)) {
     return createUnavailableSnapshot(
       formatId,
       new Error(`Unsupported Showdown format "${formatId}".`),
     );
   }
 
-  if (!regulationMcSnapshotPromise) {
-    regulationMcSnapshotPromise = fetchSnapshotPayload()
+  if (!regulationMdSnapshotPromise) {
+    regulationMdSnapshotPromise = fetchSnapshotPayload()
       .then((payload) => hydrateShowdownLegalitySnapshot(payload))
       .catch((error) => {
-        regulationMcSnapshotPromise = null;
+        regulationMdSnapshotPromise = null;
         return createUnavailableSnapshot(formatId, error);
       });
   }
 
-  const snapshot = await regulationMcSnapshotPromise;
+  const snapshot = await regulationMdSnapshotPromise;
 
   return snapshot.loadedFormatId === formatId
     ? snapshot

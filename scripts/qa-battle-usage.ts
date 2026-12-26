@@ -18,12 +18,12 @@ const raw = deploymentBase ? null : await fetch("https://championsbattledata.com
   if (!response.ok) throw new Error(`Index HTTP ${response.status}`);
   return response.json();
 });
-const legality = JSON.parse(await readFile(new URL("../public/data/showdown-regulation-mc.json", import.meta.url), "utf8"));
+const legality = JSON.parse(await readFile(new URL("../public/data/showdown-regulation-md.json", import.meta.url), "utf8"));
 const legal = new Set<string>(legality.pokemonIds.map(normalizeShowdownId));
 const rules = hydrateShowdownLegalitySnapshot(legality);
-const battle = JSON.parse(await readFile(new URL("../public/data/showdown-battle-mc.json", import.meta.url), "utf8"));
+const battle = JSON.parse(await readFile(new URL("../public/data/showdown-battle-md.json", import.meta.url), "utf8"));
 const showdown = normalizeShowdownSnapshot(battle.species, battle.moves);
-const items = normalizeShowdownItemCatalog(JSON.parse(await readFile(new URL("../public/data/showdown-items.json", import.meta.url), "utf8"))).index;
+const items = normalizeShowdownItemCatalog(JSON.parse(await readFile(new URL("../public/data/showdown-items-md.json", import.meta.url), "utf8"))).index;
 const problems: unknown[] = [];
 const localHandler = createBattleUsageApi();
 const handler = (request: Request) => deploymentBase
@@ -61,7 +61,8 @@ for (const format of ["singles", "doubles"] as const) {
       problems.push({ format, id: set.pokemonId, ...invalid });
     }
   }
-  for (const id of ["garchomp", "indeedeef", "meowsticf", "pyroar", "furfrou"]) {
+  for (const id of ["garchomp", "indeedeef", "meowsticf", "pyroar", "furfrou",
+    "heatran", "greninjabond", "tatsugiri", "tatsugiridroopy", "tatsugiristretchy"]) {
     const response = await handler(new Request(`https://pokepilot.app/api/battle-usage/${format}/${id}`));
     if (!response.ok) throw new Error(`${format}/${id}: HTTP ${response.status}`);
     const set = await response.json();

@@ -2,7 +2,7 @@ import { formatIdLabel, normalizeShowdownId } from "../api/showdownIds";
 import { getBattleFormGroup } from "../data/battleForms";
 import type { PokemonIndexEntry } from "../types";
 
-const NAMED_BASE_FORMS = new Set(["toxtricity", "squawkabilly"]);
+const NAMED_BASE_FORMS = new Set(["toxtricity", "squawkabilly", "tatsugiri"]);
 
 export function shouldIncludePokemonForm(entry: PokemonIndexEntry) {
   if (entry.formKind === "gender") {

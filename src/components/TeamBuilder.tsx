@@ -207,7 +207,7 @@ function fallbackMoves(types: PokemonType[]): PokemonMove[] {
       accuracy: null,
       pp: 10,
       category: "Status",
-      description: "Move details will come from the Champions M-C legal move dataset.",
+      description: "Move details will come from the Champions M-D legal move dataset.",
     },
     {
       id: "secondary-attack",
@@ -217,7 +217,7 @@ function fallbackMoves(types: PokemonType[]): PokemonMove[] {
       accuracy: null,
       pp: 10,
       category: "Status",
-      description: "Move details will come from the Champions M-C legal move dataset.",
+      description: "Move details will come from the Champions M-D legal move dataset.",
     },
     {
       id: "protect",
@@ -642,6 +642,7 @@ export function TeamBuilder({
     ? pokemonIndex.find(
         (entry) =>
           entry.speciesKey === activeSpeciesKey &&
+          isMegaFormCompatible(entry.name, activePokemonId) &&
           entry.isSelectorOption &&
           entry.formKind !== "regional",
       )

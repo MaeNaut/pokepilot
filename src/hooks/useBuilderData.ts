@@ -12,7 +12,6 @@ import type {
   PokemonIndexEntry,
 } from "../types";
 
-const regulationFormat = "gen9-regulation-mc";
 
 function useCatalogData<T>(loadCatalog: () => Promise<T>, initialData: T) {
   const [data, setData] = useState(initialData);
@@ -73,7 +72,7 @@ export function useBuilderData() {
       setShowdownLegalityError(null);
 
       try {
-        const legality = await loadShowdownLegality(regulationFormat);
+        const legality = await loadShowdownLegality();
 
         if (!isCurrent) {
           return;

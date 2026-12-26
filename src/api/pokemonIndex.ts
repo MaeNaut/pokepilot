@@ -178,6 +178,8 @@ function getFormLabel(
 ) {
   if (species.id === "toxtricity") return "Amped";
   if (species.id === "squawkabilly") return "Green";
+  if (species.id === "tatsugiri") return "Curly";
+  if (species.id === "greninjabond") return "Battle Bond";
   const genderMeta = GENDER_FORMS_BY_SHOWDOWN_ID[species.id];
 
   if (genderMeta) {
@@ -198,6 +200,7 @@ function getDisplayName(
   speciesKey: string,
   genderMeta?: GenderFormMeta,
 ) {
+  if (species.id === "greninjabond") return "Greninja (Battle Bond)";
   if (
     BASE_DISPLAY_NAME_FOR_DEFAULT_FORMS.has(pokemonId) ||
     pokemonId === "pyroar-male"

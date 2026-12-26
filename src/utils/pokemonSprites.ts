@@ -5,6 +5,16 @@ const POKEAPI_SPRITE_BASE_URL =
 
 const KNOWN_FORM_SPRITE_IDS: Record<string, number> = {
   "lucario-mega-z": 10310,
+  "greninja-bond": 10116,
+  "heatran-mega": 10311,
+  "latias-mega": 10062,
+  "latios-mega": 10063,
+  tatsugiri: 978,
+  "tatsugiri-droopy": 10258,
+  "tatsugiri-stretchy": 10259,
+  "tatsugiri-curly-mega": 10322,
+  "tatsugiri-droopy-mega": 10323,
+  "tatsugiri-stretchy-mega": 10324,
   "basculegion-male": 902,
   "basculegion-female": 10248,
   "indeedee-male": 876,

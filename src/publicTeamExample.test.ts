@@ -6,10 +6,10 @@ import { normalizeShowdownId } from "./api/showdownIds";
 import { publicExampleTeam } from "./test/fixtures/publicTeamExample";
 
 const publicRoot = new URL("../public/", import.meta.url);
-const rules = hydrateShowdownLegalitySnapshot(JSON.parse(readFileSync(new URL("data/showdown-regulation-mc.json", publicRoot), "utf8")));
+const rules = hydrateShowdownLegalitySnapshot(JSON.parse(readFileSync(new URL("data/showdown-regulation-md.json", publicRoot), "utf8")));
 const sitemap = new JSDOM(readFileSync(new URL("sitemap.xml", publicRoot), "utf8"), { contentType: "application/xml" });
 
-it("provides six legal M-C builds with complete Champions investments and unique items", () => {
+it("keeps all six published builds legal in M-D with complete investments and unique items", () => {
   expect(publicExampleTeam).toHaveLength(6);
   expect(new Set(publicExampleTeam.map((set) => set.itemName)).size).toBe(6);
   for (const set of publicExampleTeam) {

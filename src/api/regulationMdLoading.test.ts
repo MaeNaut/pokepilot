@@ -1,9 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import battle from "../../public/data/showdown-battle-mc.json";
-import legality from "../../public/data/showdown-regulation-mc.json";
-import previous from "../../public/data/showdown-regulation-mb.json";
+import battle from "../../public/data/showdown-battle-md.json";
+import legality from "../../public/data/showdown-regulation-md.json";
+import previous from "../../public/data/showdown-regulation-mc.json";
 import { fetchPokemon } from "./pokeApi";
 import { fetchPokemonIndex } from "./pokemonIndex";
+import { getMegaEvolutionIndexEntry, getMegaSpeciesKey } from "../utils/megaEvolution";
 import { getLegalMoves, hydrateShowdownLegalitySnapshot, type ShowdownLegalityPayload } from "./showdownLegality";
 import { getBattleFormGroup } from "../data/battleForms";
 import { translatePokemonName } from "../i18n/gameTranslations";
@@ -17,7 +18,7 @@ import {
 } from "../utils/pokemonDisplay";
 
 afterEach(() => vi.unstubAllGlobals());
-describe("M-C production loading", () => {
+describe("M-D production loading", () => {
   it("keeps preset form IDs and Mega Lucario Z images when the index is not loaded", async () => {
     vi.stubGlobal("fetch", vi.fn(async (input: string) => {
       if (String(input).includes("pokeapi.co")) throw new Error("PokeAPI unavailable");
@@ -53,7 +54,7 @@ describe("M-C production loading", () => {
       expect(pokemon.baseStats?.hp, id).toBeGreaterThan(1);
     }
   });
-  it("round-trips every new M-C entry through canonical Showdown text", async () => {
+  it("round-trips every new M-D entry through canonical Showdown text", async () => {
     vi.stubGlobal("fetch", vi.fn(async (input: string) => {
       if (String(input).includes("pokeapi.co")) throw new Error("PokeAPI unavailable");
       const data = String(input).includes("showdown-battle") ? battle : legality;
@@ -77,6 +78,15 @@ describe("M-C production loading", () => {
       ).toBe(entry.name);
     }
   });
+  it("keeps the three Tatsugiri forms distinct through Mega evolution", async () => {
+    const index = await fetchPokemonIndex();
+    for (const form of ["curly", "droopy", "stretchy"]) {
+      const id = form === "curly" ? "tatsugiri" : `tatsugiri-${form}`;
+      const mega = getMegaEvolutionIndexEntry(id, { id: "tatsugirinite", name: "Tatsugirinite" }, index);
+      expect(mega?.name).toBe(`tatsugiri-${form}-mega`);
+      expect(getMegaSpeciesKey(mega!.name)).toBe(id);
+    }
+  });
   it("does not merge male Indeedee moves into the female form", () => {
     const snapshot = hydrateShowdownLegalitySnapshot(legality as unknown as ShowdownLegalityPayload);
     const expected = new Map(legality.moveByPokemon as [string, string[]][]).get("indeedeef");
@@ -87,10 +97,17 @@ describe("M-C production loading", () => {
   });
   it("keeps fixed forms in search and battle states behind form controls", async () => {
     const index = await fetchPokemonIndex();
+    const selectable = index.filter(entry =>
+      entry.isSelectorOption && legality.pokemonIds.includes(entry.showdownId));
+    expect(selectable).toHaveLength(288);
+    expect(new Set(selectable.map(entry => entry.sortNumber)).size).toBe(254);
+    expect(legality.itemIds).toHaveLength(178);
     for (const [prefix, count] of [
       ["indeedee", 2],
       ["toxtricity", 2],
       ["squawkabilly", 2],
+      ["tatsugiri", 3],
+      ["greninja", 2],
     ] as const) {
       expect(index.filter(entry => entry.showdownId?.startsWith(prefix) && entry.isSelectorOption && legality.pokemonIds.includes(entry.showdownId))).toHaveLength(count);
     }
@@ -108,6 +125,10 @@ describe("M-C production loading", () => {
       "toxtricity-low-key",
       "squawkabilly",
       "squawkabilly-yellow",
+      "greninja-bond",
+      "tatsugiri",
+      "tatsugiri-droopy",
+      "tatsugiri-stretchy",
     ]) {
       const entry = index.find(candidate => candidate.name === id)!;
       const includeForm = shouldIncludePokemonForm(entry);

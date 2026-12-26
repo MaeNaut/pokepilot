@@ -1280,6 +1280,29 @@ describe("Copilot analysis", () => {
     expect(request.sets[0].moves.some((move) => move.id === "sandstorm")).toBe(false);
   });
 
+  it.each([
+    ["Grassy Surge", "grassyterrain", "Terrain", "Earthquake against grounded targets has half power."],
+    ["Misty Surge", "mistyterrain", "Terrain", "Grounded targets are protected from confusion."],
+    ["Electric Surge", "electricterrain", "Terrain", "Grounded targets cannot fall asleep."],
+    ["Drizzle", "raindance", "Weather", "Water attacks deal more damage."],
+    ["Drought", "sunnyday", "Weather", "Fire attacks deal more damage."],
+    ["Snow Warning", "snowscape", "Weather", "Ice types gain physical bulk."],
+  ])("attaches the detailed field rules to %s, not the field move or its failure clause", (ability, moveId, kind, rule) => {
+    const id = ability.toLowerCase().replace(/ /g, "");
+    const request = createCopilotAnalysisRequest({
+      scope: "team", locale: "en", teamName: "Field", team: [member], selectedSlot: 0,
+      buildState: { ...buildState, abilityBySlot: { 0: ability } }, diagnostics, validity,
+      abilityIndex: [{ id, name: ability, effect: "Activates on entry." }],
+      showdownData: { speciesById: {}, movesById: {
+        [moveId]: { ...closeCombat, id: moveId, description: "Short text.",
+          detailedDescription: rule + " Fails if the current " + kind.toLowerCase() + " is unchanged." },
+      } },
+    });
+    expect(request.mechanics.abilities.find(entry => entry.id === id)?.effect)
+      .toBe(`Activates on entry. ${kind} rules: ${rule}`);
+    expect(request.mechanics.moves.some(move => move.id === moveId)).toBe(false);
+  });
+
   it("counts Psychic Surge protection and supplies its grounded-only terrain rules", () => {
     const input: CreateCopilotRequestInput = {
       scope: "team", locale: "en", teamName: "Terrain", team: [member], selectedSlot: 0,

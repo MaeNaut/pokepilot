@@ -1,6 +1,8 @@
 import { areEquivalentBattleForms } from "../data/battleForms";
 
 const SPECIAL_POKEMON_LOOKUP_ALIASES: Record<string, string[]> = {
+  "tatsugiri-curly": ["tatsugiri"],
+  "greninja-battle-bond": ["greninja-bond"],
   "toxtricity-amped": ["toxtricity"],
   "squawkabilly-green-plumage": ["squawkabilly"],
   "squawkabilly-blue-plumage": ["squawkabillyblue", "squawkabilly"],
@@ -42,6 +44,8 @@ const PREFERRED_POKEAPI_IDS: Record<string, string> = {
 };
 
 const POKEAPI_LOOKUP_IDS: Record<string, string> = {
+  tatsugiri: "tatsugiri-curly",
+  "greninja-bond": "greninja-battle-bond",
   "furfrou-natural": "furfrou",
   toxtricity: "toxtricity-amped",
   squawkabilly: "squawkabilly-green-plumage",

@@ -3,7 +3,7 @@
 This file is for active implementation notes and small follow-up tasks. Keep larger product direction in `ROADMAP.md`.
 
 > Current status, 2026-10-15: the public beta runs on Cloudflare Workers with
-> Regulation M-C data, Google sign-in, and bounded D1 account sync. Earlier
+> Regulation M-D data, Google sign-in, and bounded D1 account sync. Earlier
 > M-B/Vercel tasks below are retained as implementation history; new work should
 > use the current deployment and regulation documents.
 > AI now requires login and a personal key for all models; old fallback and
