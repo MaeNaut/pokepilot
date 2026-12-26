@@ -11,6 +11,11 @@ let runtime: Miniflare;
 const entry = `
 import { PokePilotAnalysisGate } from './analysisGate.js';
 export class TestGate extends PokePilotAnalysisGate {
+  now() { return this.testTime ?? Date.now(); }
+  setTime(ms) { this.testTime = ms; }
+  siteTotals() {
+    return this.ctx.storage.sql.exec('SELECT COUNT(*) AS calls, SUM(micro_usd) AS cost, SUM(tokens) AS tokens FROM site_calls').one();
+  }
   counts() {
     return {
       requests: this.ctx.storage.sql.exec('SELECT COUNT(*) AS n FROM requests').one().n,
@@ -37,7 +42,10 @@ export default {
 };`;
 
 beforeAll(async () => {
-  const modules = await Promise.all(["worker/analysisGate.ts", "server/pokepilotOperations.ts"].map(async (path) => ({
+  const modules = await Promise.all([
+    "worker/analysisGate.ts", "server/pokepilotOperations.ts",
+    "server/siteAnalysisPolicy.ts", "server/openAiLunaUsage.ts",
+  ].map(async (path) => ({
     type: "esm" as const,
     path: path.replace(/\.ts$/, ".js"),
     contents: ts.transpileModule(await readFile(path, "utf8"), {
@@ -92,6 +100,83 @@ function call(name: string, method: string, ...args: unknown[]): Promise<unknown
 }
 
 describe("analysis admission in real Cloudflare workerd / SQLite", () => {
+  const midnight = Date.UTC(2099, 0, 2);
+  const site = (name: string, method: string, ...args: unknown[]) => send("gate-test", name, method, ...args);
+
+  it("reports only the requesting account's remaining dispatches and resets at UTC midnight", async () => {
+    const name = randomUUID();
+    await site(name, "setTime", midnight - 500);
+    expect(await site(name, "reserveSite", "a", randomUUID(), 100)).toBe(0);
+    expect(await send("second-edge", name, "dailyQuota", "a")).toEqual({ remaining: 4, limit: 5, resetsAt: midnight });
+    expect(await site(name, "dailyQuota", "b")).toMatchObject({ remaining: 5 });
+    await site(name, "setTime", midnight);
+    expect(await site(name, "dailyQuota", "a")).toMatchObject({ remaining: 5 });
+  });
+
+  it("admits one site analysis at a time per account across edges", async () => {
+    const name = randomUUID();
+    const results = await Promise.all(["gate-test", "second-edge"].map(edge =>
+      send(edge, name, "acquire", "account", randomUUID(), true)));
+    expect(results.filter(Boolean)).toHaveLength(1);
+  });
+
+  it("keeps a rolling TPM window and cooldown across UTC midnight, including unknown outcomes", async () => {
+    const name = randomUUID();
+    await site(name, "setTime", midnight - 1_000);
+    const accepted = await Promise.all(["gate-test", "second-edge", "gate-test"].map((edge, i) =>
+      send(edge, name, "reserveSite", String(i), randomUUID(), 992_000)));
+    expect(accepted.filter(delay => delay === 0)).toHaveLength(2);
+    await site(name, "setTime", midnight);
+    expect(await site(name, "reserveSite", String(accepted.indexOf(0)), randomUUID(), 100)).toBe(9_000);
+    expect(await site(name, "reserveSite", "new", randomUUID(), 100)).toBe(59_000);
+    await site(name, "setTime", midnight + 59_000);
+    await call(name, "cleanup");
+    expect(await site(name, "siteTotals")).toMatchObject({ calls: 0 });
+    expect(await site(name, "reserveSite", "new", randomUUID(), 100)).toBe(0);
+  });
+
+  it("reserves and settles once and charges five dispatches per UTC day", async () => {
+    const name = randomUUID();
+    const token = randomUUID();
+    await site(name, "setTime", midnight - 60_000);
+    for (let i = 0; i < 2; i++) expect(await site(name, "reserveSite", "a", token, 40_000)).toBe(0);
+    expect(await site(name, "siteTotals")).toEqual({ calls: 1, cost: 9_000, tokens: 48_000 });
+    await expect(site(name, "reserveSite", "b", token, 40_000)).rejects.toThrow();
+    await expect(site(name, "settleSite", token, 0, 0)).rejects.toThrow();
+    await site(name, "settleSite", token, 10_000, 1_500);
+    await site(name, "settleSite", token, 1, 1);
+    expect(await site(name, "siteTotals")).toEqual({ calls: 1, cost: 1_500, tokens: 18_000 });
+    for (let i = 1; i <= 5; i++) {
+      await site(name, "setTime", midnight - 60_000 + i * 10_000);
+      expect(await site(name, "reserveSite", "a", randomUUID(), 40_000)).toBe(i === 5 ? 10_000 : 0);
+    }
+    await site(name, "setTime", midnight);
+    expect(await site(name, "reserveSite", "a", randomUUID(), 40_000)).toBe(0);
+  });
+
+  it("atomically reserves the final cents across edges; daily spending never borrows from tomorrow", async () => {
+    const name = randomUUID();
+    // 6 x $0.496 = $2.976; only one $0.016 dispatch still fits.
+    for (let i = 0; i < 6; i++) {
+      await site(name, "setTime", midnight - (7 - i) * 60_000);
+      expect(await site(name, "reserveSite", String(i), randomUUID(), 1_960_000)).toBe(0);
+    }
+    await site(name, "setTime", midnight - 60_000);
+    const results = await Promise.all(["gate-test", "second-edge"].map(edge =>
+      send(edge, name, "reserveSite", edge, randomUUID(), 96_000)));
+    expect(results.sort()).toEqual([0, 60_000]);
+    expect(await site(name, "siteTotals")).toMatchObject({ cost: 2_992_000 });
+    await site(name, "setTime", midnight);
+    expect(await site(name, "reserveSite", "a", randomUUID(), 96_000)).toBe(0);
+  });
+
+  it("rejects invalid or oversized estimates without charging", async () => {
+    const name = randomUUID();
+    await expect(site(name, "reserveSite", "a", randomUUID(), -1)).rejects.toThrow();
+    await expect(site(name, "reserveSite", "a", randomUUID(), 2_000_000)).rejects.toThrow();
+    expect(await site(name, "siteTotals")).toMatchObject({ calls: 0 });
+  });
+
   it("atomically admits only 20 concurrent requests per account", async () => {
     const name = randomUUID();
     const results = await Promise.all(Array.from({ length: 30 }, () => call(name, "admit", { clientId: "same-account", ipHash: "same-ip" }, randomUUID())));

@@ -21,9 +21,6 @@ commit, push, or deployment. Other refactoring candidates remain deferred.
 
 ## 2026-09-27: Panel Controls and Team Editing Ownership
 
-- Extracted `CopilotModelControl` from CopilotPanel. It owns menu visibility,
-  outside/Escape dismissal, locked choices, tooltip copy, and model presentation.
-  The parent updates the persisted model/effort preference in one state update.
 - Extracted `CopilotAnalyzeControl`. It owns estimate presentation, button/dialog
   markup, heading focus, cancel/Escape focus return, and dismissal on context
   changes. The panel retains confirmation intent for result refresh buttons,
@@ -33,8 +30,8 @@ commit, push, or deployment. Other refactoring candidates remain deferred.
   transformations remain the source of build transfer rules; selected-slot
   behavior and capacity checks are unchanged.
 - DOM tests cover confirmation-before-execution, estimates, focus return,
-  context-change dismissal, keyless model locking, selection order, and menu
-  dismissal. Workspace tests cover build-preserving round trips (including
+  context-change dismissal and menu dismissal. Workspace tests cover
+  build-preserving round trips (including
   pre-mega ability), occupied-slot exchange, reorder, capacity, and removal.
 
 Verification: 13 new regressions; focused suite 18 passed. Full
@@ -146,7 +143,7 @@ Remaining batches include picker interaction consolidation, broader App action
 coordination, CopilotPanel policy/presentation, server analysis lifecycle, and
 CSS/help preference ownership. This follow-up is not committed or deployed.
 
-## 2026-09-24: Request Modules, Key Lifecycle, and Metrics
+## 2026-09-24: Request Modules and Metrics
 
 - Split request construction into localized labels, optimization snapshots, and
   matchup snapshots. The existing builder keeps its public exports for callers.
@@ -158,22 +155,15 @@ CSS/help preference ownership. This follow-up is not committed or deployed.
 - Shared move legality lookup/filtering between the team builder and calculator.
   Base/mega learnset merging is shared; each editor retains its previous empty
   result fallback and move catalog deduplication behavior.
-- `usePersonalApiKey` owns account-scoped key presence and asynchronous response
-  generations. A delayed GET cannot overwrite a completed save/removal, and
-  account changes or unmount invalidate pending responses. `useAccount` retains
-  the shared account-action busy guard and its existing public interface.
-- Extracted pure metrics report aggregation. Personal-key cache statuses now
-  count as completed analyses; site and personal estimated costs are separate.
-  Existing rows/report totals remain compatible; no D1 migration is required.
+- Extracted pure metrics report aggregation without changing the D1 schema.
 
 Verification: full `check:cloudflare` passed (119 files / 833 tests, lint,
-TypeScript, production build, Wrangler dry-run). Two additional lifecycle tests
-then passed in the focused 6-test key suite; final lint and TypeScript passed.
+TypeScript, production build, Wrangler dry-run).
 Existing bundle-size warnings remain. No paid model calls or production writes.
 
 Local Chrome QA confirmed Charizard selection, Mega Charizard X, preserved moves,
 Flamethrower search + Enter, transfer to the calculator, and Dragon Claw search +
-Enter there. No browser console errors were captured. Live OAuth/key encryption
+Enter there. No browser console errors were captured. Live OAuth
 was not retested; this pass does not change those server implementations.
 
 Remaining separate refactor batches: App workspace actions/dirty-state ownership,
@@ -242,7 +232,7 @@ or paid AI requests. Checked 1920x1080, 820x1180, and 390x844 viewports.
 - Inspected 129 locally available commits (483 historical paths), current
   tracked files, common credential patterns, and exact values of three local
   secrets without printing those values. No actual secret matches were found;
-  the only pattern match was a synthetic personal-key test fixture.
+  the only pattern match was a synthetic test fixture.
 - No tracked build outputs, logs, or private environment files were found.
   This is a bounded local-history inspection, not a guarantee covering remote
   deleted branches, inaccessible history, or every possible secret format.
@@ -413,14 +403,8 @@ Pokemon form. No commit, push, or production deployment is part of this pass.
   recommendation application, switch scope to team, then resolve the operation.
   Expected: preserve the user's latest tab. Observed: `setScope("pokemon")`.
   Scope buttons remain enabled while candidate application is pending.
-- P2: `usePersonalApiKey` drops peer key-change events while a local mutation is
-  pending and does not refresh after it settles. Reproduction: commit a local
-  save but delay its response, delete the key in another tab, dispatch that peer
-  event, then resolve the save. Expected: re-read server presence (false).
-  Observed: local presence becomes true until a later focus/refresh event.
-  This demonstrates stale UI, not restoration of a deleted server key.
-- Both cases failed correct-behavior assertions in temporary deferred-promise
-  hook tests (two tests, two failures). Temporary tests were removed after
+- The case failed a correct-behavior assertion in a temporary deferred-promise
+  hook test. Temporary tests were removed after
   recording these findings; production code was not changed in this review.
   No real account mutations, paid analysis, or live-browser reproduction was
   performed. Follow-up fixes should retain these scenarios as regression tests.
@@ -428,11 +412,7 @@ Pokemon form. No commit, push, or production deployment is part of this pass.
 - Follow-up fix: candidate application only selects the Pokemon tab if the scope
   has not changed since the action started. Switching away and back also cancels
   automatic navigation; an application-driven request change alone does not.
-- Key changes now defer/coalesce refresh events during a mutation and replay
-  once it settles, including failure. Effect cleanup drops stale account refresh
-  callbacks, and overlapping local mutations are rejected.
-- Added permanent tests for changed/returned tabs, application-driven request
-  updates, peer refresh after successful/failed saves, and logout cancellation.
+- Added permanent tests for changed/returned tabs and application-driven request updates.
   Validation: 146 files / 1,077 tests passed, lint, and TypeScript build.
   No live-browser QA, commit, push, or deployment in this follow-up.
 

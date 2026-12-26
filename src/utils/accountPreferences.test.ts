@@ -21,6 +21,9 @@ describe("account preferences", () => {
     expect(normalizeAccountPreferences(preferences)).toEqual({
       ...preferences, analysis: { ...preferences.analysis, modelId: "gpt-6-luna" },
     });
+    expect(normalizeAccountPreferences({ ...preferences, analysis: {
+      scope: "team", modelId: "gpt-6-luna", reasoningEffort: "medium",
+    } })?.analysis).toEqual({ scope: "team", modelId: "gpt-6-luna", reasoningEffort: "low" });
     expect(areAccountPreferencesEqual(preferences, localPreferences)).toBe(false);
     expect(normalizeAccountPreferences({ ...preferences, analysis: {
       ...preferences.analysis, reasoningEffort: "medium",

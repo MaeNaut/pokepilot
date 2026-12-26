@@ -22,8 +22,8 @@ vi.mock("../hooks/useCopilotAnalysisSession", () => ({ useCopilotAnalysisSession
   analysisState: state.analysis, response: state.response, requestFingerprint: "context", teamHistory: [], analyze: state.analyze,
 }) }));
 vi.mock("./CopilotAnalysisResult", () => ({ CopilotAnalysisResult: () => <p>Analysis result</p> }));
-vi.mock("../utils/copilotEstimate", () => ({ estimateCopilotAnalysis: vi.fn(async () => ({
-  inputTokens: 1000, totalTokens: [2000, 3000], seconds: [5, 15], costUsd: [0.001, 0.002],
+vi.mock("../api/analysisQuota", () => ({ readAnalysisQuota: vi.fn(async () => ({
+  limit: 5, remaining: 5, resetsAt: 86400000,
 })) }));
 
 const cleanups: Array<() => Promise<void>> = [];
@@ -41,8 +41,7 @@ async function mount(scope: "pokemon" | "team" | "recommendation" | "optimizatio
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   const props = {
     analysisPreference: { scope, reasoningEffort: "low" }, setAnalysisPreference: () => {},
-    account: { enabled: true, status: "ready", user: { id: "a" }, hasPersonalApiKey: true,
-      personalApiKeyStatus: "ready", ensureAuthenticated: state.authenticate },
+    account: { enabled: true, status: "ready", user: { id: "a" }, ensureAuthenticated: state.authenticate },
     savedTeamId: null, onSaveTeamForAnalysis: state.save, battleFormat: "singles", team: [{ id: "garchomp" }],
     selectedSlot: 0, abilityIndexStatus: "ready", showdownLegalityStatus: "ready",
   } as unknown as Props;
@@ -126,7 +125,7 @@ it.each(["auth", "save", "prepare", "empty-input"])("clears loading and permits 
   expect(app.container.querySelector('[role="alert"]')).toBeNull();
 });
 
-it("does not claim zero cost if the analysis session unexpectedly rejects after submission", async () => {
+it("shows an interruption if the analysis session unexpectedly rejects after submission", async () => {
   state.analyze.mockRejectedValueOnce(new Error("Session failed"));
   const app = await mount(); await app.confirm();
   expect(app.container.querySelector('[role="alert"]')?.textContent).toBe("copilot.interrupted");
@@ -138,7 +137,7 @@ it("does not claim zero cost if the analysis session unexpectedly rejects after 
   expect(app.container.querySelector('[role="alert"]')).toBeNull();
 });
 
-it.each(["REQUEST_TIMEOUT", "NETWORK_ERROR", "INVALID_RESPONSE"])("shows a terminal AI error without an automatic retry or no-cost claim: %s", async (code) => {
+it.each(["REQUEST_TIMEOUT", "NETWORK_ERROR", "INVALID_RESPONSE"])("shows a terminal AI error without an automatic retry: %s", async (code) => {
   const pending = deferred<void>(); state.analyze.mockReturnValueOnce(pending.promise);
   const app = await mount(); await app.confirm();
   expect(app.container.querySelector(".copilot-loading")).not.toBeNull();
@@ -147,7 +146,6 @@ it.each(["REQUEST_TIMEOUT", "NETWORK_ERROR", "INVALID_RESPONSE"])("shows a termi
   expect(app.container.querySelector(".copilot-loading")).toBeNull();
   expect(app.container.querySelector(".copilot-analyze-timer")).toBeNull();
   expect(app.container.querySelector(".copilot-empty-state.is-error")).not.toBeNull();
-  expect(app.container.textContent).not.toContain("no analysis cost was incurred");
   expect(app.container.textContent).not.toContain("copilot.autoSaveFailed");
   expect(state.analyze).toHaveBeenCalledOnce();
   state.analyze.mockImplementationOnce(async () => {
@@ -170,9 +168,9 @@ it("does not leak the active loading view into another analysis tab", async () =
   expect(state.analyze).not.toHaveBeenCalled();
 });
 
-it.each(["guest", "no-key"])("offers a public example without starting analysis: %s", async (kind) => {
+it("offers guests a public example without starting analysis", async () => {
   const app = await mount();
-  app.props.account = { ...app.props.account, ...(kind === "guest" ? { status: "guest", user: null } : { hasPersonalApiKey: false }) } as Props["account"];
+  app.props.account = { ...app.props.account, status: "guest", user: null } as Props["account"];
   await app.render();
   const link = app.container.querySelector<HTMLAnchorElement>('.copilot-login-gate .copilot-example-link');
   expect(link).not.toBeNull();
@@ -181,24 +179,14 @@ it.each(["guest", "no-key"])("offers a public example without starting analysis:
   expect(link?.closest("[inert]")).toBeNull();
   expect(link?.textContent).toBe("See PokePilot analysis examples");
   expect(app.container.querySelector(".copilot-footer")?.closest("[inert]")).not.toBeNull();
-  if (kind === "no-key") {
-    const guide = app.container.querySelector<HTMLAnchorElement>(".copilot-gate-primary");
-    expect(guide?.getAttribute("href")).toBe("/help/api-key-en.html");
-    expect(guide?.closest("[inert]")).toBeNull();
-    expect(app.container.querySelector(".copilot-login-gate button")).toBeNull();
-  }
+  expect(app.container.querySelector(".copilot-login-gate button")).not.toBeNull();
   expect(state.save).not.toHaveBeenCalled();
   expect(state.prepare).not.toHaveBeenCalled();
   expect(state.analyze).not.toHaveBeenCalled();
 });
 
-it("unlocks the panel when the registered personal key becomes available", async () => {
+it("unlocks the panel for a signed-in account", async () => {
   const app = await mount();
-  app.props.account = { ...app.props.account, hasPersonalApiKey: false };
-  await app.render();
-  expect(app.container.querySelector(".copilot-login-gate")).not.toBeNull();
-  app.props.account = { ...app.props.account, hasPersonalApiKey: true };
-  await app.render();
   expect(app.container.querySelector(".copilot-login-gate")).toBeNull();
   expect(app.container.querySelector(".copilot-footer")?.closest("[inert]")).toBeNull();
 });

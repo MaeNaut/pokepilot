@@ -9,7 +9,8 @@ responsive web app.
 
 > Status: public beta. PokePilot is served by a Cloudflare Worker at
 > `pokepilot.app`; Google sign-in, account-scoped saved-team sync, and PokePilot
-> analysis are live.
+> analysis are live. The free analysis policy below describes this checkout;
+> verify the active release before announcing it to users.
 
 ## Highlights
 
@@ -24,10 +25,10 @@ responsive web app.
 - Analyze teams and individual Pokemon, compare samples, recommend roster additions, and audit metagame threats.
 - Export individual builds and full teams as shareable PNG images.
 - Use English or Korean with system, light, and dark themes across desktop, tablet, and mobile layouts.
-- Sign in with Google to synchronize saved teams, bounded analysis history, language, theme, default battle format, tutorial completion, and the last selected analysis tab/model/reasoning level across devices.
-- Register a personal OpenAI API key to use AI analysis. OpenAI bills your account; PokePilot currently provides no site-funded trials or advertising credits.
+- Sign in with Google to synchronize saved teams, bounded analysis history, language, theme, default battle format, tutorial completion, and the last selected analysis tab across devices.
+- Sign in with Google for up to five free Luna low analyses per UTC day, subject to shared service capacity.
 - Confirming analysis saves the current team before the AI call. Save/sync failures block the call; unchanged saved teams are checked without rewriting them. Usage-based history retains the statistics season/date used for that analysis.
-- Before confirmation, review locally calculated time, total-token, and cost ranges based on the prepared input and historical output/time profiles. Opening the estimate neither calls OpenAI nor saves the team. Estimates are not spending caps and assume no cache discount. Completed results and history retain actual duration and token usage with estimated cost.
+- Before confirming, check the remaining daily allowance and the estimated duration. Opening the dialog does not call OpenAI or save the team.
 
 ## Stack
 
@@ -35,7 +36,7 @@ responsive web app.
 - Pokemon Showdown data and `@smogon/calc`
 - PokeAPI sprites and localized source data
 - OpenAI Responses API for requested PokePilot analysis
-- Cloudflare Durable Objects for account/IP abuse protection and account/global analysis concurrency; personal-key calls bypass result caching and retain process-local request deduplication
+- Cloudflare Durable Objects for request and concurrency controls, daily allowances, and operator cost reservations; per-account in-memory deduplication and result caching
 - Cloudflare Workers for the static app and server API
 - Cloudflare D1 for account, session, and account-scoped synchronized data
 - Google OAuth with Secure, HttpOnly, SameSite session cookies
@@ -65,8 +66,8 @@ npm run check:cloudflare
 Hosted AI analysis is optional during routine local development. Add
 `OPENAI_API_KEY` to ignored `.env.local` for the local AI adapter. Team building
 and damage calculation work without it; failed AI requests show an error, not
-a rules-based replacement. The deployed Worker requires Google sign-in and a
-registered personal key for every model. Use a separately provisioned QA Worker for account QA;
+a rules-based replacement. Hosted analysis requires Google sign-in and uses only
+the Worker's own secret. Use a separately provisioned QA Worker for account QA;
 plain Vite does not reproduce the account service. Never expose a provider key
 through a `VITE_` environment variable.
 
@@ -122,8 +123,6 @@ Usage updates do not change the app's supported regulation or battle rules.
 - [Technical notes](./TECH_NOTES.md)
 - [Regulation M-D data](./docs/REGULATION_DATA.md)
 - [Account authentication](./docs/account-auth.md)
-- [Personal API keys and model selection](./docs/personal-api-key.md)
-- [API key setup guide](https://pokepilot.app/help/api-key-en.html) / [한국어](https://pokepilot.app/help/api-key-ko.html)
 - [PokePilot analysis examples](https://pokepilot.app/help/kabamanda-en.html) / [한국어](https://pokepilot.app/help/kabamanda-ko.html): real recorded results, screenshots, and a single-input Luna low/medium comparison.
 - [AdSense readiness and review checklist](./docs/ADSENSE_READINESS.md)
 - [Operational metrics](./docs/OPERATIONAL_METRICS.md)

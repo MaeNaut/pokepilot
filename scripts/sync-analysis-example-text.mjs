@@ -60,6 +60,6 @@ for (const locale of ['ko', 'en']) {
     const png = readFileSync(new URL(img.getAttribute('src').slice(1), publicRoot));
     img.width = png.readUInt32BE(16); img.height = png.readUInt32BE(20);
   }
-  if (!ko) d.querySelector('meta[name="description"]').content = 'See real Pokemon, team, open-slot recommendations and set analysis for a Kabamanda team, with a Luna low versus medium comparison. No account or API key required.';
+  if (!ko) d.querySelector('meta[name="description"]').content = 'See real Pokemon, team, open-slot recommendations and set analysis for a Kabamanda team, with a Luna low versus medium comparison. No account required.';
   writeFileSync(fileURLToPath(path), '<!doctype html>\n' + d.documentElement.outerHTML + '\n');
 }

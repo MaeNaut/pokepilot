@@ -82,9 +82,9 @@ describe("PokePilot operational safeguards", () => {
 
   });
 
-  it("keeps request protection enabled for fresh personal-key analyses", () => {
-    expect(getPokePilotSafeguardConfig("personal")).toEqual({
-      cacheEnabled: false, requestRateLimitEnabled: true,
+  it("keeps request protection enabled for site analyses", () => {
+    expect(getPokePilotSafeguardConfig("site")).toEqual({
+      cacheEnabled: true, requestRateLimitEnabled: true,
     });
   });
 

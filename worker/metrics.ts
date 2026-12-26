@@ -6,7 +6,6 @@ const routes = new Set([
   "/api/auth/google", "/api/auth/google/callback", "/api/auth/logout",
   "/api/pokepilot/account", "/api/pokepilot/teams",
   "/api/pokepilot/analysis-history", "/api/pokepilot/preferences", "/api/pokepilot/analyze",
-  "/api/pokepilot/personal-api-key",
   "/api/pokepilot/team-library",
 ]);
 
@@ -35,11 +34,7 @@ export function metricValues(route: string, status: number, elapsed: number, eve
   const duration = Math.round(positive(elapsed));
   return [
     now.toISOString().slice(0, 10), route, status, event?.scope ?? "unknown",
-    failed
-      ? failed.billingSource === "personal" ? `personal-${failed.reasoningEffort}-failed` : "failed"
-      : analysis?.billingSource === "personal"
-      ? `personal-${analysis.reasoningEffort ?? "low"}-${analysis.cacheStatus}`
-      : analysis?.cacheStatus ?? "none",
+    failed ? "failed" : analysis?.cacheStatus ?? "none",
     route === "/api/pokepilot/analyze"
       ? analysis || failed ? analysis?.modelId ?? failed?.modelId ?? OPENAI_LUNA_MODEL_ID : "unknown"
       : "none",

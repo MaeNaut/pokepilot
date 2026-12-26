@@ -8,7 +8,6 @@ import {
 import { InMemoryPokePilotOperations } from "./pokepilotOperations";
 import { POKEPILOT_API_MAX_BODY_BYTES } from "./pokepilotApi";
 import { logValidationReview, summarizeUpstreamError } from "./analysisDiagnostics";
-import { analyzeWithOpenAiLuna } from "./openAiLuna";
 
 function createRequest(
   headers: Record<string, string> = {},
@@ -26,21 +25,6 @@ describe("PokePilot web API boundary", () => {
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
-  });
-
-  it("does not fall back to an ambient key or a supplied site key for personal billing", async () => {
-    vi.stubEnv("OPENAI_API_KEY", "ambient-test-key");
-    vi.stubEnv("OPENAI_ADMIN_KEY", "ambient-admin-test-key");
-    const fetch = vi.fn();
-    vi.stubGlobal("fetch", fetch);
-    const response = await handleWebPokePilotApi(createRequest({ origin: "https://pokepilot.example" }), {
-      apiKey: "explicit-site-key", billingSource: "personal", clientSecret: "test-secret",
-      operations: new InMemoryPokePilotOperations(),
-    });
-    expect(response.status).toBe(403);
-    expect(await response.json()).toMatchObject({ error: { code: "PERSONAL_KEY_REQUIRED", providerAttempted: false } });
-    await expect(analyzeWithOpenAiLuna(validRequest, { maxRetries: 0 })).rejects.toThrow(/credentials/i);
-    expect(fetch).not.toHaveBeenCalled();
   });
 
   it("pins hosted requests to OpenAI and excludes private data from diagnostics", async () => {

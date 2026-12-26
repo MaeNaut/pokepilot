@@ -69,8 +69,6 @@ async function readEnvelope(response: Response) {
 async function fetchHostedCopilotAnalysis(
   request: CopilotAnalysisRequest,
   signal?: AbortSignal,
-  reasoningEffort: "low" | "medium" = "low",
-  modelId: "gpt-6-luna" | "gpt-6-sol" = "gpt-6-luna",
   accountId?: string,
 ): Promise<HostedCopilotAnalysisResult> {
   let response: Response;
@@ -80,8 +78,8 @@ async function fetchHostedCopilotAnalysis(
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "X-PokePilot-Reasoning-Effort": reasoningEffort,
-        "X-PokePilot-Model": modelId,
+        "X-PokePilot-Reasoning-Effort": "low",
+        "X-PokePilot-Model": "gpt-6-luna",
         ...(accountId ? { "X-PokePilot-Account-Id": accountId } : {}),
       },
       body: JSON.stringify(request),
@@ -144,16 +142,14 @@ async function fetchHostedCopilotAnalysis(
 export async function requestHostedCopilotAnalysis(
   request: CopilotAnalysisRequest,
   signal?: AbortSignal,
-  reasoningEffort: "low" | "medium" = "low",
-  modelId: "gpt-6-luna" | "gpt-6-sol" = "gpt-6-luna",
   accountId?: string,
 ): Promise<HostedCopilotAnalysisResult> {
   if (signal?.aborted) {
     throw new CopilotApiError("Analysis request was cancelled before sending.", "REQUEST_CANCELLED", 0, undefined, false);
   }
   const controller = new AbortController();
-  // Allow the server's one retry plus transport overhead. This covers body reads too.
-  const timeoutMs = reasoningEffort === "medium" ? 390_000 : 150_000;
+  // Includes transport and response-body reads. The server does not retry.
+  const timeoutMs = 150_000;
   let timeout: ReturnType<typeof setTimeout> | undefined;
   let cancel: (() => void) | undefined;
   const deadline = new Promise<never>((_, reject) => {
@@ -169,7 +165,7 @@ export async function requestHostedCopilotAnalysis(
   });
   try {
     return await Promise.race([
-      fetchHostedCopilotAnalysis(request, controller.signal, reasoningEffort, modelId, accountId),
+      fetchHostedCopilotAnalysis(request, controller.signal, accountId),
       deadline,
     ]);
   } finally {

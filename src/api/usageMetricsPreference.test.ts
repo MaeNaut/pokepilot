@@ -2,7 +2,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { readAccount, logoutAccount, deleteAccount } from "./accountAuth";
 import { readAccountPreferences, writeAccountPreferences, readAccountCopilotHistory, writeAccountCopilotHistory } from "./accountStorage";
-import { readPersonalApiKeyStatus, savePersonalApiKey, removePersonalApiKey } from "./personalApiKey";
 import { readTeamLibrary, saveLibraryTeam, deleteLibraryTeam, orderLibraryTeams } from "./teamLibrary";
 import { requestHostedCopilotAnalysis } from "./copilotApi";
 import { loadBattleUsageSets } from "./battleUsage";
@@ -21,14 +20,11 @@ const actions: Array<[string, () => Promise<unknown>]> = [
   ["preferences write", () => writeAccountPreferences({ locale: "en", themePreference: "system", battleFormat: "singles", tutorialCompleted: true }, '"v1"', undefined, "account")],
   ["history read", () => readAccountCopilotHistory(undefined, "account")],
   ["history write", () => writeAccountCopilotHistory([], '"v1"', undefined, "account")],
-  ["key status", () => readPersonalApiKeyStatus("account")],
-  ["key save", () => savePersonalApiKey("not-a-real-key", "account")],
-  ["key delete", () => removePersonalApiKey("account")],
   ["team read", () => readTeamLibrary("account", signal())],
   ["team save", () => saveLibraryTeam("account", signal(), team, null)],
   ["team delete", () => deleteLibraryTeam("account", signal(), team)],
   ["team reorder", () => orderLibraryTeams("account", signal(), [team.id])],
-  ["analysis", () => requestHostedCopilotAnalysis({ scope: "team", sets: [] } as unknown as CopilotAnalysisRequest, undefined, "low", "gpt-6-luna", "account")],
+  ["analysis", () => requestHostedCopilotAnalysis({ scope: "team", sets: [] } as unknown as CopilotAnalysisRequest, undefined, "account")],
   ["battle snapshot", () => loadBattleUsageSets("singles")],
 ];
 

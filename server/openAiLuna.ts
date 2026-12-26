@@ -1,6 +1,7 @@
 import OpenAI from "openai";
 import type { ResponseCreateParamsNonStreaming } from "openai/resources/responses/responses";
 import { createPokePilotPromptParts } from "./pokepilotPromptParts.js";
+import { SITE_ANALYSIS } from "./siteAnalysisPolicy.js";
 import type { CopilotAnalysisRequest } from "../src/utils/copilotContracts.js";
 import { copilotGroundedModelOutputJsonSchema } from "../src/utils/copilotModelSchema.js";
 import {
@@ -24,7 +25,7 @@ export {
 } from "./openAiLunaUsage.js";
 
 export const OPENAI_LUNA_MODEL_ID = "gpt-6-luna";
-const POKEPILOT_AI_MAX_OUTPUT_TOKENS = 8_000;
+const POKEPILOT_AI_MAX_OUTPUT_TOKENS = SITE_ANALYSIS.maxOutputTokens;
 const POKEPILOT_AI_MEDIUM_MAX_OUTPUT_TOKENS = 16_000;
 
 export type LunaReasoningEffort = "none" | "low" | "medium" | "high";
@@ -56,6 +57,7 @@ export class LunaStructuredOutputError extends Error {
 type LunaResponsesClient = Pick<OpenAI, "responses">;
 
 type AnalyzeWithOpenAiLunaOptions = {
+  preparedPrompt?: ReturnType<typeof createPokePilotPromptParts>;
   modelId?: PokePilotEvaluationModel;
   maxOutputTokens?: number;
   timeoutMs?: number;
@@ -80,10 +82,22 @@ function parseStructuredOutput(outputText: string) {
   }
 }
 
+const encoder = new TextEncoder();
+const schemaBytes = encoder.encode(JSON.stringify(copilotGroundedModelOutputJsonSchema)).length;
+
+export function prepareSitePrompt(request: CopilotAnalysisRequest) {
+  const prompt = createPokePilotPromptParts(request);
+  // Conservative byte fallback for text BPE plus schema and message framing.
+  // Do not trust a client estimate or load the browser tokenizer into workerd.
+  const inputBound = Object.values(prompt).reduce((n, text) => n + encoder.encode(text).length, schemaBytes + 1024);
+  return { prompt, inputBound };
+}
+
 export async function analyzeWithOpenAiLuna(
   request: CopilotAnalysisRequest,
   {
     modelId = OPENAI_LUNA_MODEL_ID,
+    preparedPrompt,
     maxOutputTokens,
     timeoutMs,
     maxRetries = 1,
@@ -95,7 +109,7 @@ export async function analyzeWithOpenAiLuna(
     signal,
   }: AnalyzeWithOpenAiLunaOptions = {},
 ): Promise<LunaAnalysisResult> {
-  const prompt = createPokePilotPromptParts(request);
+  const prompt = preparedPrompt ?? createPokePilotPromptParts(request);
   const openAiClient =
     client ??
     new OpenAI({

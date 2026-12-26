@@ -9,7 +9,7 @@ approval. The notification email alone does not identify affected URLs or the
 reviewer's exact reasoning.
 
 The interactive builder and calculator remain the main experience. AI analysis
-requires sign-in and a personal key, so private analysis history cannot serve as
+requires sign-in, so private analysis history cannot serve as
 public evidence of the site's value. Existing help is useful documentation, but
 the lack of a directly accessible worked example was a plausible weakness, not
 a confirmed explanation from Google.
@@ -23,9 +23,9 @@ a confirmed explanation from Google.
 - The six builds, authored selection notes and calculator checks remain in an
   expandable appendix, clearly separate from AI output. Source adjustments and
   model limitations are disclosed; do not claim a tournament win or highest win rate.
-- Added links from help and the app's guest/no-key prompts. Reading the article
+- Added links from help and the app's guest prompts. Reading the article
   does not require credentials, replace a user's team, or make an OpenAI call.
-- Added the example and existing API-key guides to the sitemap. A genuine
+- Added the example to the sitemap. A genuine
   JavaScript-disabled fallback on the app links to complete static articles.
   No crawler-only content, hidden keyword text, or main-page guide replacement.
 - Tests validate the downloadable team's M-C legality, investments, items,
@@ -129,7 +129,7 @@ screens, blocked analysis, and navigation controls must not become ad-only views
 
 - Main `2e0310d` passed CI and deployed Worker version
   `4316835e-2158-401c-81a5-f0153accb3d3` (Actions run `38524737907`).
-- Published both Hippowdon practical guides and contextual example/key-gate UI.
+- Published both Hippowdon practical guides and contextual example UI.
   Full pre-release check passed 1,306 tests; dependency audit found no remaining
   vulnerabilities after compatible lockfile updates. Public routing passed all
   37 responses, including the expanded 10-URL sitemap.

@@ -173,8 +173,7 @@
   line-height: 1.5;
 }
 
-.copilot-login-gate-card button,
-.copilot-gate-primary {
+.copilot-login-gate-card button {
   min-height: 34px;
   margin-top: 3px;
   border: 1px solid var(--copilot-primary-border);
@@ -188,17 +187,8 @@
   cursor: pointer;
 }
 
-.copilot-gate-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-}
-
 .copilot-login-gate-card button:hover:not(:disabled),
-.copilot-login-gate-card button:focus-visible,
-.copilot-gate-primary:hover,
-.copilot-gate-primary:focus-visible {
+.copilot-login-gate-card button:focus-visible {
   border-color: var(--copilot-accent);
   background: var(--copilot-primary-hover);
   outline: none;
@@ -814,7 +804,7 @@
 
 .copilot-execution dl {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   margin: 0;
 }
@@ -1600,151 +1590,4 @@
   margin: 12px 0;
   color: var(--copilot-subtle);
   font-size: 0.62rem;
-}
-
-.copilot-reasoning-control {
-  position: relative;
-  min-width: 0;
-  flex: 0 0 auto;
-}
-
-.copilot-reasoning-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border: 0;
-  padding: 3px 0 3px 6px;
-  background: transparent;
-  color: var(--copilot-copy);
-  font: inherit;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.copilot-reasoning-trigger:hover,
-.copilot-reasoning-trigger:focus-visible {
-  color: var(--copilot-text);
-  outline-color: var(--copilot-accent);
-}
-
-.copilot-reasoning-current {
-  color: var(--copilot-accent);
-  font-weight: var(--font-medium);
-}
-
-.copilot-reasoning-menu {
-  position: absolute;
-  z-index: 7;
-  right: 0;
-  bottom: calc(100% + 8px);
-  display: grid;
-  width: min(225px, 75vw);
-  gap: 3px;
-  border: 1px solid var(--copilot-border);
-  border-radius: var(--radius-sm);
-  padding: 6px;
-  background: var(--copilot-panel-background);
-  box-shadow: 0 6px 20px var(--copilot-panel-shadow);
-  color: var(--copilot-copy);
-}
-
-.copilot-reasoning-menu strong {
-  padding: 6px 8px 4px;
-  color: var(--copilot-muted);
-  font-size: 0.66rem;
-  font-weight: var(--font-medium);
-}
-
-.copilot-reasoning-option {
-  position: relative;
-}
-
-.copilot-reasoning-option button {
-  display: flex;
-  width: 100%;
-  min-height: 32px;
-  align-items: center;
-  justify-content: space-between;
-  border: 0;
-  border-radius: 4px;
-  padding: 0 8px;
-  background: transparent;
-  color: var(--copilot-copy);
-  font: inherit;
-  font-size: 0.72rem;
-  text-align: left;
-  cursor: pointer;
-}
-
-.copilot-reasoning-option button:hover:not(:disabled),
-.copilot-reasoning-option button:focus-visible,
-.copilot-reasoning-option button.is-active {
-  background: var(--copilot-surface-raised);
-  color: var(--copilot-text);
-  outline: none;
-}
-
-.copilot-reasoning-option button:disabled {
-  color: var(--copilot-subtle);
-  cursor: default;
-}
-
-.copilot-reasoning-option button svg {
-  color: var(--copilot-muted);
-}
-
-.copilot-reasoning-option-copy {
-  display: grid;
-  min-width: 0;
-  gap: 3px;
-  padding: 8px 0;
-}
-
-.copilot-reasoning-option-copy small {
-  color: var(--copilot-muted);
-  font-size: 0.65rem;
-  font-weight: var(--font-normal, 400);
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-
-.copilot-reasoning-lock-popover {
-  position: absolute;
-  z-index: 8;
-  right: calc(100% + 8px);
-  top: 50%;
-  width: max-content;
-  max-width: min(230px, 55vw);
-  transform: translateY(-50%);
-  visibility: hidden;
-  border: 1px solid var(--copilot-border);
-  border-radius: var(--radius-sm);
-  padding: 7px 9px;
-  background: var(--copilot-surface-raised);
-  box-shadow: 0 4px 12px var(--copilot-panel-shadow);
-  color: var(--copilot-copy);
-  font-size: 0.67rem;
-  line-height: 1.4;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 120ms ease, visibility 120ms ease;
-}
-
-.copilot-reasoning-option:hover .copilot-reasoning-lock-popover,
-.copilot-reasoning-option:focus-visible .copilot-reasoning-lock-popover {
-  visibility: visible;
-  opacity: 1;
-}
-
-@media (max-width: 600px) {
-  .copilot-reasoning-option {
-    position: static;
-  }
-
-  .copilot-reasoning-lock-popover {
-    right: 0;
-    top: auto;
-    bottom: calc(100% + 6px);
-    transform: none;
-  }
 }

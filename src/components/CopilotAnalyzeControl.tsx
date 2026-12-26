@@ -4,12 +4,13 @@ import { faSpinner, faRotateRight, faWandMagicSparkles } from "@fortawesome/free
 import { useDismissOnOutsidePointer } from "../hooks/useDismissOnOutsidePointer";
 import { useLocalization } from "../i18n/useLocalization";
 import type { CopilotAnalysisRequest, CopilotAnalysisScope } from "../utils/copilotContracts";
-import { estimateCopilotAnalysis, type CopilotEstimate } from "../utils/copilotEstimate";
+import { readAnalysisQuota, type AnalysisQuota } from "../api/analysisQuota";
+import { estimateCopilotSeconds } from "../utils/copilotEstimate";
 
 type Props = {
   scope: CopilotAnalysisScope;
   request: CopilotAnalysisRequest;
-  reasoningEffort: "low" | "medium";
+  accountId?: string;
   battleContext?: string;
   isAnalyzeConfirmationOpen: boolean;
   isAnalyzeDisabled: boolean;
@@ -17,7 +18,6 @@ type Props = {
   isEstimatePreparing?: boolean;
   startedAt?: number;
   hasResponse: boolean;
-  hasPersonalApiKey: boolean;
   analyzeLabel: string;
   onRequest: () => void;
   onClose: () => void;
@@ -25,28 +25,40 @@ type Props = {
 };
 
 export function CopilotAnalyzeControl({
-  scope, request, reasoningEffort, battleContext, isAnalyzeConfirmationOpen, isAnalyzeDisabled,
-  isBusy, isEstimatePreparing = false, startedAt, hasResponse, hasPersonalApiKey, analyzeLabel, onRequest, onClose, onConfirm,
+  scope, request, accountId, battleContext, isAnalyzeConfirmationOpen, isAnalyzeDisabled,
+  isBusy, isEstimatePreparing = false, startedAt, hasResponse, analyzeLabel, onRequest, onClose, onConfirm,
 }: Props) {
-  const { t, locale } = useLocalization();
-  const [estimateState, setEstimateState] = useState<{
-    request: CopilotAnalysisRequest;
-    effort: "low" | "medium";
-    value: CopilotEstimate | null;
-  } | null>(null);
+  const { t } = useLocalization();
+  const [quota, setQuota] = useState<AnalysisQuota | null | undefined>();
   useEffect(() => {
-    if (!isAnalyzeConfirmationOpen) return;
-    const controller = new AbortController();
-    void estimateCopilotAnalysis(request, reasoningEffort, controller.signal)
-      .catch(() => null)
-      .then((value) => {
-        if (!controller.signal.aborted) setEstimateState({ request, effort: reasoningEffort, value });
+    setQuota(undefined);
+    if (!isAnalyzeConfirmationOpen || !accountId) return;
+    let active: AbortController | undefined;
+    let timer: number | undefined;
+    function refresh(id: string) {
+      active?.abort();
+      window.clearTimeout(timer);
+      const controller = new AbortController();
+      active = controller;
+      void readAnalysisQuota(id, controller.signal).then((value) => {
+        if (controller.signal.aborted) return;
+        setQuota(value);
+        const delay = value.resetsAt - Date.now();
+        if (delay > 0 && delay <= 86_400_000) timer = window.setTimeout(() => refresh(id), delay + 1000);
+      }).catch(() => {
+        if (!controller.signal.aborted) setQuota(null);
       });
-    return () => controller.abort();
-  }, [isAnalyzeConfirmationOpen, request, reasoningEffort]);
-  const activeEstimate = estimateState?.request === request && estimateState.effort === reasoningEffort
-    ? estimateState : null;
-  const estimate = activeEstimate?.value;
+    }
+    const onFocus = () => refresh(accountId);
+    onFocus();
+    window.addEventListener("focus", onFocus);
+    return () => {
+      active?.abort();
+      window.clearTimeout(timer);
+      window.removeEventListener("focus", onFocus);
+    };
+  }, [accountId, isAnalyzeConfirmationOpen]);
+  const seconds = isAnalyzeConfirmationOpen ? estimateCopilotSeconds(request) : null;
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     if (!isBusy || startedAt === undefined) return;
@@ -59,12 +71,10 @@ export function CopilotAnalyzeControl({
   const analyzeControlRef = useRef<HTMLDivElement>(null);
   const analyzeButtonRef = useRef<HTMLButtonElement>(null);
   const analyzeConfirmationHeadingRef = useRef<HTMLElement>(null);
-  const modelChoice = reasoningEffort === "medium" ? "luna-medium" : "luna-low";
-  const modelLabel = reasoningEffort === "medium" ? "Luna medium" : "Luna low";
   useDismissOnOutsidePointer(analyzeControlRef, isAnalyzeConfirmationOpen, onClose);
   useEffect(() => {
     onClose();
-  }, [scope, modelChoice, onClose]);
+  }, [scope, accountId, onClose]);
   useEffect(() => {
     if (isAnalyzeDisabled) onClose();
   }, [isAnalyzeDisabled, onClose]);
@@ -120,23 +130,21 @@ export function CopilotAnalyzeControl({
           <strong ref={analyzeConfirmationHeadingRef} tabIndex={-1}>
             {t("copilot.confirmAnalysis")}
           </strong>
-          <span className="copilot-analyze-confirmation-model">{modelLabel}</span>
+          <span className="copilot-analyze-confirmation-model">Luna low</span>
           {battleContext ? <small>{battleContext}</small> : null}
-          <div aria-live="polite" aria-busy={!activeEstimate}>
-            {estimate
-              ? <dl className="copilot-estimate">
-                  <dt>{t("copilot.estimateTime")}</dt>
-                  <dd>{estimate.seconds.join("–")}{t("copilot.execution.seconds")}</dd>
-                  <dt>{t("copilot.estimateTokens")}</dt>
-                  <dd>{estimate.totalTokens.map(value =>
-                    (Math.ceil(value / 100) * 100).toLocaleString(locale)).join("–")}</dd>
-                  <dt>{t("copilot.execution.cost")}</dt>
-                  <dd>${estimate.costUsd.map((value, index) =>
-                    ((index ? Math.ceil : Math.floor)(value * 10000) / 10000).toFixed(4)).join("–$")}</dd>
-                </dl>
-              : <p>{t(activeEstimate ? "copilot.estimateUnavailable" : "copilot.estimateLoading")}</p>}
-          </div>
-          <small>{t(hasPersonalApiKey ? "copilot.estimateNote" : "copilot.estimateNoteSite")}</small>
+          {seconds
+            ? <dl className="copilot-estimate">
+                <dt>{t("copilot.estimateTime")}</dt>
+                <dd>{seconds.join("–")}{t("copilot.execution.seconds")}</dd>
+              </dl>
+            : <p>{t("copilot.estimateUnavailable")}</p>}
+          {accountId ? <>
+            <strong aria-live="polite">
+              {quota ? t("copilot.freeQuota", { remaining: quota.remaining, limit: quota.limit })
+                : t(quota === null ? "copilot.quotaUnavailable" : "copilot.quotaLoading")}
+            </strong>
+            <small>{t("copilot.quotaReset")}</small>
+          </> : null}
           <small>{t("copilot.autoSaveNotice")}</small>
           <div className="copilot-analyze-confirmation-actions">
             <button type="button" onClick={() => {
@@ -145,7 +153,7 @@ export function CopilotAnalyzeControl({
             }}>
               {t("common.cancel")}
             </button>
-            <button type="button" disabled={!activeEstimate} onClick={() => void onConfirm()}>
+            <button type="button" disabled={(Boolean(accountId) && quota === undefined) || quota?.remaining === 0} onClick={() => void onConfirm()}>
               {t("copilot.startAnalysis")}
             </button>
           </div>

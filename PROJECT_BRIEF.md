@@ -36,10 +36,10 @@ PokePilot analysis and recommendations, bilingual UI, responsive layouts, and
 Google sign-in. Signed-in users can synchronize saved teams, bounded analysis
 history, and interface preferences through Cloudflare D1; Cloudflare Durable Objects
 protect shared AI request and capacity state. These are deliberately bounded product features,
-not a social platform or a full battle simulator. AI analysis requires sign-in
-and a personal OpenAI API key; team building and damage calculation do not.
-There are currently no site-funded trials, advertising credits, or data-sharing
-rewards. Those are future product decisions, not shipped features.
+not a social platform or a full battle simulator. AI analysis is free after Google
+sign-in, up to five new Luna low analyses per account per UTC day, subject to
+service limits. Team building and damage calculation do not require sign-in.
+There are no advertising credits or data-sharing rewards.
 
 ## Target User
 

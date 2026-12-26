@@ -3,7 +3,7 @@
 ## Purpose and boundaries
 
 The existing Kabamanda URLs now introduce the actual PokePilot AI service before
-visitors register a personal key. Keep these URLs and language alternates stable.
+visitors sign in. Keep these URLs and language alternates stable.
 This is useful public product documentation, not a guarantee of AdSense approval.
 
 - `/help/kabamanda-ko.html` and `/help/kabamanda-en.html` are complete static pages.
@@ -159,7 +159,7 @@ Real Safari QA and production deployment were not performed for this refresh.
 ## Historical v92 Run (Superseded)
 
 Generated October 4, 2026 US Eastern time, GPT 6 Luna, prompt v92,
-Standard tier, using the existing evaluation key. No production/user key was used.
+Standard tier, using the existing evaluation key. No production key was used.
 Twelve calls: four low scopes, a medium team comparison, and a low sample-change
 scenario, separately for ko/en. All public records now have scenarioVersion 3.
 No retries or cherry-picking. Language outputs are independent, not translations.

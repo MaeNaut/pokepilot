@@ -193,8 +193,6 @@ export function CopilotAnalysisResult({
     sortedRecommendations.length === 0 ||
     recommendationsRevealed
   );
-  const costDigits = execution && execution.estimatedCostUsd > 0 &&
-    execution.estimatedCostUsd < 0.0001 ? 6 : 4;
   const numberLocale = locale === "ko" ? "ko-KR" : "en-US";
 
   useEffect(() => {
@@ -472,15 +470,6 @@ export function CopilotAnalysisResult({
             <div>
               <dt>{t("copilot.execution.tokens")}</dt>
               <dd>{new Intl.NumberFormat(numberLocale).format(execution.totalTokens)}</dd>
-            </div>
-            <div>
-              <dt>{t("copilot.execution.cost")}</dt>
-              <dd>
-                ${new Intl.NumberFormat("en-US", {
-                  minimumFractionDigits: costDigits,
-                  maximumFractionDigits: costDigits,
-                }).format(execution.estimatedCostUsd)}
-              </dd>
             </div>
           </dl>
         </section>

@@ -8,6 +8,7 @@ import { getCopilotAnalysisCacheFingerprint } from "../src/utils/copilotRequestF
 import { validateCopilotAnalysisRequest } from "../src/utils/copilotRequestContract.js";
 import {
   analyzeWithOpenAiLuna,
+  prepareSitePrompt,
   LunaStructuredOutputError,
   OPENAI_LUNA_MODEL_ID,
   POKEPILOT_AI_DEFAULT_REASONING_EFFORT,
@@ -17,6 +18,7 @@ import {
   type LunaUsage,
   type PokePilotEvaluationModel,
 } from "./openAiLuna.js";
+import { SiteLimitError } from "./siteAnalysisPolicy.js";
 import {
   createPokePilotAnalysisCacheKey,
   getPokePilotSafeguardConfig,
@@ -43,7 +45,7 @@ class AnalysisExecutionFailure extends Error {
     super("Analysis execution failed.");
   }
 }
-export type PokePilotHostedModel = Extract<PokePilotEvaluationModel, "gpt-6-luna" | "gpt-6-sol">;
+export type PokePilotHostedModel = Extract<PokePilotEvaluationModel, "gpt-6-luna">;
 
 export type PokePilotApiErrorCode =
   | "METHOD_NOT_ALLOWED"
@@ -54,11 +56,8 @@ export type PokePilotApiErrorCode =
   | "AI_RATE_LIMITED"
   | "AI_INVALID_RESPONSE"
   | "AI_UPSTREAM_ERROR"
-  | "PERSONAL_KEY_INVALID"
-  | "PERSONAL_KEY_FORBIDDEN"
   | "AI_QUOTA_EXCEEDED"
-  | "AI_MODEL_UNAVAILABLE"
-  | "PERSONAL_KEY_REQUIRED";
+  | "AI_MODEL_UNAVAILABLE";
 
 export type PokePilotApiResponse =
   | {
@@ -93,11 +92,9 @@ type AnalyzeRequest = (
 type HandlePokePilotAnalysisOptions = {
   analyze?: AnalyzeRequest;
   apiKey?: string;
-  loadPersonalKey?: () => Promise<string | null>;
   reasoningEffort?: Extract<LunaReasoningEffort, "low" | "medium">;
   modelId?: PokePilotHostedModel;
-  billingSource?: "site" | "personal";
-  billingIdentity?: string;
+  authenticatedAccountId?: string;
   clock?: () => number;
   onUpstreamError?: (error: unknown) => void;
   onQualityWarning?: (warnings: CopilotQualityWarningCode[]) => void;
@@ -123,7 +120,6 @@ export type PokePilotValidationReview = {
 export type PokePilotOperationalEvent =
   | {
       type: "analysis";
-      billingSource?: "site" | "personal";
       reasoningEffort?: "low" | "medium";
       modelId?: PokePilotHostedModel;
       cacheStatus: "hit" | "miss" | "shared";
@@ -140,7 +136,6 @@ export type PokePilotOperationalEvent =
     }
   | {
       type: "analysis-failure";
-      billingSource: "site" | "personal";
       reasoningEffort: "low" | "medium";
       modelId?: PokePilotHostedModel;
       requestKey: string;
@@ -256,11 +251,9 @@ export async function handlePokePilotAnalysis(
   {
     analyze,
     apiKey,
-    loadPersonalKey,
     reasoningEffort = POKEPILOT_AI_DEFAULT_REASONING_EFFORT,
     modelId = OPENAI_LUNA_MODEL_ID,
-    billingSource = "site",
-    billingIdentity,
+    authenticatedAccountId,
     clock = Date.now,
     onOperationalEvent,
     onUpstreamError,
@@ -272,6 +265,11 @@ export async function handlePokePilotAnalysis(
   }: HandlePokePilotAnalysisOptions = {},
 ): Promise<PokePilotApiResult> {
   const requestValidation = validateCopilotAnalysisRequest(value);
+  const site = safeguardMode === "site";
+  if (site && (!authenticatedAccountId || requester?.clientId !== authenticatedAccountId || !operations?.reserveSite ||
+    modelId !== OPENAI_LUNA_MODEL_ID || reasoningEffort !== "low")) {
+    return errorResult(503, "AI_NOT_CONFIGURED", "Site analysis is unavailable.", undefined, false);
+  }
   if (!requestValidation.success) {
     return errorResult(
       400,
@@ -282,11 +280,11 @@ export async function handlePokePilotAnalysis(
     );
   }
 
-  if (modelId === "gpt-6-sol" && (billingSource !== "personal" || reasoningEffort !== "low")) {
-    return errorResult(403, "PERSONAL_KEY_REQUIRED", "Sol low requires a personal API key.", undefined, false);
+  if (modelId !== OPENAI_LUNA_MODEL_ID) {
+    return errorResult(400, "INVALID_REQUEST", "Unsupported model.", undefined, false);
   }
 
-  if (!analyze && billingSource === "site" && !apiKey) {
+  if (!analyze && !apiKey) {
     return errorResult(
       503,
       "AI_NOT_CONFIGURED",
@@ -307,7 +305,7 @@ export async function handlePokePilotAnalysis(
     reasoningEffort,
   );
   const publicRequestKey = requestKey.slice(0, 12);
-  const operationsKey = `${safeguardMode}:${billingIdentity ?? "site"}:${requestKey}`;
+  const operationsKey = `${safeguardMode}:${authenticatedAccountId ?? "site"}:${requestKey}`;
   const safeguardConfig = getPokePilotSafeguardConfig(safeguardMode);
   const startedAt = clock();
   let attemptedUsage: LunaUsage | undefined;
@@ -335,14 +333,6 @@ export async function handlePokePilotAnalysis(
       }
     }
 
-    // Authenticate every personal request, including shared calls, after validation and rate admission.
-    if (billingSource === "personal" && !analyze) {
-      apiKey = (await loadPersonalKey?.()) ?? undefined;
-      if (!apiKey) {
-        return errorResult(403, "PERSONAL_KEY_REQUIRED", "A personal API key is required for PokePilot analysis.", undefined, false);
-      }
-    }
-
     const cachedAnalysis = safeguardConfig.cacheEnabled
       ? await operations?.getCached<ReviewedHostedCopilotAnalysis>(
           operationsKey,
@@ -353,7 +343,6 @@ export async function handlePokePilotAnalysis(
     if (cachedAnalysis) {
       reportDiagnostic(onOperationalEvent, {
         type: "analysis",
-        billingSource,
         modelId,
         reasoningEffort: reasoningEffort === "medium" ? "medium" : "low",
         cacheStatus: "hit",
@@ -365,7 +354,7 @@ export async function handlePokePilotAnalysis(
       return successResult(cachedAnalysis.analysis, "hit", modelId);
     }
 
-    const performAnalysis = async (): Promise<HostedAnalysisExecution> => {
+    const performAnalysis = async (prepared?: ReturnType<typeof prepareSitePrompt>): Promise<HostedAnalysisExecution> => {
       const controller = new AbortController();
       // SDK per-attempt timeouts end at headers; keep body reads bounded too.
       const timeout = safeguardConfig.requestRateLimitEnabled ? setTimeout(
@@ -377,6 +366,7 @@ export async function handlePokePilotAnalysis(
           ? await analyze(requestValidation.data)
           : await analyzeWithOpenAiLuna(requestValidation.data, {
               apiKey, modelId, cacheNamespace: "production", reasoningEffort,
+              ...(prepared ? { preparedPrompt: prepared.prompt, maxRetries: 0 } : {}),
               safetyIdentifier: requester?.clientId, signal: controller.signal,
             });
       } finally {
@@ -409,16 +399,37 @@ export async function handlePokePilotAnalysis(
       });
       return { kind: "completed", analysis: reviewed.analysis, qualityWarnings: reviewed.qualityWarnings, result };
     };
-    const runAnalysis = () => {
+    const runAnalysis = async () => {
+      // Only the cache-miss leader reserves a dispatch, after acquiring capacity.
+      const prepared = site ? prepareSitePrompt(requestValidation.data) : undefined;
+      const settle = prepared && requester && operations?.reserveSite
+        ? await operations.reserveSite(requester.clientId, prepared.inputBound)
+        : undefined;
+      if (site && !settle) throw new Error("Missing site reservation.");
       providerAttempted = true;
-      // Followers receive this marker too; shared provider errors are not pre-call failures.
-      return performAnalysis().catch((error) => { throw new AnalysisExecutionFailure(error); });
+      try {
+        return await performAnalysis(prepared);
+      } catch (error) {
+        if (error instanceof LunaStructuredOutputError) attemptedUsage = error.usage;
+        // Followers also need to distinguish provider errors from pre-call failures.
+        throw new AnalysisExecutionFailure(error);
+      } finally {
+        if (settle && attemptedUsage && attemptedUsage.inputTokens > 0 &&
+          Number.isFinite(attemptedUsage.costUsd) && attemptedUsage.costUsd > 0) {
+          try {
+            await settle(attemptedUsage.inputTokens, Math.ceil(attemptedUsage.costUsd * 1_000_000));
+          } catch {
+            // The reservation remains charged. Do not discard an already paid result.
+            console.warn("[PokePilot API] Site analysis settlement unavailable.");
+          }
+        }
+      }
     };
     const execution = operations
       ? await operations.runOnce(operationsKey, runAnalysis, {
           capacity: safeguardConfig.requestRateLimitEnabled && requester ? {
             requesterId: requester.clientId,
-            maxPerRequester: POKEPILOT_MAX_ACCOUNT_ANALYSES,
+            maxPerRequester: site ? 1 : POKEPILOT_MAX_ACCOUNT_ANALYSES,
             maxTotal: POKEPILOT_MAX_ACTIVE_ANALYSES,
             leaseMs: POKEPILOT_ANALYSIS_LEASE_MS,
           } : undefined,
@@ -433,7 +444,6 @@ export async function handlePokePilotAnalysis(
     if (execution.shared) {
       reportDiagnostic(onOperationalEvent, {
         type: "analysis",
-        billingSource,
         modelId,
         reasoningEffort: reasoningEffort === "medium" ? "medium" : "low",
         cacheStatus: "shared",
@@ -447,7 +457,6 @@ export async function handlePokePilotAnalysis(
 
     reportDiagnostic(onOperationalEvent, {
       type: "analysis",
-      billingSource,
       modelId,
       reasoningEffort: reasoningEffort === "medium" ? "medium" : "low",
       cacheStatus: "miss",
@@ -483,7 +492,6 @@ export async function handlePokePilotAnalysis(
     if (usage && providerAttempted) {
       reportDiagnostic(onOperationalEvent, {
         type: "analysis-failure",
-        billingSource,
         modelId,
         reasoningEffort: reasoningEffort === "medium" ? "medium" : "low",
         requestKey: publicRequestKey,
@@ -491,6 +499,10 @@ export async function handlePokePilotAnalysis(
         scope: requestValidation.data.scope,
         usage,
       });
+    }
+    if (error instanceof SiteLimitError && !executionFailure) {
+      return errorResult(429, "AI_RATE_LIMITED", "Site analysis limit reached.",
+        Math.ceil(error.retryAfterMs / 1_000), false);
     }
     if (error instanceof PokePilotCapacityError && !executionFailure) {
       return errorResult(
@@ -502,7 +514,7 @@ export async function handlePokePilotAnalysis(
       );
     }
 
-    if (billingSource === "site") reportDiagnostic(onUpstreamError, error);
+    reportDiagnostic(onUpstreamError, error);
 
     if (!providerAttempted && !executionFailure) {
       return errorResult(502, "AI_UPSTREAM_ERROR", "Analysis safeguards are temporarily unavailable.", undefined, false);
@@ -518,18 +530,11 @@ export async function handlePokePilotAnalysis(
 
     const identifiers = getUpstreamIdentifiers(error);
     if (identifiers.some((code) => ["insufficient_quota", "billing_hard_limit_reached", "billing_not_active", "organization_spend_limit_exceeded", "project_spend_limit_exceeded", "organization_usage_limit_exceeded"].includes(code))) {
-      return errorResult(429, "AI_QUOTA_EXCEEDED", "Check OpenAI billing, credits, and usage limits before retrying.");
+      return errorResult(429, "AI_QUOTA_EXCEEDED", "Analysis capacity is unavailable. Please try again later.");
     }
     if (identifiers.includes("model_not_found")) {
       return errorResult(403, "AI_MODEL_UNAVAILABLE", "The selected model is unavailable or not accessible to this project.");
     }
-    if (billingSource === "personal" && (getUpstreamStatus(error) === 403 || identifiers.includes("insufficient_permissions"))) {
-      return errorResult(403, "PERSONAL_KEY_FORBIDDEN", "OpenAI denied access. Check key permissions and project access.");
-    }
-    if (billingSource === "personal" && (getUpstreamStatus(error) === 401 || identifiers.includes("invalid_api_key"))) {
-      return errorResult(401, "PERSONAL_KEY_INVALID", "OpenAI could not authenticate the personal API key.");
-    }
-
     if (getUpstreamStatus(error) === 429) {
       return errorResult(
         429,

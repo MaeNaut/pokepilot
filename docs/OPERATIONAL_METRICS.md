@@ -30,20 +30,12 @@ with UTC dates, summary totals, caveats, and sorted aggregate rows. The current
 day is incomplete. An empty report means no recorded observations, not verified
 zero traffic. Historical data before activation cannot be reconstructed.
 
-The report includes personal-key completions (`personal-low-*` and
-`personal-medium-*`) in completion/cache counts. The existing
-`estimatedSuccessfulCallCostUsd` counts successful calls only;
-`estimatedFailedCallCostUsd` counts failures with known usage and
-`estimatedTotalCallCostUsd` combines the two;
-`estimatedSiteCallCostUsd` and `estimatedPersonalCallCostUsd` separate funding
-sources. These are additive report fields, not a D1 schema change. Legacy plain
-cache statuses identify site-funded results, but do not identify historical
-reasoning effort; do not assume they all used the current default effort.
-
-The report's `analysisByConfiguration` groups existing rows by model, scope,
-reasoning effort and funding source, including latency histograms, tokens and
-estimated costs. Unknown/preflight settings remain unknown; older rows are not
-rewritten. This enriches reports without collecting analysis text.
+The report counts standard `miss`, `hit`, `shared` and `failed` outcomes.
+Retired formats are excluded from analysis and provider-cost totals without
+rewriting stored rows. `estimatedSuccessfulCallCostUsd` and
+`estimatedFailedCallCostUsd` cover known charges; `estimatedTotalCallCostUsd`
+combines them. `analysisByConfiguration` groups model and scope, including
+latency histograms, tokens and estimated costs. Rejections remain unattributed.
 
 For future Codex reviews: run the 7-day and 30-day reports, separate account API
 traffic from analysis traffic, group rows by prompt_version/model/scope, compare

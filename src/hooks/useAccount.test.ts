@@ -3,9 +3,8 @@ import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { deferred, renderHook } from "../test/renderHook";
 import { useAccount } from "./useAccount";
-import { readPersonalApiKeyStatus, savePersonalApiKey } from "../api/personalApiKey";
 import { deleteAccount, logoutAccount, readAccount, type AccountProfile } from "../api/accountAuth";
-import { ACCOUNT_EVENT_STORAGE_KEY, ACCOUNT_REFRESH_EVENT } from "../utils/accountCrossTab";
+import { ACCOUNT_EVENT_STORAGE_KEY } from "../utils/accountCrossTab";
 
 vi.mock("../api/accountAuth", () => ({
   accountAuthEnabled: true,
@@ -15,11 +14,9 @@ vi.mock("../api/accountAuth", () => ({
   deleteAccount: vi.fn(),
 }));
 
-vi.mock("../api/personalApiKey", () => ({ readPersonalApiKeyStatus: vi.fn(), removePersonalApiKey: vi.fn(), savePersonalApiKey: vi.fn() }));
 const cleanups: Array<() => Promise<void>> = [];
 beforeEach(() => {
   vi.resetAllMocks();
-  vi.mocked(readPersonalApiKeyStatus).mockResolvedValue(false);
   vi.mocked(readAccount).mockResolvedValue({ id: "a" });
   vi.mocked(logoutAccount).mockResolvedValue(undefined);
   vi.mocked(deleteAccount).mockResolvedValue(undefined);
@@ -51,22 +48,6 @@ describe("account refresh lifecycle", () => {
       }));
     });
     expect(hook.current.status).toBe("guest");
-  });
-
-  it("refreshes after a stale-tab key request finishes, even while the account was busy", async () => {
-    const hook = await mount();
-    const pending = deferred<void>();
-    vi.mocked(savePersonalApiKey).mockReturnValue(pending.promise);
-    vi.mocked(readAccount).mockResolvedValue({ id: "b" });
-    let update!: Promise<boolean>;
-    await act(async () => { update = hook.current.updatePersonalApiKey("test-key"); });
-    await act(async () => {
-      window.dispatchEvent(new Event(ACCOUNT_REFRESH_EVENT));
-      pending.resolve();
-      await update;
-      await new Promise((resolve) => window.setTimeout(resolve, 10));
-    });
-    expect(hook.current.user?.id).toBe("b");
   });
 
   it("does not restore a profile from a refresh that finished after logout", async () => {

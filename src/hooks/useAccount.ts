@@ -7,7 +7,6 @@ import {
   readAccount,
   type AccountProfile,
 } from "../api/accountAuth";
-import { usePersonalApiKey } from "./usePersonalApiKey";
 import { ACCOUNT_REFRESH_EVENT, announceAccountEvent, readAccountEvent } from "../utils/accountCrossTab";
 
 export type AccountStatus = "loading" | "guest" | "ready" | "error";
@@ -16,7 +15,6 @@ export function useAccount() {
   const [status, setStatus] = useState<AccountStatus>(accountAuthEnabled ? "loading" : "guest");
   const [user, setUser] = useState<AccountProfile | null>(null);
   const [busy, setBusy] = useState(false);
-  const personalKey = usePersonalApiKey(status === "ready" ? user?.id ?? null : null);
   const [prompt, setPrompt] = useState(false);
   const busyRef = useRef(false);
   const mounted = useRef(true);
@@ -80,18 +78,6 @@ export function useAccount() {
     };
   }, [refresh]);
 
-  async function updatePersonalApiKey(apiKey: string | null) {
-    if (status !== "ready" || busyRef.current) return false;
-    busyRef.current = true;
-    setBusy(true);
-    try {
-      return await personalKey.update(apiKey);
-    } finally {
-      busyRef.current = false;
-      if (mounted.current) setBusy(false);
-    }
-  }
-
   async function act(action: "login" | "logout" | "delete") {
     if (busyRef.current || (action !== "login" && !user)) return;
     busyRef.current = true;
@@ -123,9 +109,6 @@ export function useAccount() {
     status,
     user,
     busy,
-    hasPersonalApiKey: personalKey.hasPersonalApiKey,
-    personalApiKeyStatus: personalKey.personalApiKeyStatus,
-    updatePersonalApiKey,
     prompt,
     act,
     ensureAuthenticated: () => refresh(true),

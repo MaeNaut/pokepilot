@@ -6,7 +6,7 @@ export const serviceOperations = [
   "account_read", "account_delete", "logout", "team_read", "team_write",
   "team_create", "team_update", "team_delete", "team_reorder",
   "history_read", "history_write", "preferences_read", "preferences_write",
-  "legacy_teams_read", "legacy_teams_write", "key_status", "key_save", "key_delete",
+  "legacy_teams_read", "legacy_teams_write",
   "analysis", "battle_snapshot_singles", "battle_snapshot_doubles",
   "battle_detail_singles", "battle_detail_doubles",
 ] as const;
@@ -19,7 +19,6 @@ const routes: Record<string, Partial<Record<string, ServiceOperation>>> = {
   "/api/pokepilot/teams": { GET: "legacy_teams_read", PUT: "legacy_teams_write" },
   "/api/pokepilot/analysis-history": { GET: "history_read", PUT: "history_write" },
   "/api/pokepilot/preferences": { GET: "preferences_read", PUT: "preferences_write" },
-  "/api/pokepilot/personal-api-key": { GET: "key_status", PUT: "key_save", DELETE: "key_delete" },
   "/api/pokepilot/analyze": { POST: "analysis" },
 };
 

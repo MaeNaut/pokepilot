@@ -6,6 +6,9 @@ const capacity = { requesterId: "opaque-account", maxPerRequester: 2, maxTotal: 
 
 function setup() {
   const gate = {
+    dailyQuota: vi.fn<PokePilotAnalysisGateClient["dailyQuota"]>(),
+    reserveSite: vi.fn(async () => 0),
+    settleSite: vi.fn(async () => {}),
     admit: vi.fn<PokePilotAnalysisGateClient["admit"]>(async () => ({ allowed: true })),
     acquire: vi.fn<PokePilotAnalysisGateClient["acquire"]>(async () => true),
     release: vi.fn<PokePilotAnalysisGateClient["release"]>(async () => {}),
@@ -44,7 +47,7 @@ describe("Cloudflare PokePilot operations", () => {
     finish("private analysis text");
     await expect(leader).resolves.toEqual({ shared: false, value: "private analysis text" });
     await expect(follower).resolves.toEqual({ shared: true, value: "private analysis text" });
-    expect(gate.acquire).toHaveBeenCalledWith(capacity.requesterId, expect.any(String));
+    expect(gate.acquire).toHaveBeenCalledWith(capacity.requesterId, expect.any(String), false);
     expect(gate.release).toHaveBeenCalledExactlyOnceWith(gate.acquire.mock.calls[0][1]);
     expect(JSON.stringify(gate.acquire.mock.calls)).not.toContain("private analysis text");
   });

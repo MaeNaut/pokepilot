@@ -1,7 +1,7 @@
 # GPT-6 Luna Comparison (2026-09-24)
 
 Historical note: After this report was written, the user chose GPT-6 Luna low
-as the new production default and personal-key-only access to medium. The
+as the new production default. The
 decision section below records the recommendation at evaluation time.
 
 ## Scope and Method

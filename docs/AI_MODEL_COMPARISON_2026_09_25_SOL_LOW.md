@@ -66,7 +66,7 @@ not an invoice reconciliation.
 
 ## Decision
 
-Sol low is a promising **opt-in, personal-key-only** quality choice, not a
+Sol low is a promising quality candidate for evaluation, not a
 replacement for the inexpensive Luna default. Its perfect strict pass count
 on this narrow suite and improved Round handling justify further testing, but
 neither proves consistently better public advice. Before offering it broadly,

@@ -5,7 +5,7 @@
 > `docs/ANALYSIS_OPERATIONS.md` for migration rollout status. Detailed M-B
 > data experiments and early persistence alternatives below are retained as
 > implementation history unless a later section explicitly supersedes them.
-> Public AI access requires a personal key after login. Old deterministic-response
+> Public AI analysis is free after sign-in, within daily limits. Old deterministic-response
 > descriptions are implementation history, not the current error-handling policy.
 
 ## Recommended Stack
@@ -497,7 +497,7 @@ Desktop UX decisions after the wide-builder layout change:
   Pokemon. The account limit is 30 teams; browser and server validation preserve
   the same bound. Analysis history is capped at 60 entries.
 - Account preferences synchronize only language, theme, default battle format,
-  tutorial completion, and the latest analysis tab/model/reasoning choice. Current app mode, selected slots, open panels,
+  tutorial completion, and the last selected analysis tab. Current app mode, selected slots, open panels,
   last-opened team, unsaved drafts, and data caches deliberately remain local.
 - Do not store PokeAPI caches, generated Showdown catalogs, M-D legality data,
   complete usage snapshots, unlimited calculator history, raw chat transcripts, or
@@ -715,8 +715,8 @@ contract. Failed requests no longer generate a rules-based replacement:
 - Failed hosted requests show an explicit error, never a local rules-based
   replacement. Deterministic diagnostics remain inputs, not substitute AI output.
 - `POST /api/pokepilot/analyze` sends the validated request through the shared
-  compact input serializer to Luna with low reasoning by default or medium when
-  selected. Both require login and a registered personal key. Stable common
+  compact input serializer to Luna with low reasoning. Hosted requests require
+  sign-in; historical results keep their recorded model and effort. Stable common
   instructions are placed at the first explicit cache breakpoint, stable
   Team/Pokemon/Recommend/Sample instructions
   at a second breakpoint, and variable request JSON after both. The cache key is
@@ -735,13 +735,11 @@ contract. Failed requests no longer generate a rules-based replacement:
   accounting still use the complete original request. Every scope
   uses the original output schema; the audit field-name compression trial was
   reverted before release.
-- `server/pokepilotPromptParts.ts` is shared by the provider and the browser's
-  lazy estimate Worker, so prompt instructions, serialization and output-schema
-  metadata are public bundle contents, not secrets. Only keys, authentication,
-  paid dispatch and authoritative validation stay server-side. The browser
-  tokenizes prepared inputs locally; historical output/time profiles supply
-  heuristic ranges. Confirmation submits that same snapshot after authentication
-  and a successful team save. See `docs/personal-api-key.md` for limitations.
+- The confirmation uses measured Luna low durations by analysis scope, battle
+  format and roster size. No client-side price or token calculation is needed.
+  Prompt construction, provider credentials, cost reservations and dispatch
+  stay on the server. Confirmation submits the prepared snapshot only after
+  authentication and a successful team save. See `docs/ANALYSIS_OPERATIONS.md`.
 - Hosted Team and Pokemon output includes a private strategy audit. The server
   validates selected-element ownership, legal active states, Mega states,
   defensive facts, supported Speed comparisons, and recommendation evidence,
@@ -978,25 +976,23 @@ embedding a detailed all-versus-all matchup matrix in the browser.
 
 ## Security Notes
 
-- Keep development/evaluation keys in ignored environment files. Public personal
-  keys are encrypted in D1, never stored in browser storage or `VITE_` variables.
+- Keep development/evaluation credentials in ignored environment files and
+  hosted credentials in Worker secrets, never in D1 or `VITE_` variables.
 - Do not call paid AI APIs directly from browser code.
-- Keep keys and paid model calls server-side. The local estimate bundles shared
-  prompt construction; never put secrets into prompt instructions or schemas.
+- Keep keys and paid model calls server-side. Never put secrets in prompts or schemas.
 - Sign the anonymous analysis cookie on the server and hash IP addresses before
   they enter limiter state. Never log raw IP addresses, cookie IDs, or team
   request contents.
-- Public analysis requires login and a registered personal key. No site-funded
-  fallback, usage quota, or post-analysis waiting period is applied. Provider
-  rate-limit errors and bounded in-flight deduplication remain. The generic
-  local/evaluation adapter retains short request-admission protection.
+- Require sign-in for analysis and quota reads. Enforce five dispatches per
+  account per UTC day, a 10-second interval, and a daily USD 3 reservation
+  budget per environment. See `server/siteAnalysisPolicy.ts` for policy.
 - Use the SQLite-backed `PokePilotAnalysisGate` Durable Object for atomic
   account/IP sliding-window admission and account/global expiring permits.
   The gate receives opaque identities and random tokens, not keys, teams,
   prompts or analysis text. RPC retries with the same token are idempotent.
   Scheduled alarms remove expired rows even when no user returns.
-- The Worker uses `personal`: no shared analysis cache or distributed result
-  storage. Deduplication is process-local and account/model/effort scoped.
+- In hosted `site` mode identical requests may share work and cached results
+  within one process, isolated by environment, account and request.
   Only the local leader acquires a global permit. Provider execution stays in
   the regular Worker; the gate does not wait through a paid model request.
 - Missing bindings, invalid environment scope, or gate failures reject before

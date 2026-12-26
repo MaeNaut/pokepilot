@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faCheck,
@@ -6,7 +6,6 @@ import {
   faCircleQuestion,
   faDesktop,
   faLanguage,
-  faKey,
   faMoon,
   faRightFromBracket,
   faRotateRight,
@@ -32,7 +31,6 @@ import {
 import { getAllPendingAccountPreferences } from "../utils/accountPreferences";
 import "./headerAccountMenu.css";
 import { useMediaQuery } from "../hooks/useMediaQuery";
-import { ACCOUNT_REFRESH_EVENT, readAccountEvent } from "../utils/accountCrossTab";
 import { TouchSelectionDialog } from "./TouchSelectionDialog";
 
 type HeaderAccountMenuProps = {
@@ -96,18 +94,6 @@ export function HeaderAccountMenu({
   } | null>(null);
   const submenuRef = useRef<HTMLDivElement>(null);
   const settingTriggerRef = useRef<HTMLButtonElement | null>(null);
-  const [apiKeyDraft, setApiKeyDraft] = useState<{ accountId: string; value: string } | null>(null);
-  const [keyMessage, setKeyMessage] = useState<"saved" | "removed" | "error" | null>(null);
-  const keyGeneration = useRef(0);
-  const keyContext = `${account.status}:${account.user?.id ?? ""}:${isOpen}`;
-  const keyContextRef = useRef(keyContext);
-  if (keyContextRef.current !== keyContext) {
-    keyContextRef.current = keyContext;
-    keyGeneration.current += 1;
-  }
-  const apiKeyValue = account.status === "ready" && apiKeyDraft && apiKeyDraft.accountId === account.user?.id
-    ? apiKeyDraft.value : "";
-  const keyGenerationAtRender = keyGeneration.current;
   const menuRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const syncSnapshot = useSyncExternalStore(
@@ -117,29 +103,6 @@ export function HeaderAccountMenu({
   const hasSyncIssue = Number(syncSnapshot.split(":")[0]) > 0;
 
   useDismissOnOutsidePointer(menuRef, isOpen && !(isTouchLayout && submenu), () => { setIsOpen(false); setSubmenu(null); });
-
-  useEffect(() => {
-    setApiKeyDraft(null);
-    setKeyMessage(null);
-  }, [keyContext]);
-
-  const clearPersonalKeyDraft = useCallback(() => {
-    keyGeneration.current += 1;
-    setApiKeyDraft(null);
-    setKeyMessage(null);
-  }, []);
-
-  useEffect(() => {
-    const onAuthenticationChange = (event: StorageEvent) => {
-      if (readAccountEvent(event)?.kind === "auth") clearPersonalKeyDraft();
-    };
-    window.addEventListener("storage", onAuthenticationChange);
-    window.addEventListener(ACCOUNT_REFRESH_EVENT, clearPersonalKeyDraft);
-    return () => {
-      window.removeEventListener("storage", onAuthenticationChange);
-      window.removeEventListener(ACCOUNT_REFRESH_EVENT, clearPersonalKeyDraft);
-    };
-  }, [clearPersonalKeyDraft]);
 
   function toggleSubmenu(kind: "theme" | "language", trigger: HTMLButtonElement) {
     if (submenu?.kind === kind) { setSubmenu(null); return; }
@@ -182,26 +145,6 @@ export function HeaderAccountMenu({
   }, [isOpen, submenu, isTouchLayout]);
 
   const accountName = account.user?.name ?? account.user?.email ?? t("account.guest");
-
-  async function handleSavePersonalKey(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (account.status !== "ready" || account.busy || !apiKeyValue.trim() ||
-        keyGeneration.current !== keyGenerationAtRender) return;
-    const generation = keyGeneration.current;
-    const saved = await account.updatePersonalApiKey(apiKeyValue);
-    if (keyGeneration.current !== generation) return;
-    setApiKeyDraft(null);
-    setKeyMessage(saved ? "saved" : "error");
-  }
-
-  async function handleRemovePersonalKey() {
-    if (account.status !== "ready" || account.busy || keyGeneration.current !== keyGenerationAtRender) return;
-    const generation = keyGeneration.current;
-    const removed = await account.updatePersonalApiKey(null);
-    if (keyGeneration.current !== generation) return;
-    setApiKeyDraft(null);
-    setKeyMessage(removed ? "removed" : "error");
-  }
 
   const settingOptions = submenu?.kind === "theme" ? ([
     ["system", "account.themeSystem", faDesktop], ["light", "theme.light", faSun], ["dark", "theme.dark", faMoon],
@@ -281,7 +224,6 @@ export function HeaderAccountMenu({
                         );
                         if ((hasPendingAccountCollectionSync() || pendingInAnotherTab) &&
                             !window.confirm(t("account.unsyncedSignOutConfirm"))) return;
-                        clearPersonalKeyDraft();
                         void account.act("logout");
                       }}
                     >
@@ -294,7 +236,6 @@ export function HeaderAccountMenu({
                       disabled={account.busy}
                       onClick={() => {
                         if (window.confirm(t("account.deleteConfirm"))) {
-                          clearPersonalKeyDraft();
                           void account.act("delete");
                         }
                       }}
@@ -324,53 +265,6 @@ export function HeaderAccountMenu({
                   </button>
                 </div>
               ) : null}
-            </section>
-          ) : null}
-
-          {account.status === "ready" ? (
-            <section className="header-account-section" aria-label={t("account.apiKeyLabel")}>
-              <div className="header-account-setting-label">
-                <FontAwesomeIcon icon={faKey} aria-hidden="true" />
-                <span>{t("account.apiKeyLabel")}</span>
-              </div>
-              <p className="header-account-key-note">{t("account.apiKeyDescription")}</p>
-              <a className="header-account-key-note" href={`/help/api-key-${locale}.html`} target="_blank" rel="noopener noreferrer">
-                {locale === "ko" ? "API 키 발급 가이드 (새 탭)" : "API key setup guide (new tab)"}
-              </a>
-              {account.personalApiKeyStatus !== "ready" || account.hasPersonalApiKey ? <span className="header-account-key-status">
-                {account.personalApiKeyStatus === "loading"
-                  ? t("account.apiKeyChecking")
-                  : account.personalApiKeyStatus === "error"
-                    ? t("account.apiKeyError")
-                    : account.hasPersonalApiKey
-                      ? t("account.apiKeySaved")
-                      : null}
-              </span> : null}
-              {!account.hasPersonalApiKey && account.personalApiKeyStatus === "ready" ? <form className="header-account-key-form" onSubmit={(event) => void handleSavePersonalKey(event)}>
-                <input
-                  type="password"
-                  autoComplete="off"
-                  spellCheck={false}
-                  disabled={account.busy}
-                  aria-label={t("account.apiKeyLabel")}
-                  placeholder="sk-..."
-                  value={apiKeyValue}
-                  onChange={(event) => {
-                    if (account.status !== "ready" || !account.user) return;
-                    keyGeneration.current += 1;
-                    setApiKeyDraft({ accountId: account.user.id, value: event.target.value });
-                    setKeyMessage(null);
-                  }}
-                />
-                <button type="submit" disabled={account.busy || !apiKeyValue.trim()}>{t("account.apiKeySave")}</button>
-              </form> : null}
-              {account.hasPersonalApiKey ? (
-                <button className="header-account-key-remove" type="button" disabled={account.busy} onClick={() => void handleRemovePersonalKey()}>
-                  <FontAwesomeIcon icon={faTrashCan} aria-hidden="true" />
-                  {t("account.apiKeyRemove")}
-                </button>
-              ) : null}
-              {keyMessage && keyMessage !== "saved" ? <span className="header-account-key-status" role="status">{t(`account.apiKey${keyMessage === "removed" ? "Removed" : "Error"}`)}</span> : null}
             </section>
           ) : null}
 

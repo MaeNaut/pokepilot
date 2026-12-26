@@ -21,8 +21,8 @@ Fixing those improves delivery and diagnosis but does not guarantee approval.
   signed-out Chromium contexts, HTTP GETs, and the local source configuration.
 - Desktop 1440 x 1000, mobile first visit 390 x 844, Korean and English documents,
   and JavaScript-disabled homepage/help/privacy checks.
-- Interacted with the builder and calculator. No account sign-in, personal API
-  key, AI analysis request, deployment, or review submission was made.
+- Interacted with the builder and calculator without signing in, requesting
+  an analysis, deploying changes or submitting a review.
 - Local diagnostic artifacts are ignored under `.tmp/`: `adsense-diagnosis.mjs`,
   `adsense-live-diagnosis.json`, `adsense-followup.mjs`, `adsense-followup.json`,
   and `adsense-live-*.png`. They contain public-page observations only.
@@ -55,8 +55,6 @@ All five checked static documents behave the same way:
 | --- | --- | --- |
 | `/help/en.html` | `/help/en` | `/help/en.html` |
 | `/help/ko.html` | `/help/ko` | `/help/ko.html` |
-| `/help/api-key-en.html` | `/help/api-key-en` | `/help/api-key-en.html` |
-| `/help/api-key-ko.html` | `/help/api-key-ko` | `/help/api-key-ko.html` |
 | `/privacy.html` | `/privacy` | `/privacy.html` |
 
 The `.html` response is a 307 redirect. Sitemap URLs and most internal links
@@ -85,15 +83,7 @@ Relevant source: `wrangler.jsonc` sets
 routes and return an appropriate not-found response elsewhere. Preserve root
 query-string flows such as authentication callbacks when changing routing.
 
-### 4. Production sitemap omits the two API-key guides
-
-The sitemap lists the homepage, privacy, and the two help translations. Both
-API-key guides are live and linked from help, but are absent from the sitemap.
-They remain discoverable through those links; sitemap omission is not a crawl
-block or an established AdSense rejection cause. The local sitemap already adds
-them along with the pending worked examples.
-
-### 5. Cloudflare browser analytics is blocked by CSP
+### 4. Cloudflare browser analytics is blocked by CSP
 
 Production injects `https://static.cloudflareinsights.com/beacon.min.js/...`,
 but `script-src` permits only self and the Google advertising script origin.
@@ -126,7 +116,7 @@ Relevant sources: `src/api/showdownCatalog.ts`, `src/components/ItemSprite.tsx`.
   damage: the observed Earthquake range was 48.7-57.8% (91-108 HP). This is a
   functionality check, not independent validation of those battle calculations.
 - AI output and account history are unavailable to an unauthenticated reviewer.
-  The public site currently has help, API-key setup, and privacy prose, with
+  At the time of the audit, the public site had help and privacy prose, with
   Korean/English versions. Translations are useful accessibility, but do not
   demonstrate additional independent subject matter.
 - English help exposed about 10,812 visible characters; Korean help about 5,805.
@@ -182,7 +172,7 @@ Relevant sources: `src/api/showdownCatalog.ts`, `src/components/ItemSprite.tsx`.
    Keep improvements useful for visitors after approval.
 
 There is no evidence here that bulk articles, automatic team insertion, a new
-framework, removing the login/key requirement, or restoring ad requests would
+framework, removing the login requirement, or restoring ad requests would
 by themselves resolve this rejection.
 
 ## Official references

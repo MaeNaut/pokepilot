@@ -189,20 +189,19 @@ for the app. The replay tests the renderer, **not** new model behavior or cost.
 > they were captured before the M-C launch. Hosted analysis uses the Cloudflare Worker endpoint
 > `/api/pokepilot/analyze`; do not use legacy Vercel/Netlify references in this
 > document as deployment instructions.
-> Older fallback/cache descriptions are historical. The Runtime Failure Handling
-> section at the end and `personal-api-key.md` describe current production:
-> personal-key-only access, no generated rules-based replacement, and no shared
-> analysis cache for public requests. Preserve past measurements as recorded.
-
-Current code default (September 26, 2026): GPT-6 Luna low. Authenticated
-users with a registered personal OpenAI API key can also choose Luna medium;
-all personal-key analyses use their own key. Luna medium uses a
-180-second timeout and a 16,000-token output cap. The historical trials below
-retain their original models and settings.
+> Older fallback/cache and price display descriptions are historical. See
+> [analysis operations](ANALYSIS_OPERATIONS.md) for the active hosted policy:
+> sign-in, free Luna low within service limits, account-scoped results and
+> explicit failures. Evaluation measurements retain their original settings.
 
 ## Purpose
 
-### Preflight Estimates (October 15, 2026)
+### Preflight Estimates (October 15, 2026, historical)
+
+The following describes the October evaluation, not the current client.
+The free analysis dialog now shows remaining calls and a duration range based
+on the Luna low measurements below. It no longer estimates price or loads a
+tokenizer. The Worker independently reserves a cost bound before dispatch.
 
 The confirmation menu no longer uses fixed time/cost numbers. It prepares the
 complete request (including recommendation/optimization candidates) before
@@ -1185,10 +1184,9 @@ successful schema validation must not be reported as factual accuracy.
 
 New PokePilot analyses no longer generate a rules-based answer when the hosted
 request fails. Confirmed pre-provider failures (invalid request, missing
-configuration or missing sign-in/key) may show that no AI call or
-analysis cost occurred. Network, timeout, malformed model output, and other
-uncertain failures do not make a cost claim. Users see the failure reason and
-can retry.
+configuration or missing sign-in) may show that no new request went out.
+Network, timeout, malformed output and other uncertain failures may still
+consume a daily attempt. The browser does not automatically retry.
 
 When the public analysis is renderable but private grounding checks fail, the
 analysis is displayed normally. Warning codes are logged on the server and

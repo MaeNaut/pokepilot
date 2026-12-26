@@ -38,6 +38,7 @@ to a `VITE_` variable:
 - `POKEPILOT_SESSION_SECRET`
 - `GOOGLE_OAUTH_CLIENT_ID`
 - `GOOGLE_OAUTH_CLIENT_SECRET`
+- `OPENAI_API_KEY` (server-side analysis, distinct for each Worker)
 - `GOOGLE_OAUTH_REDIRECT_URI`
 
 Production must bind `POKEPILOT_ANALYSIS_GATE` and set
@@ -50,9 +51,8 @@ exact callback URL:
 https://pokepilot.app/api/auth/google/callback
 ```
 
-`OPENAI_API_KEY` is not used by public Worker analysis: every request requires
-the account's encrypted personal key. Local development/evaluation credentials
-are separate. `GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_REDIRECT_URI` may be
+Sign-in grants access to free Luna low analysis under the
+[service limits](ANALYSIS_OPERATIONS.md). `GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_REDIRECT_URI` may be
 Worker variables rather than secrets; never expose the OAuth client secret.
 
 ## Account data and sync scope
@@ -67,7 +67,7 @@ endpoints:
 | `team:<id>` | 30 teams / 50 KB per team | Saved teams, including bench and editable build state; each has its own revision |
 | `team-order`, `teams-v2` | One row each | Display order and migration marker; legacy `teams` retained as backup |
 | `analysis-history` | 60 entries / 1 MB | Renderable PokePilot analysis history, including duration, token usage, estimated cost and source metadata when available; not a guarantee of factual accuracy |
-| `preferences` | 4 KB | Language, theme, default battle format, tutorial completion, last selected analysis tab/model/reasoning level |
+| `preferences` | 4 KB | Language, theme, default battle format, tutorial completion, last selected analysis tab |
 
 The browser keeps a local copy for continuity. Saved account teams use the
 server-authoritative team-library endpoint described below. History continues
@@ -114,7 +114,7 @@ unavailable browser storage cache does not stop the in-memory account save;
 the interface warns that the local copy may be lost when the tab closes.
 Failed preference reads and writes appear in the account sync warning and retry
 on reconnect, focus, or a manual retry.
-Storage, personal-key, analysis, logout, and account-deletion requests from the
+Storage, quota, analysis, logout, and account-deletion requests from the
 current client identify the account visible in that tab. The Worker rejects a
 request if its authenticated session now belongs to another account or if the
 ID is missing; the client then refreshes its account state. Account deletion
@@ -122,7 +122,7 @@ also requires a matching ID. Already-open older tabs must be refreshed after
 deploying this Worker version.
 
 Deployment note: already-open clients without the expected-account header get
-HTTP 403 from storage, personal-key, and analysis endpoints after this Worker
+HTTP 403 from storage, quota, and analysis endpoints after this Worker
 version is deployed. They must refresh before using those features again.
 Even earlier clients without `If-Match` cannot perform conditional writes
 (HTTP 428 once they supply an account ID). Do not relax either guard: a shared
@@ -158,10 +158,10 @@ change opens a modal without applying it. On confirmation:
 
 There are no local/server/both version choices. The 30-team limit still applies.
 
-Personal OpenAI API keys are separate account-scoped D1 records, encrypted at
-rest rather than stored in the synchronized `preferences` record or browser
-storage. They are deleted with the account. See [personal-api-key.md](personal-api-key.md)
-for the encryption, rotation, and deployment requirements.
+The read-only `GET /api/pokepilot/analysis-quota` route checks the current
+session and account ID before returning the daily limit, remaining attempts and
+reset time. The server checks the limit again before dispatch. Nothing is spent
+by reading the quota. Reopening history does not require a new analysis.
 
 ## Acceptance checks after auth or storage changes
 
@@ -184,8 +184,7 @@ for the encryption, rotation, and deployment requirements.
 - Cross-origin storage writes and account deletion requests are rejected.
 - Missing/forged/expired/deleted sessions never reach OpenAI or bypass shared
   Cloudflare request/capacity controls.
-- A personal key is unavailable to other accounts, is never returned by the
-  status endpoint, and is deleted on request or account deletion.
+- Quota and cached results never cross signed-in account boundaries.
 
 Update the static privacy notice and this document whenever the account schema,
 sync scope, cookie behavior, or provider list changes.

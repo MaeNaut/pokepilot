@@ -34,18 +34,14 @@ type UseCopilotAnalysisSessionOptions = {
   locale: Locale;
   battleFormat: BattleFormat;
   failedMessage: string;
-  reasoningEffort?: "low" | "medium";
-  modelId?: "gpt-6-luna" | "gpt-6-sol";
 };
 
 const idleAnalysisState: AnalysisState = { status: "idle" };
 
-function getAnalysisContextKey(
-  teamKey: string,
-  scope: CopilotAnalysisScope,
-  reasoningEffort: "low" | "medium",
-  modelId: "gpt-6-luna" | "gpt-6-sol",
-) {
+const modelId = "gpt-6-luna";
+const reasoningEffort = "low";
+
+function getAnalysisContextKey(teamKey: string, scope: CopilotAnalysisScope) {
   return `${teamKey}:${scope}:${modelId}:${reasoningEffort}`;
 }
 
@@ -57,8 +53,6 @@ export function useCopilotAnalysisSession({
   locale,
   battleFormat,
   failedMessage,
-  reasoningEffort = "low",
-  modelId = "gpt-6-luna",
 }: UseCopilotAnalysisSessionOptions) {
   const [analysisByContext, setAnalysisByContext] = useState<
     Record<string, AnalysisState>
@@ -81,12 +75,7 @@ export function useCopilotAnalysisSession({
     () => createCopilotHistoryTeamKey(savedTeamId, request),
     [request, savedTeamId],
   );
-  const analysisContextKey = getAnalysisContextKey(
-    historyTeamKey,
-    request.scope,
-    reasoningEffort,
-    modelId,
-  );
+  const analysisContextKey = getAnalysisContextKey(historyTeamKey, request.scope);
   const analysisState =
     analysisByContext[analysisContextKey] ?? idleAnalysisState;
   const response = analysisState.response;
@@ -127,8 +116,6 @@ export function useCopilotAnalysisSession({
     locale,
     request.scope,
     requestFingerprint,
-    reasoningEffort,
-    modelId,
   ]);
 
   async function analyze(submittedRequest: CopilotAnalysisRequest = request,
@@ -136,7 +123,7 @@ export function useCopilotAnalysisSession({
     // Never infer a draft's identity from its roster or a later team selection.
     if (!savedTarget?.teamId) return;
     const teamKey = createCopilotHistoryTeamKey(savedTarget.teamId, submittedRequest);
-    const submittedContextKey = getAnalysisContextKey(teamKey, submittedRequest.scope, reasoningEffort, modelId);
+    const submittedContextKey = getAnalysisContextKey(teamKey, submittedRequest.scope);
     const generation = accountGeneration.current;
     const isCurrentAccount = () => generation === accountGeneration.current;
     const displayGeneration = (displayGenerationByContext.current[submittedContextKey] ?? 0) + 1;
@@ -156,7 +143,7 @@ export function useCopilotAnalysisSession({
 
     try {
       const { response: nextResponse, execution, usedFallback, fallbackReason } =
-        await executeCopilotAnalysis(submittedRequest, reasoningEffort, modelId, accountId ?? undefined);
+        await executeCopilotAnalysis(submittedRequest, accountId ?? undefined);
 
       if (!isCurrentAccount()) return;
       const historyEntry = createCopilotHistoryEntry({
@@ -202,8 +189,9 @@ export function useCopilotAnalysisSession({
     }
   }
 
-  function selectHistory(entry: CopilotHistoryEntry, displayEffort = entry.reasoningEffort ?? "low", displayModel = modelId) {
-    const entryContextKey = getAnalysisContextKey(historyTeamKey, entry.scope, displayEffort, displayModel);
+  function selectHistory(entry: CopilotHistoryEntry) {
+    // Old results retain their metadata, but never select a model for a new call.
+    const entryContextKey = getAnalysisContextKey(historyTeamKey, entry.scope);
     displayGenerationByContext.current[entryContextKey] =
       (displayGenerationByContext.current[entryContextKey] ?? 0) + 1;
 

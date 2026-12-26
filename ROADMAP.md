@@ -5,8 +5,8 @@
 > Regulation M-D; Google sign-in and bounded D1 account sync are live. Earlier
 > M-B, Vercel, and Supabase notes below are retained as planning history unless
 > explicitly superseded.
-> Current AI access is personal-key-only after login. No site-funded trials,
-> advertising credits, or data-sharing rewards are active. Historical rules-based
+> Signed-in accounts receive limited free analysis. No advertising credits
+> or data-sharing rewards are active. Historical rules-based
 > fallback plans below have been superseded by explicit analysis error handling.
 
 ## Deferred Follow-up Conversations
@@ -21,7 +21,7 @@
   only when the submitted configuration changes, link each question and answer
   to its snapshot, and distinguish actual edits from hypothetical alternatives.
   Do not silently reinterpret earlier answers using the latest team.
-- Keep personal-key billing and the existing analysis prompt-caching behavior.
+- Keep the daily service safeguards and the existing analysis prompt-caching behavior.
   Do not introduce paid cache prewarming. Choose manual history or response-ID
   chaining during implementation review, not as a prerequisite for launch.
 - Before collecting conversations, define bounded retention, deletion, account

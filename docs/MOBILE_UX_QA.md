@@ -57,7 +57,7 @@ Android certification. No paid AI requests or production account mutations.
   safe-area insets, touch swipes/vertical scroll, and numeric input behavior.
 - Full VoiceOver/TalkBack pass and touch-only focus behavior. Viewport overrides
   do not simulate a mobile screen reader or coarse pointer by themselves.
-- Google login, key registration/deletion, account synchronization, and paid
+- Google login, account synchronization, and paid
   analysis confirmation on an isolated Worker QA version. Plain Vite does not
   provide the real account endpoints; its settings menu is not proof of login UX.
 - No production deployment is part of this pass.

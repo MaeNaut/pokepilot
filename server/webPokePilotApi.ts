@@ -20,11 +20,8 @@ import { readBoundedRequestJson } from "./requestBody.js";
 type WebPokePilotApiOptions = {
   authenticatedAccountId?: string;
   apiKey?: string;
-  loadPersonalKey?: () => Promise<string | null>;
   reasoningEffort?: "low" | "medium";
   modelId?: PokePilotHostedModel;
-  billingSource?: "site" | "personal";
-  billingIdentity?: string;
   clientSecret?: string;
   clock?: () => number;
   onOperationalEvent?: (event: PokePilotOperationalEvent) => void;
@@ -76,7 +73,8 @@ export async function handleWebPokePilotApi(
   }
 
   const origin = request.headers.get("origin");
-  if ((origin !== null || options.billingSource === "personal") && origin !== new URL(request.url).origin) {
+  if ((origin !== null || options.safeguardMode === "site") &&
+    origin !== new URL(request.url).origin) {
     return jsonResponse(403, {
       ok: false,
       error: {
@@ -117,25 +115,22 @@ export async function handleWebPokePilotApi(
   }
 
   try {
-    const personal = options.billingSource === "personal";
     const clientSecret = resolvePokePilotClientSecret(options.clientSecret);
     const identity = resolvePokePilotIdentity(
       {
         headers: request.headers,
         isSecure: new URL(request.url).protocol === "https:",
-        trustedIp: options.requesterIp ?? (personal ? "unknown" : undefined),
+        trustedIp: options.requesterIp ?? (options.safeguardMode === "site" ? "unknown" : undefined),
       },
       clientSecret,
     );
     const operations =
       options.operations ?? getDefaultPokePilotOperationsRuntime().operations;
     const result = await handlePokePilotAnalysis(body, {
-      apiKey: personal ? undefined : options.apiKey,
-      loadPersonalKey: personal ? options.loadPersonalKey : undefined,
+      apiKey: options.apiKey,
       reasoningEffort: options.reasoningEffort,
       modelId: options.modelId,
-      billingSource: options.billingSource,
-      billingIdentity: options.billingIdentity,
+      authenticatedAccountId: options.authenticatedAccountId,
       clock: options.clock,
       onOperationalEvent:
         options.onOperationalEvent ?? logOperationalEvent,

@@ -8,91 +8,7 @@ import { registerAccountCollectionSync, reportAccountCollectionSync } from "../u
 
 type Account = ComponentProps<typeof HeaderAccountMenu>["account"];
 
-describe("personal API key settings", () => {
-  it.each(["guest-b", "direct-b", "error-a", "guest-a", "reopen"])("does not retain an unsaved key after %s", async (transition) => {
-    Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-    localStorage.setItem("pokepilot:locale", "en");
-    const container = document.createElement("div");
-    document.body.append(container);
-    const root = createRoot(container);
-    const updatePersonalApiKey = vi.fn(async () => true);
-    const account = {
-      enabled: true, status: "ready", user: { id: "a" }, busy: false,
-      personalApiKeyStatus: "ready", hasPersonalApiKey: false,
-      act: vi.fn(), updatePersonalApiKey,
-    } as unknown as Account;
-    const render = async (next: Account) => act(async () => root.render(
-      <LocalizationProvider><HeaderAccountMenu account={next} locale="en"
-        onLocaleChange={vi.fn()} themePreference="system" onThemePreferenceChange={vi.fn()} /></LocalizationProvider>,
-    ));
-    try {
-      await render(account);
-      await act(async () => container.querySelector<HTMLButtonElement>('button.header-account-trigger')!.click());
-      const input = container.querySelector<HTMLInputElement>('input[type="password"]')!;
-      await act(async () => {
-        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "sk-test-draft-key-123456789");
-        input.dispatchEvent(new Event("input", { bubbles: true }));
-      });
-      expect(input.value).toBe("sk-test-draft-key-123456789");
-      if (transition === "reopen") {
-        await act(async () => container.querySelector<HTMLButtonElement>('button.header-account-trigger')!.click());
-        await act(async () => container.querySelector<HTMLButtonElement>('button.header-account-trigger')!.click());
-      } else {
-        if (transition.startsWith("guest")) await render({ ...account, status: "guest", user: null });
-        if (transition === "error-a") await render({ ...account, status: "error" });
-        await render({ ...account, user: { id: transition.endsWith("b") ? "b" : "a" } });
-      }
-      expect(container.querySelector<HTMLInputElement>('input[type="password"]')!.value).toBe("");
-      await act(async () => container.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
-      expect(updatePersonalApiKey).not.toHaveBeenCalled();
-    } finally {
-      await act(async () => root.unmount());
-      container.remove(); localStorage.clear();
-    }
-  });
-
-  it.each(["save", "remove"])("ignores a late %s completion after the same account signs in again", async (operation) => {
-    Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-    localStorage.setItem("pokepilot:locale", "en");
-    const container = document.createElement("div"); document.body.append(container);
-    const root = createRoot(container);
-    let finish: (value: boolean) => void = () => {};
-    const update = vi.fn(() => new Promise<boolean>((resolve) => { finish = resolve; }));
-    const account = {
-      enabled: true, status: "ready", user: { id: "a" }, busy: false,
-      personalApiKeyStatus: "ready", hasPersonalApiKey: operation === "remove",
-      act: vi.fn(), updatePersonalApiKey: update,
-    } as unknown as Account;
-    const render = async (next: Account) => act(async () => root.render(
-      <LocalizationProvider><HeaderAccountMenu account={next} locale="en"
-        onLocaleChange={vi.fn()} themePreference="system" onThemePreferenceChange={vi.fn()} /></LocalizationProvider>,
-    ));
-    const enterKey = async (value: string) => act(async () => {
-      const input = container.querySelector<HTMLInputElement>('input[type="password"]')!;
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, value);
-      input.dispatchEvent(new Event("input", { bubbles: true }));
-    });
-    try {
-      await render(account);
-      await act(async () => container.querySelector<HTMLButtonElement>('button.header-account-trigger')!.click());
-      if (operation === "save") {
-        await enterKey("sk-old-draft-1234567890");
-        await act(async () => container.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
-      } else {
-        await act(async () => container.querySelector<HTMLButtonElement>(".header-account-key-remove")!.click());
-      }
-      expect(update).toHaveBeenCalledOnce();
-      await render({ ...account, status: "guest", user: null });
-      await render({ ...account, hasPersonalApiKey: false });
-      await enterKey("sk-new-draft-1234567890");
-      await act(async () => finish(true));
-      expect(container.querySelector<HTMLInputElement>('input[type="password"]')!.value).toBe("sk-new-draft-1234567890");
-      expect(container.querySelector('[role="status"].header-account-key-status')).toBeNull();
-    } finally {
-      await act(async () => root.unmount()); container.remove(); localStorage.clear();
-    }
-  });
-
+describe("account settings", () => {
   it.each([false, true])("opens setting choices only on request (mobile=%s)", async (mobile) => {
     Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
     vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: mobile, addEventListener() {}, removeEventListener() {} })));
@@ -136,45 +52,6 @@ describe("personal API key settings", () => {
     }
   });
 
-  it("shows registration only without a key and deletion only with a key", async () => {
-    Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-    localStorage.setItem("pokepilot:locale", "en");
-    const container = document.createElement("div");
-    document.body.append(container);
-    const root = createRoot(container);
-    const account = {
-      enabled: true, status: "ready", user: { id: "a", name: "Tester" },
-      busy: false, personalApiKeyStatus: "ready", hasPersonalApiKey: false,
-      act: vi.fn(), updatePersonalApiKey: vi.fn(), removePersonalApiKey: vi.fn(),
-    } as unknown as Account;
-    async function render(hasKey: boolean) {
-      await act(async () => root.render(
-        <LocalizationProvider>
-          <HeaderAccountMenu account={{ ...account, hasPersonalApiKey: hasKey }} locale="en"
-            onLocaleChange={vi.fn()} themePreference="system" onThemePreferenceChange={vi.fn()} />
-        </LocalizationProvider>,
-      ));
-    }
-    try {
-      await render(false);
-      await act(async () => container.querySelector<HTMLButtonElement>("button")!.click());
-      expect(container.querySelector('input[type="password"]')).not.toBeNull();
-      expect(container.textContent).not.toContain("No key registered");
-      expect(container.querySelector(".header-account-key-remove")).toBeNull();
-      await render(true);
-      expect(container.querySelector('input[type="password"]')).toBeNull();
-      expect(container.querySelector(".header-account-key-form")).toBeNull();
-      expect(container.querySelector(".header-account-key-remove")).not.toBeNull();
-      expect(container.querySelector(".header-account-key-status")?.textContent).toBeTruthy();
-      await render(false);
-      expect(container.querySelector('input[type="password"]')).not.toBeNull();
-    } finally {
-      await act(async () => root.unmount());
-      container.remove();
-      localStorage.clear();
-    }
-  });
-
   it("warns about unsynced changes and requires confirmation before signing out", async () => {
     Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
     localStorage.setItem("pokepilot:locale", "en");
@@ -188,8 +65,8 @@ describe("personal API key settings", () => {
     const root = createRoot(container);
     const account = {
       enabled: true, status: "ready", user: { id: "a", name: "Tester" },
-      busy: false, personalApiKeyStatus: "ready", hasPersonalApiKey: false,
-      act: vi.fn(), updatePersonalApiKey: vi.fn(),
+      busy: false,
+      act: vi.fn(),
     } as unknown as Account;
     try {
       await act(async () => root.render(
@@ -203,16 +80,11 @@ describe("personal API key settings", () => {
       expect(container.querySelector("button.header-account-trigger.has-sync-issue")).not.toBeNull();
       const button = (label: string) => [...container.querySelectorAll<HTMLButtonElement>("button")]
         .find((element) => element.textContent?.includes(label))!;
-      const input = container.querySelector<HTMLInputElement>('input[type="password"]')!;
-      await act(async () => {
-        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "sk-unsaved-draft-1234567890");
-        input.dispatchEvent(new Event("input", { bubbles: true }));
-      });
+      expect(container.querySelector('input[type="password"]')).toBeNull();
       await act(async () => button("Retry sync").click());
       expect(retry).toHaveBeenCalledOnce();
       await act(async () => button("Sign out").click());
       expect(account.act).not.toHaveBeenCalled();
-      expect(input.value).toBe("sk-unsaved-draft-1234567890");
       await act(async () => reportAccountCollectionSync(token, false, false));
       localStorage.setItem("pokepilot.savedTeams.pending.v1:other-tab",
         JSON.stringify({ accountId: "a", baseline: [], items: [] }));
@@ -223,18 +95,11 @@ describe("personal API key settings", () => {
       confirm.mockReturnValue(true);
       await act(async () => button("Sign out").click());
       expect(account.act).toHaveBeenCalledWith("logout");
-      expect(input.value).toBe("");
-      await act(async () => {
-        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "sk-delete-draft-1234567890");
-        input.dispatchEvent(new Event("input", { bubbles: true }));
-      });
       confirm.mockReturnValue(false);
       await act(async () => button("Delete account").click());
-      expect(input.value).toBe("sk-delete-draft-1234567890");
       confirm.mockReturnValue(true);
       await act(async () => button("Delete account").click());
       expect(account.act).toHaveBeenCalledWith("delete");
-      expect(input.value).toBe("");
     } finally {
       await act(async () => root.unmount());
       container.remove();

@@ -3,18 +3,13 @@ import { act, useCallback, useState, type ComponentProps, type ReactNode } from 
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { CopilotAnalyzeControl } from "./CopilotAnalyzeControl";
-import { CopilotModelControl } from "./CopilotModelControl";
-import { estimateCopilotAnalysis } from "../utils/copilotEstimate";
+import { readAnalysisQuota } from "../api/analysisQuota";
 import type { CopilotAnalysisRequest } from "../utils/copilotContracts";
 import { deferred } from "../test/renderHook";
 
-vi.mock("../utils/copilotEstimate", () => ({ estimateCopilotAnalysis: vi.fn() }));
-const request = { scope: "team" } as CopilotAnalysisRequest;
-beforeEach(() => {
-  vi.mocked(estimateCopilotAnalysis).mockReset().mockResolvedValue({
-    inputTokens: 12000, totalTokens: [14000, 16000], seconds: [12, 24], costUsd: [0.002, 0.0032],
-  });
-});
+vi.mock("../api/analysisQuota", () => ({ readAnalysisQuota: vi.fn() }));
+const request = { scope: "team", sets: Array(6).fill({}), battleFormat: "singles" } as CopilotAnalysisRequest;
+beforeEach(() => { vi.mocked(readAnalysisQuota).mockReset(); });
 
 vi.mock("../i18n/useLocalization", () => ({
   useLocalization: () => ({
@@ -42,9 +37,9 @@ type AnalyzeProps = ComponentProps<typeof CopilotAnalyzeControl>;
 function AnalyzeHarness(props: Partial<AnalyzeProps>) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
-  return <CopilotAnalyzeControl scope="team" request={request} reasoningEffort="low"
+  return <CopilotAnalyzeControl scope="team" request={request}
     isAnalyzeDisabled={false} isBusy={false} hasResponse={false}
-    hasPersonalApiKey={true} analyzeLabel="Analyze" onConfirm={() => {}}
+    analyzeLabel="Analyze" onConfirm={() => {}}
     {...props} isAnalyzeConfirmationOpen={open}
     onRequest={() => setOpen(true)} onClose={close} />;
 }
@@ -55,37 +50,36 @@ it("asks for confirmation before analysis and displays the matching estimates", 
   await click(container.querySelector(".copilot-analyze-button"));
   expect(onConfirm).not.toHaveBeenCalled();
   const dialog = container.querySelector('[role="dialog"]')!;
-  expect(dialog.textContent).toContain('12–24');
-  expect(dialog.textContent).toContain('14,000–16,000');
-  expect(dialog.textContent).toContain('$0.0020–$0.0032');
+  expect(dialog.textContent).toContain('10–28');
+  expect(dialog.textContent).toContain("Luna low");
+  expect(dialog.textContent).not.toContain("$");
   expect(dialog.textContent).toContain("copilot.autoSaveNotice");
   expect(document.activeElement).toBe(dialog.querySelector("strong"));
   await click(dialog.querySelectorAll("button")[1]);
   expect(onConfirm).toHaveBeenCalledTimes(1);
 });
 
-it("does not submit while estimating, aborts on dismiss, and ignores a late estimate", async () => {
-  const pending = deferred<null>();
-  vi.mocked(estimateCopilotAnalysis).mockReturnValueOnce(pending.promise);
+it("does not submit while checking quota, aborts on dismiss, and ignores late responses", async () => {
+  const pending = deferred<Awaited<ReturnType<typeof readAnalysisQuota>>>();
+  vi.mocked(readAnalysisQuota).mockReturnValueOnce(pending.promise);
   const onConfirm = vi.fn();
-  const { container } = await mount(<AnalyzeHarness onConfirm={onConfirm} />);
+  const { container } = await mount(<AnalyzeHarness accountId="account" onConfirm={onConfirm} />);
   await click(container.querySelector(".copilot-analyze-button"));
-  expect(container.textContent).toContain("copilot.estimateLoading");
+  expect(container.textContent).toContain("copilot.quotaLoading");
   const confirm = container.querySelector<HTMLButtonElement>(".copilot-analyze-confirmation-actions button:last-child")!;
   expect(confirm.disabled).toBe(true);
   await click(confirm);
   expect(onConfirm).not.toHaveBeenCalled();
-  const signal = vi.mocked(estimateCopilotAnalysis).mock.calls[0][2];
+  const signal = vi.mocked(readAnalysisQuota).mock.calls[0][1];
   await click(container.querySelector(".copilot-analyze-confirmation-actions button"));
   expect(signal.aborted).toBe(true);
-  await act(async () => pending.resolve(null));
+  await act(async () => pending.resolve({ limit: 5, remaining: 5, resetsAt: 1000 }));
   expect(container.querySelector('[role="dialog"]')).toBeNull();
 });
 
-it("allows explicit confirmation without a fabricated price if the estimate fails", async () => {
-  vi.mocked(estimateCopilotAnalysis).mockRejectedValueOnce(new Error("Worker unavailable"));
+it("allows explicit confirmation without a fabricated duration if the estimate fails", async () => {
   const onConfirm = vi.fn();
-  const { container } = await mount(<AnalyzeHarness onConfirm={onConfirm} />);
+  const { container } = await mount(<AnalyzeHarness request={{ ...request, sets: [] }} onConfirm={onConfirm} />);
   await click(container.querySelector(".copilot-analyze-button"));
   expect(container.textContent).toContain("copilot.estimateUnavailable");
   await click(container.querySelector(".copilot-analyze-confirmation-actions button:last-child"));
@@ -124,7 +118,7 @@ it.each(["cancel", "Escape"])("returns focus to the analysis button on %s", asyn
 });
 
 it.each([
-  { scope: "pokemon" }, { reasoningEffort: "medium" }, { isAnalyzeDisabled: true },
+  { scope: "pokemon" }, { isAnalyzeDisabled: true },
 ] as Partial<AnalyzeProps>[])("closes confirmation when the analysis context changes: %j", async (props) => {
   const { container, render } = await mount(<AnalyzeHarness />);
   await click(container.querySelector(".copilot-analyze-button"));
@@ -132,37 +126,42 @@ it.each([
   expect(container.querySelector('[role="dialog"]')).toBeNull();
 });
 
-it("keeps keyless model choices locked with their explanatory tooltip", async () => {
-  const onChange = vi.fn();
-  const { container } = await mount(<CopilotModelControl reasoningEffort="low" isPersonalModelAvailable={false} onChange={onChange} />);
-  await click(container.querySelector(".copilot-reasoning-trigger"));
-  const choices = [...container.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')];
-  expect(choices).toHaveLength(2);
-  expect(choices.every((button) => button.disabled)).toBe(true);
-  expect(container.querySelector('[role="tooltip"]')?.textContent).toContain("Requires your OpenAI API key");
-  await click(choices[0]);
-  expect(onChange).not.toHaveBeenCalled();
+it("closes on an account switch and ignores the previous account's pending allowance", async () => {
+  const pending = deferred<Awaited<ReturnType<typeof readAnalysisQuota>>>();
+  const available = { limit: 5, remaining: 4, resetsAt: Date.now() + 3600000 };
+  vi.mocked(readAnalysisQuota).mockReturnValueOnce(pending.promise).mockResolvedValue(available);
+  const { container, render } = await mount(<AnalyzeHarness accountId="first" />);
+  await click(container.querySelector(".copilot-analyze-button"));
+  const firstSignal = vi.mocked(readAnalysisQuota).mock.calls[0][1];
+  await render(<AnalyzeHarness accountId="second" />);
+  expect(firstSignal.aborted).toBe(true);
+  expect(container.querySelector('[role="dialog"]')).toBeNull();
+  await click(container.querySelector(".copilot-analyze-button"));
+  await act(async () => { pending.resolve({ ...available, remaining: 0 }); });
+  expect(readAnalysisQuota).toHaveBeenLastCalledWith("second", expect.any(AbortSignal));
+  expect(container.textContent).toContain('copilot.freeQuota{"remaining":4,"limit":5}');
 });
 
-it("selects medium, closes the menu, and keeps stronger models first", async () => {
-  const onChange = vi.fn();
-  const { container } = await mount(<CopilotModelControl reasoningEffort="low" isPersonalModelAvailable onChange={onChange} />);
-  await click(container.querySelector(".copilot-reasoning-trigger"));
-  const choices = container.querySelectorAll('[role="menuitemradio"]');
-  expect(choices[0].textContent).toContain("Luna medium");
-  expect(choices[1].getAttribute("aria-checked")).toBe("true");
-  await click(choices[0]);
-  expect(onChange).toHaveBeenCalledWith("medium");
-  expect(container.querySelector('[role="menu"]')).toBeNull();
+it("blocks exhausted accounts and checks the server again on focus", async () => {
+  const quota = { limit: 5, remaining: 0, resetsAt: Date.now() + 3600000 };
+  vi.mocked(readAnalysisQuota).mockResolvedValueOnce(quota).mockResolvedValueOnce({ ...quota, remaining: 2 });
+  const onConfirm = vi.fn();
+  const { container } = await mount(<AnalyzeHarness accountId="account" onConfirm={onConfirm} />);
+  await click(container.querySelector(".copilot-analyze-button"));
+  expect(readAnalysisQuota).toHaveBeenCalledWith("account", expect.any(AbortSignal));
+  const button = container.querySelector<HTMLButtonElement>(".copilot-analyze-confirmation-actions button:last-child")!;
+  expect(button.disabled).toBe(true);
+  await click(button);
+  expect(onConfirm).not.toHaveBeenCalled();
+  await act(async () => { window.dispatchEvent(new Event("focus")); });
+  expect(container.textContent).toContain('copilot.freeQuota{"remaining":2,"limit":5}');
+  expect(button.disabled).toBe(false);
 });
 
-it("dismisses the model menu on Escape and outside pointer input", async () => {
-  const { container } = await mount(<CopilotModelControl reasoningEffort="low" isPersonalModelAvailable onChange={() => {}} />);
-  const trigger = container.querySelector(".copilot-reasoning-trigger");
-  await click(trigger);
-  await act(async () => { document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); });
-  expect(container.querySelector('[role="menu"]')).toBeNull();
-  await click(trigger);
-  await act(async () => { document.body.dispatchEvent(new Event("pointerdown", { bubbles: true })); });
-  expect(container.querySelector('[role="menu"]')).toBeNull();
+it("never invents a remaining quota if the server cannot be reached", async () => {
+  vi.mocked(readAnalysisQuota).mockRejectedValueOnce(new Error("offline"));
+  const { container } = await mount(<AnalyzeHarness accountId="account" />);
+  await click(container.querySelector(".copilot-analyze-button"));
+  expect(container.textContent).toContain("copilot.quotaUnavailable");
+  expect(container.textContent).not.toContain("copilot.freeQuota");
 });

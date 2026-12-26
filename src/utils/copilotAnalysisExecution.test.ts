@@ -20,21 +20,16 @@ beforeEach(() => {
 });
 
 describe("analysis execution", () => {
-  it("forwards effort and returns only the hosted result", async () => {
-    const result = await executeCopilotAnalysis(request, "medium");
-    expect(requestHostedCopilotAnalysis).toHaveBeenCalledExactlyOnceWith(request, undefined, "medium", "gpt-6-luna", undefined);
+  it("returns only the hosted result", async () => {
+    const result = await executeCopilotAnalysis(request);
+    expect(requestHostedCopilotAnalysis).toHaveBeenCalledExactlyOnceWith(request, undefined, undefined);
     expect(result).toEqual({ response: hosted, usedFallback: false, fallbackReason: undefined });
   });
 
-  it("forwards a personal Sol low selection", async () => {
-    await executeCopilotAnalysis(request, "low", "gpt-6-sol");
-    expect(requestHostedCopilotAnalysis).toHaveBeenCalledExactlyOnceWith(request, undefined, "low", "gpt-6-sol", undefined);
-  });
-
   it("forwards the expected account to the analysis request", async () => {
-    await executeCopilotAnalysis(request, "low", "gpt-6-luna", "account-a");
+    await executeCopilotAnalysis(request, "account-a");
     expect(requestHostedCopilotAnalysis).toHaveBeenCalledExactlyOnceWith(
-      request, undefined, "low", "gpt-6-luna", "account-a",
+      request, undefined, "account-a",
     );
   });
 
@@ -60,7 +55,6 @@ describe("analysis execution", () => {
     ["AI_INVALID_RESPONSE", undefined],
     ["INVALID_RESPONSE", undefined],
     ["AI_UPSTREAM_ERROR", undefined],
-    ["PERSONAL_KEY_INVALID", undefined],
   ] as const)("does not generate analysis after %s", async (code, providerAttempted) => {
     const error = new CopilotApiError("failed", code, 502, undefined, providerAttempted);
     vi.mocked(requestHostedCopilotAnalysis).mockRejectedValue(error);

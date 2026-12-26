@@ -10,8 +10,8 @@ early and saw the old maintenance response; the follow-up release waits for
 admission to resume before running the full verification.
 
 The owner confirmed one successful production Luna low analysis after cutover.
-Deployment automation itself did not make a paid OpenAI call, extract a session,
-or decrypt a user key. Redis credentials were retained during cutover and removed
+Deployment automation itself did not make a paid OpenAI call or extract a session.
+Redis credentials were retained during cutover and removed
 after production/QA acceptance. The owner subsequently confirmed deletion of the
 empty Upstash instance. See the retirement verification below.
 
@@ -19,18 +19,15 @@ The old aliased QA URL returned 404 after the Worker began exporting a Durable
 Object. Cloudflare does not generate Version URLs for Workers implementing a
 Durable Object. QA alias upload was removed from CI rather than treating that
 404 as a production authentication failure. `wrangler.qa.jsonc` now describes
-a separately deployed `qa-pokepilot` Worker, bound to the production gate class
-but the distinct `analysis-v1:qa` object and existing QA D1. The `QA` workflow
+a separately deployed `qa-pokepilot` Worker, with the distinct `analysis-v1:qa`
+object and existing QA D1. The `QA` workflow
 now bootstraps/deploys it on `develop` pushes, without changing production.
 The owner registered its Google credentials and authorized a new, independent
 QA session secret on 2026-11-16. The value was generated from 48 random bytes and
 piped directly into Cloudflare, without plaintext output or backup. The one-time
 job did not replace any existing secret or change production. Login initiation
-and guest safeguards passed. The owner subsequently confirmed QA login,
-personal-key deletion/re-registration, and a successful real analysis on
-2026-11-16. This authenticated check was owner-performed, not an automated paid
-call. Other legacy QA sessions and personal keys still need re-registration;
-teams/history remain intact.
+and guest safeguards passed. The owner confirmed QA login and a successful
+analysis on 2026-11-16, not an automated paid call.
 The ordinary QA workflow checks secret names
 only and labels a missing-secret deployment as bootstrap only, not login-ready.
 The first QA bootstrap deployed successfully, but its immediate smoke saw a
@@ -38,9 +35,52 @@ transient 404 before the new workers.dev route propagated. An independent retry
 passed guest safeguards; the workflow now waits up to 60 seconds on that specific
 404 before running the full boundary verification. Other errors still fail.
 
-Account data, teams, preferences, encrypted personal keys, analysis history, and
+Account data, teams, preferences, analysis history, and
 daily usage aggregates remain in D1. They are not migrated or rewritten here.
 OpenAI and the public game-data providers remain external services.
+
+## Operator-funded analysis
+
+`OPENAI_API_KEY` is a server-only Worker secret. Use separate credentials
+for QA and production. The Worker has one analysis path, always
+subject to service protections. Missing credentials prevent dispatch.
+Set `POKEPILOT_ANALYSIS_PAUSED=true` for emergency maintenance. See the
+[deployment checklist](DEPLOYMENT_CHECKLIST.md) for the one-time data cleanup.
+
+- Signed-in, same-origin Luna low only, no SDK retries, 8,000 maximum output.
+  Cache hits and local followers share only within an account and do not
+  reserve a second dispatch.
+- The gate permits one running site analysis/account, 64 total. In addition
+  to the existing request admission window, enforce 10 seconds between
+  dispatches, five per account per UTC day and USD 3 per environment per UTC
+  day. There is no monthly budget or rollover. Both environments together can
+  reserve USD 6 per UTC day; evaluation scripts are separate. The quota
+  endpoint returns only this account's daily attempts and UTC reset timestamp,
+  not the service budget. The authoritative reservation is checked on dispatch.
+- The PokePilot project's Luna limits were 5,000 RPM and 2,000,000 TPM at
+  review. These are rolling 60-second app checks, not a promise of upstream
+  capacity. Other API clients may consume organization capacity independently.
+- Before dispatch, an atomic SQLite reservation uses UTF-8 bytes of the
+  prepared prompt and schema plus framing allowance, maximum cache-write
+  pricing and full output. This deliberately overestimates most inputs and
+  may reject a burst before the provider would. The gate retains only an
+  opaque account ID, random token, timestamp, counts and integer micro-USD.
+- On measured usage (including invalid responses), settle once at standard
+  rates rounded up to micro-USD. Keep actual input plus maximum output for
+  the rolling window. Unknown charges, missing usage and failed settlement
+  keep the reservation; never assume a timeout is free. Cleanup waits for
+  both UTC rollover and the minute window. Review model prices and limits
+  before enabling: this ledger is not an OpenAI invoice or a provider cap.
+
+### Local verification before rollout
+
+The full local suite, Cloudflare build and both Worker dry runs passed.
+Coverage includes account changes during a quota request, pre-dispatch refusal,
+cache isolation, settlement failures and UTC rollover. A disposable SQLite
+database verifies that retiring credentials twice preserves accounts, sessions,
+teams, preferences and history. No live analysis or credential removal was part
+of this check. Verify QA before production, then follow the separate approval
+and cleanup steps in the [deployment checklist](DEPLOYMENT_CHECKLIST.md).
 
 ## Runtime
 
@@ -50,20 +90,19 @@ OpenAI and the public game-data providers remain external services.
   declarative configuration API. Version URLs are unavailable for the owning Worker.
 - `POKEPILOT_ANALYSIS_GATE` binds a SQLite-backed Durable Object. Its fixed name
   is `analysis-v1:production` or `analysis-v1:qa`, selected only by Worker config.
-  QA references the production class namespace, so the separate names are essential.
+  QA owns a separate class and storage namespace for independent rollouts.
   Never let a browser select a gate name or override the configured limits.
 - The gate atomically enforces the existing sliding 60-second request window:
   20 accepted requests/account and 80/IP hash. Denied requests do not add entries.
-- A second RPC acquires an expiring analysis permit: two/account and 64 globally
+- A second RPC acquires an expiring analysis permit: one/account and 64 globally
   per environment. The permit expires after 450 seconds and is explicitly released
-  after success or failure. Provider timeouts remain 140 seconds (low) and 390
-  seconds (medium), including stalled response bodies.
+  after success or failure. Luna low has a 140-second provider timeout.
 - The Worker generates unique tokens before RPC; repeated admission/acquisition
   with the same token is idempotent. A token cannot be reassigned to another owner.
   Release is token-specific and repeatable. Lost acquisition responses may hold a
   permit until expiry; failures never start a paid provider call without permission.
-- Only opaque account IDs, IP hashes, timestamps and random permit/request tokens
-  cross the gate. Keys, team contents, prompts, analysis results and raw IPs do not.
+- Only opaque identifiers, timestamps, random tokens, usage bounds and cost
+  counters cross the gate. Credentials, teams, prompts, results and raw IPs do not.
 - Expired rows are pruned on use and by idle cleanup alarms. Logical expiration
   applies immediately; physical live-row cleanup can lag by about 60 seconds,
   excluding platform outages. Cloudflare storage backups follow its platform policy.
@@ -73,11 +112,10 @@ OpenAI and the public game-data providers remain external services.
 - No public gate-management endpoint is added. Missing bindings, invalid scope,
   RPC or storage failures fail closed. There is no public memory fallback.
 
-The existing local in-flight map still merges identical requests within one
-Worker instance, including their provider errors and billing uncertainty. This
-is not cross-Worker result deduplication, and it was not before this migration
-in `personal` mode. Public personal-key requests do not cache analysis results.
-Local Vite/evaluation retains its in-memory cache and test modes.
+Identical requests from the same account may share an in-flight call or a
+cached result for up to 24 hours in the same Worker instance. No result is
+written to the gate. Different instances can miss the cache; daily reservations
+and concurrency checks still apply. Local Vite test modes are separate.
 
 The Upstash adapter, Lua scripts, Redis SDK and `dev:shared` credentials template
 are removed. The initial migration preserved ignored local secrets; the later
@@ -95,7 +133,7 @@ The dependency audit passed the existing high-severity gate; nine pre-existing
 moderate development-tool advisories remain. No paid provider calls were made.
 
 ```bash
-npx vitest run worker/analysisGate.test.ts server/durablePokePilotOperations.test.ts worker/personalApiKeyRouting.test.ts
+npx vitest run worker/analysisGate.test.ts server/durablePokePilotOperations.test.ts worker/analysisRouting.test.ts
 npm run check:cloudflare
 npm run audit:all
 npx wrangler deploy --dry-run --config wrangler.qa.jsonc
@@ -149,7 +187,7 @@ production deployment permissions, live RPC latency, or authenticated model QA.
 ## Retirement verification (2026-11-16)
 
 - The owner confirmed production analysis and, on the independent QA Worker,
-  Google login, personal-key deletion/re-registration and a successful analysis.
+  Google login and a successful analysis.
 - Read-only Redis metadata checks returned `DBSIZE = 0` and a complete empty
   key scan. No Redis values were read, copied or exported; no data backup is
   needed for an empty store.

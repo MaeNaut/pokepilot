@@ -134,7 +134,7 @@ settingsCompact.addEventListener("change", () => {
     trigger.querySelector(".help-setting-direction").hidden = settingsCompact.matches;
   });
 });
-const helpSubpage = { "api-key": "api-key", kabamanda: "kabamanda", hippowdon: "hippowdon" }[document.body.dataset.helpPage];
+const helpSubpage = { kabamanda: "kabamanda", hippowdon: "hippowdon" }[document.body.dataset.helpPage];
 if (helpSubpage) {
   let menuTopic = null;
   const currentTopicHash = () => document.querySelector('aside a[aria-current="location"]')?.getAttribute("href") || location.hash;

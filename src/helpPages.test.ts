@@ -36,24 +36,6 @@ it.each([false, true])("help setting choices open as a menu or mobile dialog (mo
   } finally { dom.window.close(); }
 });
 
-describe.each(["ko", "en"])("API key guide %s", (locale) => {
-  it("provides setup steps, safe external links, and no credential inputs", () => {
-    const html = readFileSync(new URL(`help/api-key-${locale}.html`, publicRoot), "utf8");
-    expect(html).toContain(`<html lang="${locale}">`);
-    expect(html).toContain('data-help-page="api-key"');
-    expect(html).toContain("/v1/responses");
-    expect(sitemap).toContain(`https://pokepilot.app/help/api-key-${locale}.html`);
-    expect(html).not.toContain("<input");
-    expect([...html.matchAll(/<section id=/g)]).toHaveLength(5);
-    for (const match of html.matchAll(/href="#([^"]+)"/g)) {
-      expect(html).toContain(`id="${match[1]}"`);
-    }
-    for (const match of html.matchAll(/<a[^>]*target="_blank"[^>]*>/g)) {
-      expect(match[0]).toContain('rel="noopener noreferrer"');
-    }
-  });
-});
-
 describe.each(["ko", "en"])("static %s help", (locale) => {
   const html = readFileSync(new URL(`help/${locale}.html`, publicRoot), "utf8");
   it("provides the complete article without JavaScript", () => {
@@ -73,18 +55,19 @@ describe.each(["ko", "en"])("static %s help", (locale) => {
       expect(existsSync(new URL(match[1].slice(1), publicRoot))).toBe(true);
     }
   });
-  it("documents personal-key analysis and account sync without legacy fallback claims", () => {
-    expect(html).toContain(`/help/api-key-${locale}.html`);
+  it("documents free analysis and account sync without legacy fallback claims", () => {
+    expect(sitemap).not.toContain("/help/api-key-");
+    expect(html).not.toContain("/help/api-key-");
     expect(html).toContain("Luna low");
-    expect(html).toContain("Luna medium");
+    expect(html).toContain("UTC");
     expect(html).not.toContain("Sol low");
     if (locale === "ko") {
-      expect(html).toContain("개인 OpenAI API 키 등록이 필요합니다");
+      expect(html).toContain("계정당 하루 최대 5회");
       expect(html).toContain("계정에 동기화");
       expect(html).not.toContain("자동 동기화되지 않습니다");
       expect(html).not.toContain("규칙 기반 대체 분석 표시");
     } else {
-      expect(html).toContain("AI analysis requires Google sign-in and a personal OpenAI API key");
+      expect(html).toContain("5 free analyses per account");
       expect(html).toContain("across signed-in devices");
       expect(html).not.toContain("do not automatically sync");
     }
@@ -96,7 +79,8 @@ describe("privacy notice", () => {
     const html = readFileSync(new URL("privacy.html", publicRoot), "utf8");
     expect(html).toContain("30-day idle window");
     expect(html).toContain("90 days from sign-in");
-    expect(html).toContain("최근 선택한 분석 탭·모델·추론 강도");
+    expect(html).toContain("last selected analysis tab");
+    expect(html).toContain("최근 선택한 분석 탭을");
     expect(html).toContain("최대 90일");
     expect(html).toContain("failed calls with known usage");
     expect(html).toContain("확인된 실패 호출");
@@ -113,7 +97,7 @@ it("offers public navigation to JavaScript-disabled visitors without replacing t
   expect(fallback).toContain("/help/kabamanda-en.html");
 });
 
-describe.each(["api-key", "kabamanda", "hippowdon"])("%s article preferences", (page) => {
+describe.each(["kabamanda", "hippowdon"])("%s article preferences", (page) => {
   it("preserves the initial hash and the currently read section when changing language", () => {
     const dom = new JSDOM(readFileSync(new URL(`help/${page}-ko.html`, publicRoot), "utf8"), {
       url: `https://pokepilot.app/help/${page}-ko.html#overview`, runScripts: "outside-only", pretendToBeVisual: true,

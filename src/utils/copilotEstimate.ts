@@ -1,32 +1,19 @@
 import type { CopilotAnalysisRequest } from "./copilotContracts";
-import { runWorkerTask } from "./workerTask";
 
-export type CopilotEstimate = {
-  inputTokens: number;
-  totalTokens: [number, number];
-  seconds: [number, number];
-  costUsd: [number, number];
-};
+// Observed Luna low p20-p80 seconds on published teams (v99 fresh).
+// Keep a generous margin for different inputs and provider load.
+const timings = {
+  team: { singles: [13.952, 18.023], doubles: [14.291, 16.728] },
+  pokemon: { singles: [9.345, 12.145], doubles: [9.799, 12.028] },
+  recommendation: { singles: [12.45, 14.306], doubles: [12.086, 14.251] },
+  optimization: { singles: [7.72, 8.518], doubles: [5.816, 9.053] },
+} as const;
 
-export async function estimateCopilotAnalysis(
-  request: CopilotAnalysisRequest,
-  reasoningEffort: "low" | "medium",
-  signal: AbortSignal,
-): Promise<CopilotEstimate | null> {
-  const controller = new AbortController();
-  const cancel = () => controller.abort();
-  if (signal.aborted) controller.abort();
-  signal.addEventListener("abort", cancel, { once: true });
-  const timeout = setTimeout(cancel, 15000);
-  try {
-    const result = await runWorkerTask<CopilotEstimate | { error: true }>(
-      () => new Worker(new URL("./copilotEstimate.worker.ts", import.meta.url), { type: "module" }),
-      { request, reasoningEffort },
-      controller.signal,
-    );
-    return result && !("error" in result) ? result : null;
-  } finally {
-    clearTimeout(timeout);
-    signal.removeEventListener("abort", cancel);
-  }
+export function estimateCopilotSeconds({ scope, sets, battleFormat }: CopilotAnalysisRequest): [number, number] | null {
+  if (scope === "matchup" || !sets.length) return null;
+  const [lower, upper] = timings[scope][battleFormat];
+  const members = scope === "recommendation" ? 5 : 6;
+  const ratio = Math.min(1.2, sets.length / members);
+  const scale = scope === "team" ? 0.5 + ratio * 0.5 : 0.8 + ratio * 0.2;
+  return [Math.max(1, Math.floor(lower * scale * 0.75)), Math.ceil(upper * scale * 1.5)];
 }

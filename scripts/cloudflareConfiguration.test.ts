@@ -12,13 +12,13 @@ describe("Cloudflare production / QA configuration", () => {
     expect(qa.d1_databases[0].database_id).not.toBe(production.d1_databases[0].database_id);
   });
 
-  it("keeps the gate class owned by production with separate object scopes", () => {
+  it("deploys separate gate classes and scopes for production and QA", () => {
     expect(production.main).toBe("./worker/entry.ts");
-    expect(qa.main).toBe("./worker/index.ts");
+    expect(qa.main).toBe("./worker/entry.ts");
     expect(production.migrations).toEqual([{ tag: "v1-analysis-gate", new_sqlite_classes: ["PokePilotAnalysisGate"] }]);
-    expect(qa.migrations).toBeUndefined();
+    expect(qa.migrations).toEqual([{ tag: "v1-qa-analysis-gate", new_sqlite_classes: ["PokePilotAnalysisGate"] }]);
     expect(qa.durable_objects.bindings[0]).toEqual({
-      name: "POKEPILOT_ANALYSIS_GATE", class_name: "PokePilotAnalysisGate", script_name: "pokepilot",
+      name: "POKEPILOT_ANALYSIS_GATE", class_name: "PokePilotAnalysisGate",
     });
     expect(production.vars.POKEPILOT_ANALYSIS_GATE_SCOPE).toBe("production");
     expect(qa.vars.POKEPILOT_ANALYSIS_GATE_SCOPE).toBe("qa");
@@ -33,6 +33,7 @@ describe("Cloudflare production / QA configuration", () => {
     const workflow = readFileSync(`.github/workflows/${file}.yml`, "utf8");
     const [verify, deploy] = workflow.split("\n  deploy:");
     expect(verify).not.toContain("secrets.CLOUDFLARE_");
+    expect(deploy).not.toContain("retire-credentials.sql");
     expect(deploy).toContain(`environment: ${environment}`);
     const refs = [...deploy.matchAll(/secrets\.(CLOUDFLARE_\w*TOKEN)/g)].map(match => match[1]);
     expect(new Set(refs)).toEqual(new Set([token]));
@@ -47,5 +48,6 @@ describe("Cloudflare production / QA configuration", () => {
     expect(workflow).not.toContain("secret put");
     expect(workflow).not.toContain("secret bulk");
     expect(workflow).toContain("QA bootstrap only");
+    expect(workflow).toContain("OPENAI_API_KEY");
   });
 });

@@ -1,13 +1,14 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "qa-pokepilot",
-  "main": "./worker/index.ts",
+  "main": "./worker/entry.ts",
   "compatibility_date": "2026-09-18",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
   "durable_objects": {
-    "bindings": [{ "name": "POKEPILOT_ANALYSIS_GATE", "class_name": "PokePilotAnalysisGate", "script_name": "pokepilot" }]
+    "bindings": [{ "name": "POKEPILOT_ANALYSIS_GATE", "class_name": "PokePilotAnalysisGate" }]
   },
+  "migrations": [{ "tag": "v1-qa-analysis-gate", "new_sqlite_classes": ["PokePilotAnalysisGate"] }],
   "observability": {
     "enabled": false,
     "logs": { "enabled": false, "invocation_logs": false }

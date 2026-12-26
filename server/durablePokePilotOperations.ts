@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { SiteLimitError } from "./siteAnalysisPolicy.js";
 import {
   InMemoryPokePilotOperations,
   PokePilotCapacityError,
@@ -9,7 +10,10 @@ import {
 
 export interface PokePilotAnalysisGateClient {
   admit(requester: PokePilotRequester, token: string): Promise<PokePilotRequestAdmissionDecision>;
-  acquire(requesterId: string, token: string): Promise<boolean>;
+  acquire(requesterId: string, token: string, site?: boolean): Promise<boolean>;
+  dailyQuota(client: string): Promise<{ remaining: number; limit: number; resetsAt: number }>;
+  reserveSite(client: string, token: string, inputBound: number): Promise<number>;
+  settleSite(token: string, inputTokens: number, microUsd: number): Promise<void>;
   release(token: string): Promise<void>;
 }
 
@@ -27,13 +31,24 @@ export class DurablePokePilotOperations extends InMemoryPokePilotOperations {
     return this.namespace.getByName(this.objectName).admit(requester, randomUUID());
   }
 
+  async reserveSite(client: string, inputBound: number) {
+    const gate = this.namespace.getByName(this.objectName);
+    const token = randomUUID();
+    const delay = await gate.reserveSite(client, token, inputBound);
+    if (!Number.isSafeInteger(delay) || delay < 0) throw new Error("Invalid reservation response.");
+    if (delay > 0) throw new SiteLimitError(delay);
+    return (inputTokens: number, microUsd: number) => gate.settleSite(token, inputTokens, microUsd);
+  }
+
   override runOnce<T>(key: string, task: () => Promise<T>, options: PokePilotRunOnceOptions = {}) {
     // Only the local leader acquires a permit. Neither the task nor its result crosses RPC.
     return super.runOnce(key, async () => {
       if (!options.capacity) return task();
       const gate = this.namespace.getByName(this.objectName);
       const token = randomUUID();
-      if (!await gate.acquire(options.capacity.requesterId, token)) throw new PokePilotCapacityError();
+      if (!await gate.acquire(options.capacity.requesterId, token, options.capacity.maxPerRequester === 1)) {
+        throw new PokePilotCapacityError();
+      }
       try {
         return await task();
       } finally {

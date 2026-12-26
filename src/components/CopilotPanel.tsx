@@ -6,7 +6,6 @@ import {
   faFileLines,
   faCheck,
   faSpinner,
-  faKey,
   faMagnifyingGlass,
   faRotateRight,
   faSliders,
@@ -44,7 +43,6 @@ import { useCopilotAnalysisSession } from "../hooks/useCopilotAnalysisSession";
 import { CopilotAnalysisResult } from "./CopilotAnalysisResult";
 import { CopilotHistoryControl } from "./CopilotHistoryControl";
 import { CopilotAnalyzeControl } from "./CopilotAnalyzeControl";
-import { CopilotModelControl } from "./CopilotModelControl";
 import { PokePilotMark } from "./PokePilotMark";
 import type { useAccount } from "../hooks/useAccount";
 import {
@@ -52,7 +50,7 @@ import {
   usesUsageData,
 } from "../utils/copilotScopeAvailability";
 import { getCopilotScopeRequirement } from "../utils/copilotScopeRequirements";
-import { getCopilotFailureMessage, getCopilotNoCostMessage } from "../utils/copilotFailureMessage";
+import { getCopilotFailureMessage, getCopilotNoDispatchMessage } from "../utils/copilotFailureMessage";
 
 type CopilotPanelProps = CopilotCandidateCallbacks & {
   analysisPreference: AnalysisPreference;
@@ -142,12 +140,9 @@ export function CopilotPanel({
   onSaveOptimizationCandidate,
 }: CopilotPanelProps) {
   const { locale, t } = useLocalization();
-  const { scope, reasoningEffort } = analysisPreference;
-  const modelId = "gpt-6-luna";
+  const { scope } = analysisPreference;
   const setScope = (next: CopilotAnalysisScope) =>
-    setAnalysisPreference((current) => ({ ...current, scope: next }));
-  const setReasoningEffort = (next: "low" | "medium") =>
-    setAnalysisPreference((current) => ({ ...current, reasoningEffort: next }));
+    setAnalysisPreference({ scope: next, modelId: "gpt-6-luna", reasoningEffort: "low" });
   const [isAnalyzeConfirmationOpen, setIsAnalyzeConfirmationOpen] = useState(false);
   const [isAnalysisStarting, setIsAnalysisStarting] = useState(false);
   const [isEstimatePreparing, setIsEstimatePreparing] = useState(false);
@@ -221,11 +216,9 @@ export function CopilotPanel({
     locale,
     battleFormat,
     failedMessage: t("copilot.failed"),
-    reasoningEffort,
-    modelId,
   });
   const recommendationCandidates = response?.recommendationCandidates ?? request.recommendationCandidates;
-  const submissionContext = JSON.stringify([requestFingerprint, scope, reasoningEffort, locale, account.user?.id]);
+  const submissionContext = JSON.stringify([requestFingerprint, scope, locale, account.user?.id]);
   const latestSubmissionContext = useRef(submissionContext);
   latestSubmissionContext.current = submissionContext;
   useEffect(() => { setAnalysisStartError(null); }, [submissionContext, savedTeamId]);
@@ -243,8 +236,6 @@ export function CopilotPanel({
     onSelectRecommendedPokemon, onSaveRecommendedPokemon,
     onApplyOptimizationCandidate, onSaveOptimizationCandidate,
   });
-  const isPersonalModelAvailable = account.hasPersonalApiKey && account.personalApiKeyStatus === "ready";
-  const keyRequiredMessage = locale === "ko" ? "개인 OpenAI API 키가 필요합니다." : "Requires your OpenAI API key.";
   const isUsageDataScope = usesUsageData(scope);
   const usageSourceLoaded = usageSourceState?.battleFormat === battleFormat;
   const usageSource = usageSourceLoaded ? usageSourceState.source : null;
@@ -268,10 +259,8 @@ export function CopilotPanel({
       : t(usageSourceLoaded ? "copilot.usageUnavailable" : "copilot.usageChecking");
   const hasNewerUsage = Boolean(response && displayedUsageSource && usageSource &&
     (displayedUsageSource.season !== usageSource.season || displayedUsageSource.sourceDate !== usageSource.sourceDate));
-  const isKeyGateLocked = account.enabled && account.status === "ready" &&
-    account.personalApiKeyStatus === "ready" && !account.hasPersonalApiKey;
-  const isAccountGateLocked = (account.enabled && account.status === "guest") || isKeyGateLocked;
-  const gateTitle = isKeyGateLocked ? keyRequiredMessage : t("account.loginRequired");
+  const isAccountGateLocked = account.enabled && account.status === "guest";
+  const gateTitle = t("account.loginRequired");
   const exampleSection = scope === "matchup" ? "team" : scope;
   const exampleHref = `/help/kabamanda-${locale}.html#${exampleSection}`;
   const exampleLabel = locale === "ko" ? "분석 예시" : "Analysis examples";
@@ -310,16 +299,13 @@ export function CopilotPanel({
     isEstimatePreparing ||
     isAnalysisPreparing ||
     abilityIndexStatus === "loading" ||
-    (account.enabled && account.status === "ready" && account.personalApiKeyStatus !== "ready") ||
-    !isPersonalModelAvailable ||
+    (account.enabled && (account.status !== "ready" || !account.user)) ||
     (scope === "recommendation" &&
       showdownLegalityStatus === "loading") ||
     Boolean(scopeRequirement) ||
     (scope === "optimization" &&
       !team[selectedSlot]) ||
     (scope === "matchup" && !team.some(Boolean));
-
-
 
   useEffect(() => {
     if (!isAccountGateLocked) {
@@ -402,13 +388,10 @@ export function CopilotPanel({
     }
   }
 
-
   function handleSelectHistory(entry: CopilotHistoryEntry) {
     setAnalysisProgress(null);
     setScope(entry.scope);
-    const displayEffort = entry.reasoningEffort ?? "low";
-    setReasoningEffort(displayEffort);
-    selectHistory(entry, displayEffort);
+    selectHistory(entry);
   }
 
   function handleClearHistory() {
@@ -449,7 +432,6 @@ export function CopilotPanel({
           <CopilotAnalyzeControl
             scope={scope}
             request={confirmationRequest?.context === submissionContext ? confirmationRequest.request : request}
-            reasoningEffort={reasoningEffort}
             battleContext={battleContext}
             isAnalyzeConfirmationOpen={isAnalyzeConfirmationOpen}
             isAnalyzeDisabled={isAnalyzeDisabled}
@@ -457,7 +439,7 @@ export function CopilotPanel({
             isEstimatePreparing={isEstimatePreparing}
             startedAt={loadingStartedAt}
             hasResponse={Boolean(response)}
-            hasPersonalApiKey={account.hasPersonalApiKey}
+            accountId={account.enabled ? account.user?.id : undefined}
             analyzeLabel={analyzeLabel}
             onRequest={requestAnalyze}
             onClose={closeAnalyzeConfirmation}
@@ -562,17 +544,8 @@ export function CopilotPanel({
             <FontAwesomeIcon icon={faTriangleExclamation} aria-hidden="true" />
             <strong>{t("copilot.unavailable")}</strong>
             <span>{getCopilotFailureMessage(analysisState.errorCode, locale, analysisState.error ?? t("copilot.failed"))}</span>
-            {analysisState.errorCode === "AI_QUOTA_EXCEEDED" ? <>
-              <a href="https://platform.openai.com/settings/organization/billing/overview" target="_blank" rel="noopener noreferrer">OpenAI Billing</a>
-              <a href="https://platform.openai.com/settings/organization/limits" target="_blank" rel="noopener noreferrer">OpenAI Limits</a>
-            </> : null}
-            {["PERSONAL_KEY_REQUIRED", "PERSONAL_KEY_INVALID", "PERSONAL_KEY_FORBIDDEN", "AI_QUOTA_EXCEEDED", "AI_MODEL_UNAVAILABLE"].includes(analysisState.errorCode ?? "") ? (
-              <a href={`/help/api-key-${locale}.html#troubleshoot`} target="_blank" rel="noopener noreferrer">
-                {locale === "ko" ? "API 키 문제 해결 가이드 (새 탭)" : "API key troubleshooting (new tab)"}
-              </a>
-            ) : null}
             {analysisState.providerAttempted === false ? (
-              <span>{getCopilotNoCostMessage(locale)}</span>
+              <span>{getCopilotNoDispatchMessage(locale)}</span>
             ) : null}
             <button type="button" onClick={requestAnalyze} disabled={isAnalyzeDisabled}>
               <FontAwesomeIcon icon={faRotateRight} aria-hidden="true" />
@@ -642,13 +615,7 @@ export function CopilotPanel({
           <FontAwesomeIcon icon={faFileLines} aria-hidden="true" />
           {exampleLabel}
         </a>
-        <CopilotModelControl
-          reasoningEffort={reasoningEffort}
-          isPersonalModelAvailable={isPersonalModelAvailable}
-          onChange={(effort) => setAnalysisPreference((current) => ({
-            ...current, modelId: "gpt-6-luna", reasoningEffort: effort,
-          }))}
-        />
+        <span>GPT 6 Luna low</span>
       </footer>
       </div>
 
@@ -665,18 +632,9 @@ export function CopilotPanel({
           }}
         >
           <div className="copilot-login-gate-card">
-            <FontAwesomeIcon icon={isKeyGateLocked ? faKey : faUser} aria-hidden="true" />
+            <FontAwesomeIcon icon={faUser} aria-hidden="true" />
             <strong>{gateTitle}</strong>
-            <span>{isKeyGateLocked
-              ? locale === "ko"
-                ? "개인 OpenAI API 키를 발급한 뒤 우측 상단 계정 설정에서 등록합니다."
-                : "Create your OpenAI API key, then add it in account settings at the top right."
-              : t("account.signInDescription")}</span>
-            {isKeyGateLocked ? (
-              <a className="copilot-gate-primary" href={`/help/api-key-${locale}.html`} target="_blank" rel="noopener noreferrer">
-                {locale === "ko" ? "API 키 발급·등록 가이드" : "API key setup guide"}
-              </a>
-            ) : (
+            <span>{t("account.signInDescription")}</span>
             <button
               type="button"
               onClick={handleSignIn}
@@ -684,7 +642,6 @@ export function CopilotPanel({
             >
               {t("account.signIn")}
             </button>
-            )}
             <a className="copilot-example-link" href={exampleHref} target="_blank" rel="noopener noreferrer">
               {locale === "ko" ? "PokePilot 분석 예시 보기" : "See PokePilot analysis examples"}
             </a>

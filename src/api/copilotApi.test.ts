@@ -27,14 +27,14 @@ afterEach(() => {
 });
 
 describe("hosted PokePilot client", () => {
-  it.each([ ["low", 150_000], ["medium", 390_000] ] as const)(
-    "bounds a stalled %s request without retrying or asserting no charge", async (effort, timeoutMs) => {
+  it(
+    "bounds a stalled request without retrying or assuming it was not sent", async () => {
       vi.useFakeTimers();
       const fetchMock = vi.fn<typeof fetch>(() => new Promise(() => {}));
       vi.stubGlobal("fetch", fetchMock);
-      const pending = requestHostedCopilotAnalysis(request, undefined, effort);
+      const pending = requestHostedCopilotAnalysis(request);
       const failed = expect(pending).rejects.toMatchObject({ code: "REQUEST_TIMEOUT", providerAttempted: undefined });
-      await vi.advanceTimersByTimeAsync(timeoutMs - 1);
+      await vi.advanceTimersByTimeAsync(150_000 - 1);
       expect((fetchMock.mock.calls[0][1]?.signal as AbortSignal).aborted).toBe(false);
       await vi.advanceTimersByTimeAsync(1);
       await failed;
@@ -143,18 +143,10 @@ describe("hosted PokePilot client", () => {
     const fetchMock = vi.fn<typeof fetch>(async () =>
       new Response(JSON.stringify({ ok: true, analysis: modelOutput }), { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
-    await requestHostedCopilotAnalysis(request, undefined, "low", "gpt-6-luna", "account-a");
+    await requestHostedCopilotAnalysis(request, undefined, "account-a");
     expect(fetchMock.mock.calls[0]?.[1]?.headers).toMatchObject({
       "X-PokePilot-Account-Id": "account-a",
-    });
-  });
-
-  it("sends Sol low as an explicit model selection", async () => {
-    const fetchMock = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({ ok: true, analysis: modelOutput }), { status: 200 }));
-    vi.stubGlobal("fetch", fetchMock);
-    await requestHostedCopilotAnalysis(request, undefined, "low", "gpt-6-sol");
-    expect(fetchMock.mock.calls[0]?.[1]?.headers).toMatchObject({
-      "X-PokePilot-Model": "gpt-6-sol",
+      "X-PokePilot-Model": "gpt-6-luna",
       "X-PokePilot-Reasoning-Effort": "low",
     });
   });

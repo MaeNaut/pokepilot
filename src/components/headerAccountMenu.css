@@ -232,69 +232,6 @@
   opacity: 0.6;
 }
 
-.header-account-setting-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--color-text);
-  font-size: 0.76rem;
-  font-weight: var(--font-semibold);
-}
-
-.header-account-setting-label svg {
-  width: 13px;
-  color: var(--color-muted);
-}
-
-.header-account-key-note,
-.header-account-key-status {
-  margin: 0;
-  color: var(--color-muted);
-  font-size: 0.69rem;
-  line-height: 1.4;
-}
-
-.header-account-key-form {
-  display: flex;
-  min-width: 0;
-  gap: 5px;
-}
-
-.header-account-key-form input {
-  min-width: 0;
-  flex: 1;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  padding: 6px 8px;
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
-  font-size: 0.72rem;
-}
-
-.header-account-key-form button,
-.header-account-key-remove {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  padding: 6px 8px;
-  background: var(--color-surface-subtle);
-  color: var(--color-text);
-  cursor: pointer;
-  font: inherit;
-  font-size: 0.7rem;
-}
-
-.header-account-key-remove {
-  justify-self: start;
-  color: var(--color-danger);
-}
-
-.header-account-key-form button:disabled,
-.header-account-key-remove:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
 .header-account-setting-trigger,
 .header-account-settings-options button,
 .header-account-submenu button {
@@ -395,7 +332,6 @@
 }
 
 @media (pointer: coarse) {
-  .header-account-key-form input { font-size: 16px; min-height: 44px; }
   .header-account-setting-trigger,
   .header-account-submenu button,
   .header-account-popover button { min-height: 44px; }

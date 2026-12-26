@@ -16,8 +16,8 @@ their detector are retired; ordinary deployments never automatically pause analy
 See `docs/ANALYSIS_OPERATIONS.md` for the migration record.
 
 Pushing `develop` runs `.github/workflows/qa.yml` and deploys only the separate
-`qa-pokepilot` Worker, after verification and QA D1 migrations. Missing QA OAuth
-or session secrets are explicitly reported as bootstrap only; a green deployment
+`qa-pokepilot` Worker, after verification and QA D1 migrations. Missing QA OAuth,
+analysis or session secrets are reported as bootstrap only; a green deployment
 does not claim authenticated QA passed. Open a pull request to run CI, then merge
 into `main` to trigger production deployment. Version URL aliases are not
 supported on the production Durable Object-owning Worker.
@@ -98,15 +98,31 @@ build, and a Worker dry run. Do not deploy when any command or CI job fails.
   For the first Redis-to-Cloudflare cutover, drain old analyses and follow
   [analysis operations](ANALYSIS_OPERATIONS.md) before retiring Upstash.
 
+### One-time retirement after rollout
+
+Do not remove data before deploying. Keep the original numbered schema migrations
+immutable. The destructive cleanup is outside that directory and is never run by
+CI. Perform it separately for QA and then production, only after explicit approval:
+
+1. Check the deployed Worker secret names, guest boundary, quota endpoint, retired
+   endpoint (404), and one approved signed-in analysis. Verify the rollout has
+   propagated and no active version needs the obsolete table.
+2. Confirm the target database. Apply `scripts/post-deploy/retire-credentials.sql`
+   only to that environment (also after provisioning a fresh database). It is
+   idempotent and does not touch accounts, sessions, team storage or history.
+3. Verify absence in the schema without reading credential data. Use a compatible
+   forward fix after cleanup. Do not restore an old client or server that depends
+   on the removed table. Platform recovery snapshots have separate retention.
+
 ## 3. Server-only secrets
 
 Set these in Cloudflare Worker secrets, never with a `VITE_` prefix or in Git:
 
 | Secret | Purpose |
 | --- | --- |
-| `OPENAI_API_KEY` | Not required: do not provision a site key on either Worker for personal-key analysis. Keep paid evaluation credentials separate |
+| `OPENAI_API_KEY` | Required for hosted analysis. Use a different restricted Responses Write credential per Worker. Never copy production credentials to QA. |
 | `POKEPILOT_CLIENT_SECRET` | Anonymous client and abuse-control signing |
-| `POKEPILOT_SESSION_SECRET` | Session HMACs, account usage identifiers, and personal-key encryption; rotation requires a key migration/re-registration plan |
+| `POKEPILOT_SESSION_SECRET` | Session HMACs and account usage identifiers. Rotating it invalidates sessions and changes rate-limit identities. |
 | `GOOGLE_OAUTH_CLIENT_ID` | Google sign-in client |
 | `GOOGLE_OAUTH_CLIENT_SECRET` | Google sign-in authorization-code exchange |
 
@@ -131,9 +147,9 @@ Check deployments and access changes after rotating credentials.
   theme, default battle format, and tutorial completion should load after sign-in.
 - Confirm an account switch does not expose the prior account's local team,
   history, or preferences.
-- With a disposable QA account, verify personal API key registration, Luna low,
-  Luna medium, removal, re-registration, and isolation from another account.
-  Never remove a real user's key or delete a real account for a smoke test.
+- With an approved QA account, check the free daily allowance and Luna low,
+  then confirm the updated count. Verify account isolation and rejection of
+  unsupported models and efforts. Obtain approval before any paid provider call.
 
 ## 5. Production smoke test
 
@@ -153,30 +169,28 @@ Check deployments and access changes after rotating credentials.
 - Confirm M-D legal forms appear where intended and in-battle-only forms remain
   post-selection controls.
 - Verify saved-team save, rename, duplicate, bench transfer, reload, and image export.
-- Confirm PokePilot gating when signed out and when no personal key is registered,
-  personal-key analysis for each supported model, and an appropriate error when the
-  provider is unavailable. Check the account history and aggregate metrics.
+- Confirm guest gating, remaining attempts after login, exhaustion, expired
+  sessions and the provider-unavailable message. Check history and aggregates.
 - Confirm the analysis confirmation explains automatic team saving. New/edited
   inputs and recommendation candidates are prepared before showing the estimate.
-  The browser then locally estimates time, total tokens and cost ranges without
-  calling OpenAI or saving the team. Only final confirmation authenticates and
-  saves the team; saving must finish before the paid AI request begins. Submit
+  The browser estimates time locally and reads the account's daily allowance
+  without calling OpenAI or saving the team. Only final confirmation saves
+  the team; saving must finish before the paid AI request begins. Submit
   the same prepared snapshot used for the estimate, not a different recomputation.
   Save failures, pending remote updates, and workspace/account changes must block
   the request. An unchanged saved team must not cause a duplicate write.
-- Check all four public scopes, low/medium, Singles/Doubles, and minimum/full
-  rosters. Tokenization failure must show an unavailable estimate rather than
-  stale/fixed values, while allowing explicit confirmation. Cancelling before
+- Check all four public scopes, Luna low, Singles/Doubles, and minimum/full
+  rosters. Missing timing data must show an unavailable estimate rather than
+  a fabricated duration, while allowing explicit confirmation. Cancelling before
   confirmation must not save a team or send a paid request. Check the popover
-  on mobile as well as desktop; estimated ranges are not a billing ceiling.
+  on mobile and desktop, including the exhausted and unavailable quota states.
 - Reload analysis history in a second tab: the submitted saved-team ID, result,
   timing/tokens/cost, and original battle-data season/date must remain intact.
   Do not infer a saved-team destination from a matching draft roster.
 - Check battle-data rollover: preparation must stop if its source changes before
   submission. Historical results keep their original source; legacy entries with
   no provenance show "not recorded" rather than today's source.
-- QA and production use separate D1 databases. Keys registered in QA do not
-  transfer to production; register a key on the production site to test it there.
+- QA and production use separate D1 databases, gate namespaces and secrets.
 - Test first sign-in with an owner-provided Google account not previously used
   on the QA site. Do not simulate an OAuth success by inserting production users,
   minting sessions or weakening authentication. Record missing real-account/device
@@ -184,7 +198,7 @@ Check deployments and access changes after rotating credentials.
   screenshots or logs, or reuse the production-funded site key for evaluation.
 - Verify the privacy notice, help pages, `ads.txt`, `robots.txt`, and sitemap at
   the production domain.
-- Verify both public M-C example pages, their team-text download, and guest/no-key
+- Verify both public M-C example pages, their team-text download, and guest
   links. Recheck published calculations after mechanics changes. Follow the
   [AdSense readiness checklist](./ADSENSE_READINESS.md) before requesting review;
   a successful deployment is not advertising approval.

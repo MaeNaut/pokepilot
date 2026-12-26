@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readAccountSession } from "./accountAuth";
 import { handleAccountStorage } from "./accountStorage";
-import { handlePersonalApiKey } from "./personalApiKey";
 import { handleTeamLibrary } from "./teamLibrary";
 import type { WorkerEnvironment } from "./env";
 
@@ -45,16 +44,6 @@ beforeEach(() => {
 });
 
 describe("storage request body limits", () => {
-  it.each([undefined, "1"])("stops oversized key streams before reading the tail (length=%s)", async (length) => {
-    const { request, cancel, chunks } = streamedRequest("personal-api-key",
-      JSON.stringify({ apiKey: `sk-${"a".repeat(30)}`, padding: "a".repeat(4_000) }), length);
-    const response = await handlePersonalApiKey(request, env);
-    expect(response.status).toBe(413);
-    expect(cancel).toHaveBeenCalledOnce();
-    expect(chunks).toHaveLength(1);
-    expect(run).not.toHaveBeenCalled();
-  });
-
   it.each(["preferences", "analysis-history", "teams"] as const)("bounds the entire %s envelope, not only selected fields", async (key) => {
     const bytes = key === "preferences" ? 30_000 : key === "teams" ? 9_100_000 : 6_100_000;
     const payload = key === "preferences"

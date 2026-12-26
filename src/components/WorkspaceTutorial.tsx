@@ -22,8 +22,8 @@ const steps = [
   },
   {
     image: "copilot",
-    ko: ["PokePilot으로 팀 다듬기", "팀과 포켓몬을 분석하고, 어울리는 포켓몬과 샘플을 추천받을 수 있습니다. AI 분석을 사용하려면 로그인과 개인 OpenAI API 키 등록이 필요합니다. 화면 오른쪽 위 프로필 버튼에서 설정할 수 있습니다.", "PokePilot의 팀 분석 예시"],
-    en: ["Refine your team with PokePilot", "Analyze your team and Pokemon, or get recommendations for Pokemon and builds that fit. AI analysis requires sign-in and a personal OpenAI API key. Set these up using the profile button at the top right.", "Example team analysis in PokePilot"],
+    ko: ["PokePilot으로 팀 다듬기", "팀과 포켓몬을 분석하고, 어울리는 포켓몬과 샘플을 추천받을 수 있습니다. 로그인하면 하루에 최대 5회 무료로 분석할 수 있습니다.", "PokePilot의 팀 분석 예시"],
+    en: ["Refine your team with PokePilot", "Analyze your team and Pokemon, or get recommendations for Pokemon and builds that fit. Sign in for up to five free analyses a day.", "Example team analysis in PokePilot"],
   },
   {
     image: "help",

@@ -10,7 +10,7 @@ The configuration in this revision replaces Upstash with Durable Objects.
 The production cutover completed on 2026-11-16, and the owner confirmed a
 successful production Luna low analysis. The separate QA Worker is deployed and
 Google login initiation passes. On 2026-11-16 the owner also confirmed QA Google
-login, personal-key deletion/re-registration, and a successful authenticated
+login and a successful authenticated
 analysis. Retired Redis credentials have been removed from Cloudflare and the
 obsolete local shared-mode file was deleted. The owner confirmed deletion of the
 empty Upstash database through Upstash Console on 2026-11-16.
@@ -25,12 +25,10 @@ first-deployment procedure; do not remove the old service before cutover verific
   the separate Worker now serves the app with its own session secret)
 - **QA database:** `pokepilot-qa`, configured in `wrangler.qa.jsonc`
 - **Database:** Cloudflare D1 database `pokepilot`, bound as `DB`
-- **Operational state:** Public BYOK calls use the `personal` safeguard mode:
-  fresh results without shared caching, account/IP request protection, and Durable Object
-  account/global active-analysis permits. Identical requests still deduplicate
-  locally. Development-only `ai-test`/`ai-fresh` modes can bypass admission.
-- **Account storage:** D1 `accounts`, `account_sessions`, and
-  `account_storage` tables, plus encrypted `personal_api_keys`
+- **Operational state:** Hosted `site` mode uses independent SQLite Durable Objects
+  for account/IP limits, concurrency, free attempts and daily cost reservations.
+  Duplicate requests can share results in memory within the same account.
+- **Account storage:** D1 `accounts`, `account_sessions` and `account_storage` tables
 - **Metrics:** bounded daily `operational_metrics` aggregates in D1
 
 Legacy Netlify/Vercel deployment entry points and Netlify Identity dependencies
@@ -56,9 +54,9 @@ The Node API adapter in `server/` is still used by the Vite development server.
    - `POKEPILOT_SESSION_SECRET`
    - `GOOGLE_OAUTH_CLIENT_ID`
    - `GOOGLE_OAUTH_CLIENT_SECRET`
+   - `OPENAI_API_KEY` (separate operator credentials for QA and production)
 
-   Public analysis reads the signed-in account's personal key, not
-   `OPENAI_API_KEY`. Keep local/evaluation keys separate. The OAuth client ID
+   Keep production credentials out of local evaluation. The OAuth client ID
    may also be configured as a Worker variable; its client secret must remain secret.
 4. Keep the Worker variables in `wrangler.jsonc` aligned with the intended
    environment. Production requires account authentication, the Durable Object
@@ -86,9 +84,9 @@ Object. The former `qa` version alias therefore returns 404; uploading another
 alias cannot restore it. Do not treat that as a production login failure.
 
 `wrangler.qa.jsonc` now names a separate Worker, `qa-pokepilot`, with no production
-custom-domain routes. It binds the existing `pokepilot-qa` D1 database and the
-`PokePilotAnalysisGate` class defined in the production Worker, but selects the
-distinct `analysis-v1:qa` object. It does not export or migrate that class itself.
+custom-domain routes. It binds the existing `pokepilot-qa` D1 database and
+exports its own `PokePilotAnalysisGate` class with a QA-only SQLite migration.
+The `analysis-v1:qa` object is independent of the production Worker and ledger.
 
 The `QA` GitHub Actions workflow deploys `develop` to this separate Worker, using
 the GitHub `Preview` environment (see the [deployment checklist](DEPLOYMENT_CHECKLIST.md)
@@ -104,14 +102,11 @@ cryptographically random bytes, encoded them as base64url, and piped the value
 directly to Wrangler. No plaintext output or backup was created, by owner choice.
 It refused production targets and did not overwrite an existing secret. Google
 login initiation and guest safeguards passed without paid API calls. The owner
-subsequently confirmed Google login, personal-key deletion/re-registration, and
+subsequently confirmed Google login and
 a successful real analysis on QA. The automation did not make that paid call.
 
-Keep QA and production session secrets independent. The legacy QA sessions no
-longer work, and any existing QA personal API key must be deleted/re-registered
-through the QA profile before analysis. Teams and analysis history were not
-deleted or rewritten. If an existing QA secret must be replaced again, obtain
-explicit authorization for session invalidation and key re-registration first;
+Keep QA and production session secrets independent. Obtain explicit
+authorization for session invalidation before rotating either secret;
 normal deployments must never generate or rotate it automatically.
 
 After those prerequisites are satisfied:
@@ -124,7 +119,7 @@ npm run verify:deployment -- --url https://qa-pokepilot.pokepilot-ai.workers.dev
 ```
 
 Main CI deploys production only; pushes to `develop` deploy QA only. Register
-`GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, and
+`OPENAI_API_KEY`, `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, and
 `POKEPILOT_SESSION_SECRET` under Workers & Pages > qa-pokepilot > Settings >
 Variables and Secrets, selecting Production for this separately named Worker.
 Do not send values in chat or commit them. QA currently uses its session secret
@@ -146,11 +141,10 @@ failure, orphan expiry, longest-lease TTL, and atomic request admission. The QA
 preview passed 37 public routing checks and guest API rejection. A Luna low
 request completed, and its result/time/token/cost metadata survived history
 reload. Desktop, tablet, and 360px settings menus were checked in Chrome.
-The final live sign-out check was interrupted by a browser confirmation dialog;
-authentication draft cleanup remains covered by the regression suite.
+The final live sign-out check was interrupted by a browser confirmation dialog.
 
-October 15 follow-up: alternate-account Google sign-in, owner-entered key
-registration, one live low Pokemon analysis, automatic team save and
+October 15 follow-up: alternate-account Google sign-in, one live low Pokemon
+analysis, automatic team save and
 result/usage-metadata restoration after reload/history selection/new tab passed
 in ordinary Chrome on isolated QA. This does not establish independent-device
 sync, concurrent-edit or destructive-account-flow coverage. See

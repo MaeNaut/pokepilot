@@ -222,16 +222,26 @@ describe("analysis account lifecycle", () => {
     expect(hook.current.teamHistory).toHaveLength(2);
   });
 
-  it("shows a retired Sol history result while Luna remains the active model", async () => {
+  it.each([
+    ["gpt-6-sol", "low"],
+    ["gpt-6-luna", "medium"],
+  ] as const)("shows historical %s %s without changing future requests", async (modelId, reasoningEffort) => {
     const hook = await mount();
     await act(async () => { await hook.current.analyze(); });
     const legacy = {
-      ...hook.current.teamHistory[0], id: "old-sol", modelId: "gpt-6-sol" as const,
-      response: { ...hook.current.teamHistory[0].response, title: "Old Sol result" },
+      ...hook.current.teamHistory[0], id: "legacy", modelId, reasoningEffort,
+      response: { ...hook.current.teamHistory[0].response, title: "Historical result" },
     };
     await act(async () => { hook.current.selectHistory(legacy); });
-    expect(hook.current.response?.title).toBe("Old Sol result");
+    expect(hook.current.response?.title).toBe("Historical result");
     expect(hook.current.analysisState.historyEntryId).toBe(legacy.id);
-    expect(hook.current.analysisContextKey).toContain(":gpt-6-luna:");
+    expect(hook.current.analysisContextKey).toContain(":gpt-6-luna:low");
+    expect(legacy.reasoningEffort).toBe(reasoningEffort);
+    await act(async () => { await hook.current.analyze(); });
+    expect(executeCopilotAnalysis).toHaveBeenCalledTimes(2);
+    expect(executeCopilotAnalysis).toHaveBeenLastCalledWith(request, "a");
+    const latest = hook.current.teamHistory[0];
+    expect(latest.modelId ?? "gpt-6-luna").toBe("gpt-6-luna");
+    expect(latest.reasoningEffort).toBe("low");
   });
 });

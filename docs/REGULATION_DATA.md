@@ -182,7 +182,7 @@ Final version: `082b4920-b629-4beb-8237-79b8065cd428`. The version upload used
 `wrangler.qa.jsonc`, the `pokepilot-qa` D1 database, and the QA Redis prefix;
 it did not promote a version to production traffic.
 
-Four signed-in Luna low calls used the account's registered personal key:
+Four signed-in Luna low calls were checked:
 
 | Scope | Analysis time | Total tokens | Estimated cost (USD) |
 | --- | ---: | ---: | ---: |

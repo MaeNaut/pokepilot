@@ -116,7 +116,7 @@ Total recorded cache-adjusted estimated spend was **$0.310773** for 96 calls
 (2,269,347 total tokens). The same usage at no-cache pricing is $0.351266.
 Cache-adjusted per-condition totals were $0.051217, $0.061077, $0.093752 and
 $0.104727 respectively. This interleaved evaluation's cache hit rate is not a
-forecast of personal-key production traffic.
+forecast of production traffic.
 
 ### Duplication Versus Compression
 

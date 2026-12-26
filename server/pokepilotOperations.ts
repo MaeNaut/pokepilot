@@ -15,15 +15,15 @@ export const POKEPILOT_ANALYSIS_LEASE_MS = 450_000;
 const maxCacheEntries = 500;
 const maxTrackedIdentities = 20_000;
 
-export type PokePilotSafeguardMode = "enforced" | "personal" | "ai-test" | "ai-fresh";
+export type PokePilotSafeguardMode = "enforced" | "site" | "ai-test" | "ai-fresh";
 export type PokePilotSafeguardConfig = {
   cacheEnabled: boolean;
   requestRateLimitEnabled: boolean;
 };
 export function getPokePilotSafeguardConfig(mode: PokePilotSafeguardMode): PokePilotSafeguardConfig {
   return {
-    cacheEnabled: mode === "enforced" || mode === "ai-test",
-    requestRateLimitEnabled: mode === "enforced" || mode === "personal",
+    cacheEnabled: mode === "enforced" || mode === "site" || mode === "ai-test",
+    requestRateLimitEnabled: mode === "enforced" || mode === "site",
   };
 }
 export function resolvePokePilotSafeguardMode(viteMode: string): PokePilotSafeguardMode {
@@ -83,6 +83,7 @@ export async function waitForPokePilotFollower<T>(
 type MaybePromise<T> = T | Promise<T>;
 
 export interface PokePilotOperations {
+  reserveSite?(client: string, inputBound: number): Promise<(inputTokens: number, microUsd: number) => Promise<void>>;
   admitRequest(
     requester: PokePilotRequester,
     now: number,

@@ -240,12 +240,6 @@ describe("PokePilot server API", () => {
     });
   });
 
-  it("rejects Sol on the site key before any analysis", async () => {
-    const analyze = vi.fn();
-    const result = await handlePokePilotAnalysis(validRequest, { analyze, modelId: "gpt-6-sol" });
-    expect(result).toMatchObject({ status: 403, body: { ok: false, error: { code: "PERSONAL_KEY_REQUIRED", providerAttempted: false } } });
-    expect(analyze).not.toHaveBeenCalled();
-  });
   it("rejects malformed request contracts before calling the model", async () => {
     const analyze = vi.fn();
     const result = await handlePokePilotAnalysis(
@@ -566,9 +560,9 @@ describe("PokePilot server API", () => {
   });
 
   it.each([
-    [{ status: 401 }, "PERSONAL_KEY_INVALID"],
-    [{ status: 403 }, "PERSONAL_KEY_FORBIDDEN"],
-    [{ status: 401, code: "insufficient_permissions" }, "PERSONAL_KEY_FORBIDDEN"],
+    [{ status: 401 }, "AI_UPSTREAM_ERROR"],
+    [{ status: 403 }, "AI_UPSTREAM_ERROR"],
+    [{ status: 401, code: "insufficient_permissions" }, "AI_UPSTREAM_ERROR"],
     [{ status: 404, code: "model_not_found" }, "AI_MODEL_UNAVAILABLE"],
     [{ status: 429, code: "insufficient_quota" }, "AI_QUOTA_EXCEEDED"],
     [{ status: 429, error: { type: "insufficient_quota" } }, "AI_QUOTA_EXCEEDED"],
@@ -577,9 +571,8 @@ describe("PokePilot server API", () => {
     [{ status: 429, code: "organization_usage_limit_exceeded" }, "AI_QUOTA_EXCEEDED"],
     [{ status: 429, code: "rate_limit_exceeded" }, "AI_RATE_LIMITED"],
     [{ status: 500 }, "AI_UPSTREAM_ERROR"],
-  ])("classifies personal-key provider failure %j without leaking details", async (metadata, code) => {
+  ])("classifies provider failure %j without leaking details", async (metadata, code) => {
     const result = await handlePokePilotAnalysis(validRequest, {
-      billingSource: "personal",
       apiKey: "test-only-placeholder",
       analyze: async () => { throw Object.assign(new Error("PRIVATE_PROVIDER_DETAIL"), metadata); },
     });
@@ -611,19 +604,6 @@ describe("PokePilot server API", () => {
       ok: true,
       metadata: { cacheStatus: "hit" },
     });
-  });
-
-  it("isolates Sol and Luna caches and reports the selected model", async () => {
-    const analyze = vi.fn(async () => createModelResult(groundedModelOutput));
-    const operations = new InMemoryPokePilotOperations();
-    const options = { analyze, clock: () => 1_000, operations, requester: { clientId: "client-a", ipHash: "ip-a" }, billingSource: "personal" as const };
-    const luna = await handlePokePilotAnalysis(validRequest, { ...options, modelId: "gpt-6-luna" });
-    const sol = await handlePokePilotAnalysis(validRequest, { ...options, modelId: "gpt-6-sol" });
-    const solCached = await handlePokePilotAnalysis(validRequest, { ...options, modelId: "gpt-6-sol" });
-    expect(analyze).toHaveBeenCalledTimes(2);
-    expect(luna.body).toMatchObject({ ok: true, metadata: { model: "gpt-6-luna", cacheStatus: "miss" } });
-    expect(sol.body).toMatchObject({ ok: true, metadata: { model: "gpt-6-sol", cacheStatus: "miss" } });
-    expect(solCached.body).toMatchObject({ ok: true, metadata: { model: "gpt-6-sol", cacheStatus: "hit" } });
   });
 
   it("does not expose quality warnings when a reviewed analysis is served from cache", async () => {
@@ -866,51 +846,13 @@ describe("PokePilot server API", () => {
     expect(analyze).toHaveBeenCalledTimes(2);
   });
 
-  it("protects fresh BYOK requests without a daily quota or result cache", async () => {
-    const operations = new InMemoryPokePilotOperations();
-    const getCached = vi.spyOn(operations, "getCached");
-    const setCached = vi.spyOn(operations, "setCached");
-    const analyze = vi.fn(async () => createModelResult(groundedModelOutput));
-    const options = { analyze, operations, billingSource: "personal" as const,
-      billingIdentity: "account-a", requester: { clientId: "account-a", ipHash: "ip-a" },
-      safeguardMode: "personal" as const, clock: () => 10_000 };
-    for (let i = 0; i < 20; i++) {
-      expect((await handlePokePilotAnalysis({ ...validRequest, teamName: `Request ${i}` }, options)).status).toBe(200);
-    }
-    const blocked = await handlePokePilotAnalysis(validRequest, options);
-    expect(blocked.status).toBe(429);
-    expect(blocked.body).toMatchObject({ error: { code: "AI_RATE_LIMITED", providerAttempted: false } });
-    expect(analyze).toHaveBeenCalledTimes(20);
-    expect(getCached).not.toHaveBeenCalled(); expect(setCached).not.toHaveBeenCalled();
-    expect((await handlePokePilotAnalysis(validRequest, { ...options, clock: () => 70_001 })).status).toBe(200);
-    expect(analyze).toHaveBeenCalledTimes(21);
-  });
-
-  it("rejects new BYOK leaders beyond account capacity before making a paid call", async () => {
-    const operations = new InMemoryPokePilotOperations();
-    const finish: Array<(value: LunaAnalysisResult) => void> = [];
-    const analyze = vi.fn(() => new Promise<LunaAnalysisResult>((resolve) => finish.push(resolve)));
-    const options = { analyze, operations, billingSource: "personal" as const,
-      billingIdentity: "account-a", requester: { clientId: "account-a", ipHash: "ip-a" },
-      safeguardMode: "personal" as const };
-    const first = handlePokePilotAnalysis({ ...validRequest, teamName: "first" }, options);
-    const second = handlePokePilotAnalysis({ ...validRequest, teamName: "second" }, options);
-    await vi.waitFor(() => expect(analyze).toHaveBeenCalledTimes(2));
-    const third = await handlePokePilotAnalysis({ ...validRequest, teamName: "third" }, options);
-    expect(third.status).toBe(429);
-    expect(third.body).toMatchObject({ error: { providerAttempted: false } });
-    expect(analyze).toHaveBeenCalledTimes(2);
-    finish.forEach((resolve) => resolve(createModelResult(groundedModelOutput)));
-    await Promise.all([first, second]);
-  });
-
   it("does not call the provider or imply charges after pre-call safeguard failures", async () => {
     const operations = new InMemoryPokePilotOperations();
     vi.spyOn(operations, "runOnce").mockRejectedValue(new Error("Analysis gate unavailable"));
     const analyze = vi.fn(async () => createModelResult(groundedModelOutput));
     const result = await handlePokePilotAnalysis(validRequest, {
-      analyze, operations, billingSource: "personal", billingIdentity: "a",
-      requester: { clientId: "a", ipHash: "ip" }, safeguardMode: "personal",
+      analyze, operations,
+      requester: { clientId: "a", ipHash: "ip" }, safeguardMode: "enforced",
     });
     expect(result.body).toMatchObject({ error: { code: "AI_UPSTREAM_ERROR", providerAttempted: false } });
     expect(analyze).not.toHaveBeenCalled();
@@ -919,7 +861,7 @@ describe("PokePilot server API", () => {
   it.each(["memory", "durable-object"])("preserves shared failure classification and billing uncertainty in %s", async (backend) => {
     const model = createModelResult(groundedModelOutput);
     const errors = [
-      [Object.assign(new Error("invalid key"), { status: 401 }), "PERSONAL_KEY_INVALID"],
+      [Object.assign(new Error("invalid key"), { status: 401 }), "AI_UPSTREAM_ERROR"],
       [Object.assign(new Error("quota"), { status: 429, code: "insufficient_quota" }), "AI_QUOTA_EXCEEDED"],
       [new LunaStructuredOutputError("invalid output", model.usage, model.responseMetadata), "AI_INVALID_RESPONSE"],
     ] as const;
@@ -928,6 +870,9 @@ describe("PokePilot server API", () => {
         getByName: () => ({
           admit: async () => ({ allowed: true }),
           acquire: async () => true,
+          dailyQuota: async () => { throw new Error("Unexpected quota lookup"); },
+          reserveSite: async () => { throw new Error("Unexpected site reservation"); },
+          settleSite: async () => { throw new Error("Unexpected site settlement"); },
           release: async () => {},
         }),
       });
@@ -935,8 +880,8 @@ describe("PokePilot server API", () => {
       let fail: (error: unknown) => void = () => {};
       const analyze = vi.fn(() => new Promise<LunaAnalysisResult>((_resolve, reject) => { fail = reject; }));
       const onOperationalEvent = vi.fn();
-      const options = { analyze, operations, onOperationalEvent, billingSource: "personal" as const,
-        billingIdentity: "a", requester: { clientId: "a", ipHash: "ip" }, safeguardMode: "personal" as const };
+      const options = { analyze, operations, onOperationalEvent,
+        requester: { clientId: "a", ipHash: "ip" }, safeguardMode: "enforced" as const };
       const leader = handlePokePilotAnalysis(validRequest, options);
       await vi.waitFor(() => expect(analyze).toHaveBeenCalledOnce());
       const follower = handlePokePilotAnalysis(validRequest, options);

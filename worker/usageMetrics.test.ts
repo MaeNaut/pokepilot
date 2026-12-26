@@ -14,9 +14,6 @@ function setup() {
 
 describe("actual functional API operation totals", () => {
   it.each([
-    ["/api/pokepilot/personal-api-key", "GET", "key_status"],
-    ["/api/pokepilot/personal-api-key", "PUT", "key_save"],
-    ["/api/pokepilot/personal-api-key", "DELETE", "key_delete"],
     ["/api/pokepilot/team-library", "GET", "team_read"],
     ["/api/pokepilot/team-library", "PUT", "team_write"],
     ["/api/pokepilot/preferences", "PUT", "preferences_write"],
@@ -24,7 +21,6 @@ describe("actual functional API operation totals", () => {
     ["/api/pokepilot/analyze", "POST", "analysis"],
     ["/api/battle-usage/singles", "GET", "battle_snapshot_singles"],
     ["/api/battle-usage/doubles/secret-pokemon?private=secret", "GET", "battle_detail_doubles"],
-    ["/help/api-key-ko.html", "GET", null],
     ["/api/pokepilot/usage-events", "POST", null],
     ["/api/pokepilot/account", "OPTIONS", null],
     ["/api/pokepilot/account", "constructor", null],
@@ -70,7 +66,7 @@ describe("actual functional API operation totals", () => {
     db.run.mockRejectedValue(new Error("private database value"));
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     try {
-      await expect(recordUsageMetric(db.env, "key_save", 204, 5)).resolves.toBeUndefined();
+      await expect(recordUsageMetric(db.env, "team_update", 204, 5)).resolves.toBeUndefined();
       expect(warn).toHaveBeenCalledWith("[PokePilot usage metrics] Aggregate write unavailable.");
     } finally { warn.mockRestore(); }
   });

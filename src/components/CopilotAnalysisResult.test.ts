@@ -47,7 +47,7 @@ describe("CopilotAnalysisResult", () => {
     ));
     expect(html.indexOf("The analysis body.")).toBeLessThan(html.indexOf("copilot-execution"));
     expect(html).toContain("1,840");
-    expect(html).toContain("$0.0018");
+    expect(html).not.toContain("$0.0018");
     expect(html).not.toContain("Input tokens");
     expect(html).toContain(locale === "ko" ? "노력치 32, 노력치 1" : "32 Stat Points, 1 Stat Point");
     expect(html).toContain(locale === "ko" ? "노력치 2" : "2 Stat Points");

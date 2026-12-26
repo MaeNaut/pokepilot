@@ -142,8 +142,9 @@ function createInvalidNestedRequest(): CopilotAnalysisRequest & {
 async function requestApi(
   url: string,
   init: RequestInit,
+  endpoint = "analyze",
 ): Promise<RequestResult> {
-  const response = await fetch(`${url}/api/pokepilot/analyze`, init);
+  const response = await fetch(`${url}/api/pokepilot/${endpoint}`, init);
   let body: ApiEnvelope = {};
   try {
     body = (await response.json()) as ApiEnvelope;
@@ -191,7 +192,15 @@ async function verifyHttpBoundary(url: string) {
         throw new Error("Guest rejection unexpectedly issued a cookie.");
       }
     }
-    console.log("Guest boundary: PASS (authentication required, headers, no cookie)");
+    // The previous Worker also rejected anonymous analysis. Wait for the new route.
+    let quota = await requestApi(url, { method: "GET" }, "analysis-quota");
+    for (let retry = 0; quota.status === 404 && retry < 15; retry++) {
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      quota = await requestApi(url, { method: "GET" }, "analysis-quota");
+    }
+    assertResponse(quota, 401, "AUTH_REQUIRED");
+    assertResponse(await requestApi(url, { method: "GET" }, "personal-api-key"), 404, "NOT_FOUND");
+    console.log("Guest boundary: PASS (analysis and quota require authentication, retired route absent)");
     console.log("Authenticated contract and concurrency checks require browser QA.");
     return null;
   }

@@ -15,7 +15,6 @@ import { handleAccount } from "./accountEndpoint.js";
 import { emptyResponse, jsonResponse, withSessionRefresh } from "./http.js";
 import { handleAccountStorage } from "./accountStorage.js";
 import { handleTeamLibrary } from "./teamLibrary.js";
-import { handlePersonalApiKey, readPersonalApiKey } from "./personalApiKey.js";
 import type { WorkerEnvironment } from "./env.js";
 import type { PokePilotOperationalEvent } from "../server/pokepilotApi.js";
 import { metricRoute, recordMetric, pruneMetrics } from "./metrics.js";
@@ -30,11 +29,16 @@ function accountErrorResponse(error: unknown) {
   return jsonResponse(status, { ok: false, error: { code, message: code } });
 }
 
-function getOperationsRuntime(env: WorkerEnvironment) {
+function gateBinding(env: WorkerEnvironment) {
   const namespace = env.POKEPILOT_ANALYSIS_GATE;
   if (!namespace) throw new Error("PokePilot analysis gate binding is missing.");
   const scope = env.POKEPILOT_ANALYSIS_GATE_SCOPE;
   if (scope !== "production" && scope !== "qa") throw new Error("PokePilot analysis gate scope is missing or invalid.");
+  return { namespace, scope };
+}
+
+function getOperationsRuntime(env: WorkerEnvironment) {
+  const { namespace, scope } = gateBinding(env);
   let scoped = operationsRuntimes.get(namespace);
   if (!scoped) {
     scoped = new Map();
@@ -72,11 +76,17 @@ async function handleAnalyze(request: Request, env: WorkerEnvironment, onOperati
     });
   }
   const authenticatedAccountId = await accountUsageId(session.account, env);
-  const accountId = session.account.id;
+  if (new URL(request.url).pathname === "/api/pokepilot/analysis-quota") {
+    if (request.method !== "GET") return jsonResponse(405, { ok: false });
+    if (!env.OPENAI_API_KEY?.trim()) return jsonResponse(503, { ok: false });
+    const { namespace, scope } = gateBinding(env);
+    const quota = await namespace.getByName(`analysis-v1:${scope}`).dailyQuota(authenticatedAccountId);
+    return withSessionRefresh(jsonResponse(200, { ok: true, ...quota }), session.refreshCookie);
+  }
   const refreshCookie = session.refreshCookie;
   const effort = request.headers.get("X-PokePilot-Reasoning-Effort") ?? "low";
   const modelId = request.headers.get("X-PokePilot-Model") ?? "gpt-6-luna";
-  if (effort !== "low" && effort !== "medium") {
+  if (effort !== "low") {
     return jsonResponse(400, { ok: false, error: { code: "INVALID_REQUEST", message: "Invalid reasoning effort.", providerAttempted: false } });
   }
   if (modelId !== "gpt-6-luna") {
@@ -92,17 +102,15 @@ async function handleAnalyze(request: Request, env: WorkerEnvironment, onOperati
     }), refreshCookie);
   }
   const response = await handleWebPokePilotApi(request, {
-    loadPersonalKey: () => readPersonalApiKey(accountId, env),
+    apiKey: env.OPENAI_API_KEY?.trim(),
     reasoningEffort: effort,
     modelId,
-    billingSource: "personal",
-    billingIdentity: accountId,
     onOperationalEvent,
     authenticatedAccountId,
     clientSecret: env.POKEPILOT_CLIENT_SECRET?.trim() || env.POKEPILOT_SESSION_SECRET,
     operations,
     requesterIp: request.headers.get("CF-Connecting-IP") ?? undefined,
-    safeguardMode: "personal",
+    safeguardMode: "site",
   });
   return withSessionRefresh(response, refreshCookie);
 }
@@ -141,8 +149,9 @@ const router = {
       if (url.pathname === "/api/pokepilot/preferences") {
         return await handleAccountStorage(request, env, "preferences");
       }
-      if (url.pathname === "/api/pokepilot/personal-api-key") return await handlePersonalApiKey(request, env);
-      if (url.pathname === "/api/pokepilot/analyze") return await handleAnalyze(request, env, onOperationalEvent);
+      if (url.pathname === "/api/pokepilot/analyze" || url.pathname === "/api/pokepilot/analysis-quota") {
+        return await handleAnalyze(request, env, onOperationalEvent);
+      }
       if (url.pathname.startsWith("/api/battle-usage/")) return await handleCachedBattleUsage(request);
       if (url.pathname.startsWith("/api/")) {
         return jsonResponse(404, { ok: false, error: { code: "NOT_FOUND" } });

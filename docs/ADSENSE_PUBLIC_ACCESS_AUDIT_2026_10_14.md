@@ -8,7 +8,7 @@ No deployment, review submission, account changes, or paid AI calls were made.
 ## Verified
 
 - All eight URLs in the live sitemap return HTTP 200 without cookies: home, privacy,
-  Korean/English help, API key guides, and analysis examples.
+  Korean/English help and analysis examples.
 - Each has a self-referencing canonical. No inspected response has an X-Robots-Tag
   exclusion, and no inspected document has a robots meta exclusion.
 - robots.txt permits all paths and points to the working sitemap.
@@ -102,7 +102,7 @@ Local reproducibility: `.tmp/audit-public.mjs` and
   Analysis examples link. It opens the current scope's article section in a new tab.
 - Footer controls are within the guest inert region and login blur overlay. Guests
   access the example via the link in the login notice, without a parenthetical
-  no-sign-in label. Personal-key notices also link to the matching example section.
+  no-sign-in label.
 - Regulation/format is shown in the analysis confirmation; historical statistics
   provenance remains below the displayed analysis and retains its original date.
 - Verified 1440px desktop and 360px mobile layouts, English/Korean destinations,
@@ -112,16 +112,6 @@ Local reproducibility: `.tmp/audit-public.mjs` and
 - Local normal preview: http://127.0.0.1:5203/ ; guest fixture: http://127.0.0.1:5204/ .
   This UI change is prepared for a separate feature branch; production deployment
   remains pending. The DNS remediation above is already live.
-
-### API key gate follow-up
-
-- Signed-in accounts whose resolved key status confirms no key now use the same
-  panel blur/inert overlay as guests, including footer examples and model controls.
-- The no-key notice replaces Google login with the locale-specific API key setup
-  guide and retains the public example link. Confirmed key registration unlocks
-  the panel. An unresolved key status does not falsely assert that a key is absent.
-- Verified with a local simulated no-key account at http://127.0.0.1:5205/;
-  360px mobile shows a 3px blur, an inert footer, and no horizontal overflow.
 
 ## Hippowdon practical guide draft
 
@@ -200,7 +190,7 @@ Local reproducibility: `.tmp/audit-public.mjs` and
 - The visible aggregate report (last update October 11) lists 7 indexed URLs
   and 15 excluded URLs: 10 alternate/canonical, 4 redirects and 1 not found.
   These are URL variants, not 15 demonstrated application defects. The indexed
-  list includes an HTTP key-guide variant; the count is not seven unique HTTPS
+  list includes an HTTP variant of a retired page; the count is not seven unique HTTPS
   content pages. Do not infer current indexing from the aggregate alone.
 - The reported 404 is `https://www.pokepilot.app/`, last crawled October 4.
   A current strict HTTPS request returns 301 to `https://pokepilot.app/`.

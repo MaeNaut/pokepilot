@@ -107,7 +107,7 @@ export function normalizeAccountPreferences(
     ...(isAnalysisPreference(preferences.analysis) ? { analysis: {
       ...preferences.analysis,
       // Retired model selections must not discard the user's other preferences.
-      modelId: "gpt-6-luna" as const,
+      modelId: "gpt-6-luna" as const, reasoningEffort: "low" as const,
     } } : {}),
   };
 }

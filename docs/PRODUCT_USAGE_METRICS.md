@@ -64,7 +64,6 @@ used for testing to exclude those calls from the additional usage report.
 | `team_create`, `team_update`, `team_delete`, `team_reorder` | Validated mutation attempts and their HTTP outcomes |
 | `history_read`, `history_write` | History storage requests, not analyses inside a payload |
 | `preferences_read`, `preferences_write` | Account preference storage requests |
-| `key_status`, `key_save`, `key_delete` | Status reads, key saves and removals, kept separate |
 | `analysis` | Functional analysis requests, not displayed-history restores |
 | `battle_snapshot_singles/doubles` | Ranked-data snapshot requests by format |
 | `battle_detail_singles/doubles` | Per-Pokemon data requests, without Pokemon IDs |

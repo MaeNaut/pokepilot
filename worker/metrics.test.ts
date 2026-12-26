@@ -46,22 +46,18 @@ describe("private operational aggregates", () => {
     expect(values).not.toContain("private-fingerprint");
     expect(values.slice(-5)).toEqual([100,20,10,5,0.01]);
   });
-  it("attributes Sol usage to Sol rather than the Luna default", () => {
-    const values = metricValues("/api/pokepilot/analyze", 200, 50, { ...event, modelId: "gpt-6-sol" });
-    expect(values[5]).toBe("gpt-6-sol");
-  });
   it("does not attribute a preflight rejection to a model that was never called", () => {
     expect(metricValues("/api/pokepilot/analyze", 403, 1)[5]).toBe("unknown");
   });
   it("counts tokens and cost when a paid model response cannot be displayed", () => {
     const failed: PokePilotOperationalEvent = {
-      type: "analysis-failure", scope: "team", billingSource: "personal",
+      type: "analysis-failure", scope: "team",
       reasoningEffort: "medium", requestKey: "private-fingerprint", safeguardMode: "ai-fresh",
       usage: { inputTokens: 100, outputTokens: 20, cachedInputTokens: 10,
         cacheWriteTokens: 5, reasoningTokens: 2, totalTokens: 120, costUsd: 0.01 },
     };
     const values = metricValues("/api/pokepilot/analyze", 502, 50, failed);
-    expect(values[4]).toBe("personal-medium-failed");
+    expect(values[4]).toBe("failed");
     expect(values.slice(-5)).toEqual([100, 20, 10, 5, 0.01]);
     expect(values).not.toContain("private-fingerprint");
   });
