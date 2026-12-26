@@ -14,33 +14,65 @@ concurrency:
 
 jobs:
   verify:
+    outputs:
+      assets: ${{ steps.assets.outputs.artifact-id }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-          cache: npm
+          package-manager-cache: false
       - run: npm ci
       - run: npm run check:cloudflare
       - run: npm run audit:all
+      - name: Pass only the public site build to the deployment job
+        id: assets
+        if: github.repository == 'MaeNaut/pokepilot' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-${{ github.run_attempt }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 1
 
-      - name: Check deployment credentials
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+  deploy:
+    needs: verify
+    if: github.repository == 'MaeNaut/pokepilot' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    environment: Production
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Require a single verified build
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Missing CLOUDFLARE_API_TOKEN repository secret"; exit 1; }
-          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Missing CLOUDFLARE_ACCOUNT_ID repository secret"; exit 1; }
+          ASSET_ID: ${{ needs.verify.outputs.assets }}
+        run: '[[ "$ASSET_ID" =~ ^[0-9]+$ ]]'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.verify.outputs.assets }}
+          path: dist/
+          merge-multiple: true
+          digest-mismatch: error
+      - run: test -s dist/index.html
 
       - name: Check that this is still the latest main commit
         id: release
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          latest=$(git ls-remote origin refs/heads/main | cut -f1)
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)
           if [ "$latest" = "$GITHUB_SHA" ]; then
             echo "current=true" >> "$GITHUB_OUTPUT"
           else
@@ -50,14 +82,17 @@ jobs:
       - name: Apply D1 migrations before deploying the Worker
         if: steps.release.outputs.current == 'true'
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PRODUCTION_DEPLOY_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: npx --no-install wrangler d1 migrations apply pokepilot --remote
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Missing CLOUDFLARE_API_TOKEN"; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Missing CLOUDFLARE_ACCOUNT_ID"; exit 1; }
+          npx --no-install wrangler d1 migrations apply pokepilot --remote
 
       - name: Deploy verified build and resume analysis on Cloudflare
         if: steps.release.outputs.current == 'true'
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PRODUCTION_DEPLOY_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --no-install wrangler deploy
 
@@ -84,13 +119,13 @@ jobs:
           NODE
           npm run verify:deployment
 
-      - name: Verify production service usage aggregates
+      - name: Verify production service usage schema without printing usage
         if: steps.release.outputs.current == 'true'
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PRODUCTION_DEPLOY_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: >-
           npx --no-install wrangler d1 execute pokepilot --remote
-          --command "SELECT COUNT(*) AS aggregate_rows, COALESCE(SUM(requests), 0) AS requests FROM service_usage_metrics"
-          --json
+          --command "SELECT requests FROM service_usage_metrics LIMIT 0"
+          --json > /dev/null
 

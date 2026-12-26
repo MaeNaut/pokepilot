@@ -99,7 +99,16 @@ export async function analyzeWithOpenAiLuna(
   const openAiClient =
     client ??
     new OpenAI({
-      apiKey,
+      apiKey: cacheNamespace === "production" ? apiKey ?? null : apiKey,
+      // Hosted calls must not inherit a local proxy, project or debug logging settings.
+      ...(cacheNamespace === "production" ? {
+        baseURL: "https://api.openai.com/v1",
+        adminAPIKey: null,
+        organization: null,
+        project: null,
+        fetchOptions: { redirect: "manual" as const },
+        logLevel: "warn" as const,
+      } : {}),
       maxRetries,
       timeout: timeoutMs ?? (reasoningEffort === "medium" ? 180_000 : 60_000),
     });

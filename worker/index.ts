@@ -82,10 +82,6 @@ async function handleAnalyze(request: Request, env: WorkerEnvironment, onOperati
   if (modelId !== "gpt-6-luna") {
     return jsonResponse(400, { ok: false, error: { code: "INVALID_REQUEST", message: "Invalid model selection.", providerAttempted: false } });
   }
-  const personalKey = await readPersonalApiKey(accountId, env);
-  if (!personalKey) {
-    return withSessionRefresh(jsonResponse(403, { ok: false, error: { code: "PERSONAL_KEY_REQUIRED", message: "A personal API key is required for PokePilot analysis.", providerAttempted: false } }), refreshCookie);
-  }
   let operations: PokePilotOperationsRuntime["operations"];
   try {
     operations = getOperationsRuntime(env).operations;
@@ -96,7 +92,7 @@ async function handleAnalyze(request: Request, env: WorkerEnvironment, onOperati
     }), refreshCookie);
   }
   const response = await handleWebPokePilotApi(request, {
-    apiKey: personalKey,
+    loadPersonalKey: () => readPersonalApiKey(accountId, env),
     reasoningEffort: effort,
     modelId,
     billingSource: "personal",

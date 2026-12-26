@@ -79,7 +79,7 @@ export async function handlePersonalApiKey(request: Request, env: WorkerEnvironm
     return withSessionRefresh(emptyResponse(), refreshed);
   }
 
-  if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
+  if (request.headers.get("content-type")?.split(";", 1)[0]?.trim().toLowerCase() !== "application/json") {
     return jsonResponse(415, { ok: false, error: { code: "INVALID_KEY" } });
   }
   let raw: string;
@@ -94,7 +94,7 @@ export async function handlePersonalApiKey(request: Request, env: WorkerEnvironm
   const apiKey = typeof value === "object" && value !== null && !Array.isArray(value)
     ? (value as { apiKey?: unknown }).apiKey
     : null;
-  if (typeof apiKey !== "string" || !/^sk-[^\s]{16,512}$/.test(apiKey)) {
+  if (typeof apiKey !== "string" || !/^sk-[A-Za-z0-9_-]{16,512}$/.test(apiKey)) {
     return jsonResponse(400, { ok: false, error: { code: "INVALID_KEY" } });
   }
   const encrypted = await encryptPersonalApiKey(apiKey, accountId, env);

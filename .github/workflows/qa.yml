@@ -13,26 +13,67 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  verify:
+    if: github.repository == 'MaeNaut/pokepilot' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/develop'
+    outputs:
+      assets: ${{ steps.assets.outputs.artifact-id }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-          cache: npm
+          package-manager-cache: false
       - run: npm ci
       - run: npm run check:cloudflare
       - run: npm run audit:all
       - run: npx --no-install wrangler deploy --dry-run --config wrangler.qa.jsonc
+      - name: Pass only the public site build to the deployment job
+        id: assets
+        if: github.repository == 'MaeNaut/pokepilot' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/develop'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-${{ github.run_attempt }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy:
+    needs: verify
+    if: github.repository == 'MaeNaut/pokepilot' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/develop'
+    environment: Preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Require a single verified build
+        env:
+          ASSET_ID: ${{ needs.verify.outputs.assets }}
+        run: '[[ "$ASSET_ID" =~ ^[0-9]+$ ]]'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.verify.outputs.assets }}
+          path: dist/
+          merge-multiple: true
+          digest-mismatch: error
+      - run: test -s dist/index.html
 
       - name: Check that this is still the latest branch commit
         id: release
         env:
-          BRANCH: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          latest=$(git ls-remote origin "refs/heads/$BRANCH" | cut -f1)
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/branches/develop" --jq .commit.sha)
           if [ "$latest" = "$GITHUB_SHA" ]; then
             echo "current=true" >> "$GITHUB_OUTPUT"
           else
@@ -42,7 +83,7 @@ jobs:
       - name: Apply QA migrations and deploy the separate QA Worker
         if: steps.release.outputs.current == 'true'
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_QA_DEPLOY_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Missing CLOUDFLARE_API_TOKEN"; exit 1; }
@@ -70,7 +111,7 @@ jobs:
       - name: Check QA login provisioning without reading secret values
         if: steps.release.outputs.current == 'true'
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_QA_DEPLOY_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           npx --no-install wrangler secret list --config wrangler.qa.jsonc > "$RUNNER_TEMP/qa-secret-names.json"

@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readAccountSession } from "./accountAuth";
 import { readPersonalApiKey } from "./personalApiKey";
 import { handleWebPokePilotApi } from "../server/webPokePilotApi";
+import { analyzeWithOpenAiLuna, createLunaStandardUsage } from "../server/openAiLuna";
+import { validRequest } from "../src/test/fixtures/teamAnalysisRequest";
 import worker from "./index";
 import type { WorkerEnvironment } from "./env";
 
@@ -13,9 +15,10 @@ vi.mock("./personalApiKey.js", async (original) => ({
   ...await original<typeof import("./personalApiKey")>(),
   readPersonalApiKey: vi.fn(),
 }));
-vi.mock("../server/webPokePilotApi.js", async (original) => ({
-  ...await original<typeof import("../server/webPokePilotApi")>(),
-  handleWebPokePilotApi: vi.fn(),
+vi.mock("../server/webPokePilotApi.js", { spy: true });
+vi.mock("../server/openAiLuna.js", async (original) => ({
+  ...await original<typeof import("../server/openAiLuna")>(),
+  analyzeWithOpenAiLuna: vi.fn(),
 }));
 
 const env = {
@@ -32,7 +35,9 @@ const env = {
 function analyzeRequest(effort: string, modelId = "gpt-6-luna") {
   return new Request("https://pokepilot.app/api/pokepilot/analyze", {
     method: "POST",
-    headers: { "X-PokePilot-Reasoning-Effort": effort, "X-PokePilot-Model": modelId,
+    body: JSON.stringify(validRequest),
+    headers: { "Content-Type": "application/json",
+      "X-PokePilot-Reasoning-Effort": effort, "X-PokePilot-Model": modelId,
       "X-PokePilot-Account-Id": "account-a", Origin: "https://pokepilot.app" },
   });
 }
@@ -41,10 +46,49 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(readAccountSession).mockResolvedValue({ account: { id: "account-a" } });
   vi.mocked(readPersonalApiKey).mockResolvedValue(null);
-  vi.mocked(handleWebPokePilotApi).mockResolvedValue(new Response("ok"));
+  vi.mocked(analyzeWithOpenAiLuna).mockRejectedValue({ status: 401 });
 });
 
 describe("Worker analysis key routing", () => {
+  it.each([null, "null", "http://pokepilot.app", "https://other.example"])(
+    "requires the exact origin before reading a key: %s", async (origin) => {
+      const request = analyzeRequest("low");
+      if (origin === null) request.headers.delete("Origin");
+      else request.headers.set("Origin", origin);
+      expect((await worker.fetch(request, env)).status).toBe(403);
+      expect(readPersonalApiKey).not.toHaveBeenCalled();
+      expect(analyzeWithOpenAiLuna).not.toHaveBeenCalled();
+    },
+  );
+
+  it("checks the payload and request admission before decrypting a key", async () => {
+    const headers = analyzeRequest("low").headers;
+    const url = "https://pokepilot.app/api/pokepilot/analyze";
+    for (const body of ["{", "{}"]) {
+      const result = await worker.fetch(new Request(url, { headers, method: "POST", body }), env);
+      expect(result.status).toBe(400);
+    }
+    const gate = {
+      getByName: () => ({
+        ...env.POKEPILOT_ANALYSIS_GATE!.getByName("test"),
+        admit: async () => ({ allowed: false as const, scope: "client" as const, retryAfterMs: 1_000 }),
+      }),
+    };
+    const result = await worker.fetch(analyzeRequest("low"), { ...env, POKEPILOT_ANALYSIS_GATE: gate });
+    expect(result.status).toBe(429);
+    expect(result.headers.get("set-cookie")).toBeNull();
+    expect(readPersonalApiKey).not.toHaveBeenCalled();
+    expect(analyzeWithOpenAiLuna).not.toHaveBeenCalled();
+  });
+
+  it("fails closed when the key store is unavailable", async () => {
+    vi.mocked(readPersonalApiKey).mockRejectedValueOnce(new Error("private diagnostic"));
+    const result = await worker.fetch(analyzeRequest("low"), env);
+    expect(result.status).toBe(502);
+    expect(await result.json()).toMatchObject({ error: { providerAttempted: false } });
+    expect(analyzeWithOpenAiLuna).not.toHaveBeenCalled();
+  });
+
   it("pauses analysis without reading account data, keys or invoking the model", async () => {
     const response = await worker.fetch(analyzeRequest("low"), { ...env, POKEPILOT_ANALYSIS_PAUSED: "true" });
     expect(response.status).toBe(503);
@@ -93,7 +137,7 @@ describe("Worker analysis key routing", () => {
     const response = await worker.fetch(analyzeRequest(effort), env);
     expect(response.status).toBe(403);
     expect(await response.json()).toMatchObject({ error: { code: "PERSONAL_KEY_REQUIRED", providerAttempted: false } });
-    expect(handleWebPokePilotApi).not.toHaveBeenCalled();
+    expect(analyzeWithOpenAiLuna).not.toHaveBeenCalled();
   });
 
   it("requires login even if the legacy auth flag is disabled", async () => {
@@ -126,10 +170,13 @@ describe("Worker analysis key routing", () => {
     await worker.fetch(analyzeRequest("low"), env);
     for (const call of vi.mocked(handleWebPokePilotApi).mock.calls) {
       expect(call[1]).toMatchObject({
-        apiKey: "personal-key-test", billingSource: "personal",
+        billingSource: "personal",
         billingIdentity: "account-a", safeguardMode: "personal",
       });
+      expect(call[1]?.apiKey).toBeUndefined();
     }
+    expect(vi.mocked(analyzeWithOpenAiLuna).mock.calls.map((call) => call[1]?.apiKey))
+      .toEqual(["personal-key-test", "personal-key-test"]);
     expect(vi.mocked(handleWebPokePilotApi).mock.calls.map((call) => call[1]?.reasoningEffort)).toEqual(["medium", "low"]);
   });
 
@@ -152,9 +199,17 @@ describe("Worker analysis key routing", () => {
 
   it("blocks the next request immediately after the registered key is removed", async () => {
     vi.mocked(readPersonalApiKey).mockResolvedValueOnce("personal-key-test").mockResolvedValueOnce(null);
-    expect((await worker.fetch(analyzeRequest("low"), env)).status).toBe(200);
+    vi.mocked(analyzeWithOpenAiLuna).mockResolvedValueOnce({
+      output: { version: 2, scope: "team", title: "Test Team", paragraphs: ["A complete analysis paragraph."], recommendations: [] },
+      usage: createLunaStandardUsage(null),
+      responseMetadata: { responseId: "test", serviceTier: "default", reasoningEffort: "low", promptVersion: 118 },
+    });
+    const first = await worker.fetch(analyzeRequest("low"), env);
+    expect(first.status).toBe(200);
+    expect(await first.json()).toMatchObject({ ok: true, analysis: { title: "Test Team" } });
+    expect(first.headers.get("set-cookie")).toBeNull();
     expect((await worker.fetch(analyzeRequest("low"), env)).status).toBe(403);
-    expect(handleWebPokePilotApi).toHaveBeenCalledOnce();
+    expect(analyzeWithOpenAiLuna).toHaveBeenCalledOnce();
   });
 
   it("rejects a retired model without a personal key before the provider call", async () => {

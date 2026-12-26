@@ -87,7 +87,7 @@ not prove nobody used the app. No quality-improvement dataset is collected.
 The GitHub deployment token needs `Account > D1 > Edit` on the account containing
 the production database, in addition to its existing Worker deployment scopes.
 Worker deployment permission alone does not authorize remote SQL migrations or
-the post-deployment aggregate query. A D1 API `7403` authorization failure must
+the post-deployment schema check. A D1 API `7403` authorization failure must
 be resolved before retrying deployment; do not bypass the migration gate.
 
 ```sh
@@ -131,5 +131,6 @@ Old prototype tables are not read/combined. No production conversion is needed.
   SQLite upserts/schema, reports and retention.
 
 Release CI performs unpaid authentication-boundary requests after deployment,
-then reads only aggregate row/request totals from D1 to check the new table.
+then checks the D1 table and its requests column with a zero-row query. Public
+workflow logs do not need to include service usage counts.
 No account, key or team records are queried by this release check.

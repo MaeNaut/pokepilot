@@ -1,9 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
-import {
-  createCopilotTypeLabels,
-  type CopilotAnalysisRequest,
-} from "../src/utils/copilotAnalysis";
-import { createCopilotResponsibilityCounts } from "../src/utils/copilotResponsibilities";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { validRequest } from "../src/test/fixtures/teamAnalysisRequest";
 import { handleWebPokePilotApi } from "./webPokePilotApi";
 import {
   createSignedPokePilotClientToken,
@@ -11,49 +7,8 @@ import {
 } from "./pokepilotIdentity";
 import { InMemoryPokePilotOperations } from "./pokepilotOperations";
 import { POKEPILOT_API_MAX_BODY_BYTES } from "./pokepilotApi";
-
-const validRequest = {
-  version: 34,
-  locale: "ko",
-  scope: "team",
-  battleFormat: "doubles",
-  teamName: "Test Team",
-  selectedSlot: 0,
-  typeLabels: createCopilotTypeLabels("ko"),
-  sets: [],
-  megaOptions: [],
-  candidateFilters: [],
-  recommendationCandidates: [],
-  mechanics: { moves: [], abilities: [], items: [] },
-  diagnostics: {
-    filledSlots: 0,
-    coverageCount: 0,
-    coverageGaps: [],
-    defensiveMatchups: [],
-    alerts: [],
-    roleCounts: {
-      "physical-attacker": 0,
-      "special-attacker": 0,
-      "physical-wall": 0,
-      "special-wall": 0,
-      supporter: 0,
-      setter: 0,
-    },
-    responsibilityCounts: createCopilotResponsibilityCounts([]),
-    moveSources: {},
-    defensiveProfile: { weakTo: {}, resists: {}, immuneTo: {} },
-    offensiveProfile: {
-      physicalMoveCount: 0,
-      specialMoveCount: 0,
-      spreadMoveCount: 0,
-      physicalSources: {},
-      specialSources: {},
-      spreadSources: {},
-    },
-    concepts: [],
-    validity: { status: "valid", errorCount: 0, unavailableCount: 0 },
-  },
-} satisfies CopilotAnalysisRequest;
+import { logValidationReview, summarizeUpstreamError } from "./analysisDiagnostics";
+import { analyzeWithOpenAiLuna } from "./openAiLuna";
 
 function createRequest(
   headers: Record<string, string> = {},
@@ -67,6 +22,66 @@ function createRequest(
 }
 
 describe("PokePilot web API boundary", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
+  it("does not fall back to an ambient key or a supplied site key for personal billing", async () => {
+    vi.stubEnv("OPENAI_API_KEY", "ambient-test-key");
+    vi.stubEnv("OPENAI_ADMIN_KEY", "ambient-admin-test-key");
+    const fetch = vi.fn();
+    vi.stubGlobal("fetch", fetch);
+    const response = await handleWebPokePilotApi(createRequest({ origin: "https://pokepilot.example" }), {
+      apiKey: "explicit-site-key", billingSource: "personal", clientSecret: "test-secret",
+      operations: new InMemoryPokePilotOperations(),
+    });
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({ error: { code: "PERSONAL_KEY_REQUIRED", providerAttempted: false } });
+    await expect(analyzeWithOpenAiLuna(validRequest, { maxRetries: 0 })).rejects.toThrow(/credentials/i);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("pins hosted requests to OpenAI and excludes private data from diagnostics", async () => {
+    vi.stubEnv("OPENAI_BASE_URL", "https://local-proxy.example");
+    vi.stubEnv("OPENAI_PROJECT_ID", "private-test-project");
+    vi.stubEnv("OPENAI_LOG", "debug");
+    const logs = (["debug", "info", "warn", "error"] as const).map((method) =>
+      vi.spyOn(console, method).mockImplementation(() => {}));
+    const fetch = vi.fn<(url: string, init: RequestInit) => Promise<Response>>().mockResolvedValue(Response.json({
+      error: { message: "private-test-message", code: "private-test-code" },
+    }, { status: 401, headers: { "x-request-id": "private-test-request" } }));
+    vi.stubGlobal("fetch", fetch);
+    const result = await handleWebPokePilotApi(createRequest(), {
+      apiKey: "private-test-key", clientSecret: "test-secret",
+      operations: new InMemoryPokePilotOperations(),
+    });
+    expect(fetch).toHaveBeenCalledOnce();
+    const [url, init] = fetch.mock.calls[0];
+    expect(String(url)).toBe("https://api.openai.com/v1/responses");
+    expect(init.redirect).toBe("manual");
+    expect(new Headers(init.headers).has("OpenAI-Project")).toBe(false);
+    expect(result.status).toBe(502);
+    expect(await result.text()).not.toContain("private-test-");
+    expect(logs[3]).toHaveBeenCalledWith("[PokePilot API] Hosted analysis failed.", { kind: "http", status: 401 });
+    logValidationReview({
+      requestKey: "private-test-request", scope: "team", rawAuditErrorCount: 1,
+      auditErrorCount: 0, auditNormalized: true, suppliedRecommendations: 0,
+      retainedRecommendations: 0, qualityWarnings: [], proseVerified: false,
+    });
+    expect(JSON.stringify(logs.map((log) => log.mock.calls))).not.toMatch(/private-test-|Test Team/);
+  });
+
+  it("never serializes provider messages, nested causes, or arbitrary thrown values", () => {
+    const error = Object.assign(new Error("private", { cause: { authorization: "private" } }), {
+      name: "private", status: 403, code: "private", type: "private", request_id: "private",
+    });
+    expect(summarizeUpstreamError(error)).toEqual({ kind: "http", status: 403 });
+    expect(summarizeUpstreamError("private")).toEqual({ kind: "internal" });
+    expect(summarizeUpstreamError({ status: "private" })).toEqual({ kind: "internal" });
+  });
+
   it.each([true, false])("rejects expanded payload overflow with content-length=%s", async (withLength) => {
     const body = JSON.stringify({ padding: "x".repeat(POKEPILOT_API_MAX_BODY_BYTES) });
     const response = await handleWebPokePilotApi(new Request("https://pokepilot.example/api/pokepilot/analyze", {

@@ -26,6 +26,18 @@ describe("Cloudflare production / QA configuration", () => {
     expect(qa.vars.POKEPILOT_ANALYSIS_PAUSED).toBe("false");
   });
 
+  it.each([
+    ["ci", "Production", "CLOUDFLARE_PRODUCTION_DEPLOY_TOKEN"],
+    ["qa", "Preview", "CLOUDFLARE_QA_DEPLOY_TOKEN"],
+  ])("only uses the %s environment token for deployment", (file, environment, token) => {
+    const workflow = readFileSync(`.github/workflows/${file}.yml`, "utf8");
+    const [verify, deploy] = workflow.split("\n  deploy:");
+    expect(verify).not.toContain("secrets.CLOUDFLARE_");
+    expect(deploy).toContain(`environment: ${environment}`);
+    const refs = [...deploy.matchAll(/secrets\.(CLOUDFLARE_\w*TOKEN)/g)].map(match => match[1]);
+    expect(new Set(refs)).toEqual(new Set([token]));
+  });
+
   it("deploys develop only to QA without copying production secrets", () => {
     const workflow = readFileSync(".github/workflows/qa.yml", "utf8");
     expect(workflow).toContain("branches: [develop]");

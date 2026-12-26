@@ -14,11 +14,13 @@ import {
   type PokePilotSafeguardMode,
 } from "./pokepilotOperations.js";
 import { getDefaultPokePilotOperationsRuntime } from "./pokepilotOperationsRuntime.js";
+import { logOperationalEvent, logValidationReview, summarizeUpstreamError } from "./analysisDiagnostics.js";
 import { readBoundedRequestJson } from "./requestBody.js";
 
 type WebPokePilotApiOptions = {
   authenticatedAccountId?: string;
   apiKey?: string;
+  loadPersonalKey?: () => Promise<string | null>;
   reasoningEffort?: "low" | "medium";
   modelId?: PokePilotHostedModel;
   billingSource?: "site" | "personal";
@@ -30,38 +32,6 @@ type WebPokePilotApiOptions = {
   requesterIp?: string;
   safeguardMode?: PokePilotSafeguardMode;
 };
-
-function summarizeUpstreamError(error: unknown) {
-  if (!(error instanceof Error)) {
-    return { message: String(error) };
-  }
-
-  const upstreamError = error as Error & {
-    cause?: unknown;
-    code?: unknown;
-    request_id?: unknown;
-    status?: unknown;
-    type?: unknown;
-  };
-  const cause = upstreamError.cause;
-
-  return {
-    name: error.name,
-    message: error.message,
-    status: upstreamError.status,
-    code: upstreamError.code,
-    type: upstreamError.type,
-    requestId: upstreamError.request_id,
-    cause:
-      cause instanceof Error
-        ? {
-            name: cause.name,
-            message: cause.message,
-            code: (cause as Error & { code?: unknown }).code,
-          }
-        : cause,
-  };
-}
 
 function jsonResponse(
   status: number,
@@ -79,30 +49,11 @@ function jsonResponse(
   return new Response(JSON.stringify(body), { headers, status });
 }
 
-function isSameOriginRequest(request: Request) {
-  const origin = request.headers.get("origin");
-
-  if (!origin) {
-    return true;
-  }
-
-  try {
-    return new URL(origin).host === new URL(request.url).host;
-  } catch {
-    return false;
-  }
-}
-
 function hasJsonContentType(request: Request) {
   return (
     request.headers.get("content-type")?.split(";", 1)[0]?.trim().toLowerCase() ===
     "application/json"
   );
-}
-
-function logOperationalEvent(event: PokePilotOperationalEvent) {
-
-  console.info("[PokePilot API] Analysis completed.", event);
 }
 
 export async function handleWebPokePilotApi(
@@ -124,7 +75,8 @@ export async function handleWebPokePilotApi(
     );
   }
 
-  if (!isSameOriginRequest(request)) {
+  const origin = request.headers.get("origin");
+  if ((origin !== null || options.billingSource === "personal") && origin !== new URL(request.url).origin) {
     return jsonResponse(403, {
       ok: false,
       error: {
@@ -165,23 +117,21 @@ export async function handleWebPokePilotApi(
   }
 
   try {
-    const apiKey = options.apiKey ?? process.env.OPENAI_API_KEY;
-    const clientSecret = resolvePokePilotClientSecret(
-      options.clientSecret,
-      apiKey,
-    );
+    const personal = options.billingSource === "personal";
+    const clientSecret = resolvePokePilotClientSecret(options.clientSecret);
     const identity = resolvePokePilotIdentity(
       {
         headers: request.headers,
         isSecure: new URL(request.url).protocol === "https:",
-        trustedIp: options.requesterIp,
+        trustedIp: options.requesterIp ?? (personal ? "unknown" : undefined),
       },
       clientSecret,
     );
     const operations =
       options.operations ?? getDefaultPokePilotOperationsRuntime().operations;
     const result = await handlePokePilotAnalysis(body, {
-      apiKey,
+      apiKey: personal ? undefined : options.apiKey,
+      loadPersonalKey: personal ? options.loadPersonalKey : undefined,
       reasoningEffort: options.reasoningEffort,
       modelId: options.modelId,
       billingSource: options.billingSource,
@@ -195,11 +145,7 @@ export async function handleWebPokePilotApi(
           summarizeUpstreamError(error),
         );
       },
-      onValidationReview: (review) => {
-        if (review.qualityWarnings.length || review.auditNormalized || review.rawAuditErrorCount) {
-          console.warn("[PokePilot API] Analysis validation review.", review);
-        }
-      },
+      onValidationReview: logValidationReview,
       operations,
       requester: options.authenticatedAccountId
         ? { ...identity.requester, clientId: options.authenticatedAccountId }
@@ -209,7 +155,7 @@ export async function handleWebPokePilotApi(
     return jsonResponse(
       result.status,
       result.body,
-      identity.setCookie ? { "Set-Cookie": identity.setCookie } : {},
+      !options.authenticatedAccountId && identity.setCookie ? { "Set-Cookie": identity.setCookie } : {},
     );
   } catch (error) {
     console.error(

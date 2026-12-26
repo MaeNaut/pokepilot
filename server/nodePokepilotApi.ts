@@ -14,6 +14,7 @@ import {
   type PokePilotSafeguardMode,
 } from "./pokepilotOperations.js";
 import { getDefaultPokePilotOperationsRuntime } from "./pokepilotOperationsRuntime.js";
+import { logOperationalEvent, summarizeUpstreamError } from "./analysisDiagnostics.js";
 
 type ParsedRequest = IncomingMessage & {
   body?: unknown;
@@ -27,38 +28,6 @@ type NodePokePilotApiOptions = {
   operations?: PokePilotOperations;
   safeguardMode?: PokePilotSafeguardMode;
 };
-
-function summarizeUpstreamError(error: unknown) {
-  if (!(error instanceof Error)) {
-    return { message: String(error) };
-  }
-
-  const upstreamError = error as Error & {
-    cause?: unknown;
-    code?: unknown;
-    request_id?: unknown;
-    status?: unknown;
-    type?: unknown;
-  };
-  const cause = upstreamError.cause;
-
-  return {
-    name: error.name,
-    message: error.message,
-    status: upstreamError.status,
-    code: upstreamError.code,
-    type: upstreamError.type,
-    requestId: upstreamError.request_id,
-    cause:
-      cause instanceof Error
-        ? {
-            name: cause.name,
-            message: cause.message,
-            code: (cause as Error & { code?: unknown }).code,
-          }
-        : cause,
-  };
-}
 
 function sendJson(
   response: ServerResponse,
@@ -105,11 +74,6 @@ function hasJsonContentType(request: IncomingMessage) {
   return (
     contentType?.split(";", 1)[0]?.trim().toLowerCase() === "application/json"
   );
-}
-
-function logOperationalEvent(event: PokePilotOperationalEvent) {
-
-  console.info("[PokePilot API] Analysis completed.", event);
 }
 
 async function readRequestBody(request: ParsedRequest) {

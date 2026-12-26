@@ -22,15 +22,49 @@ does not claim authenticated QA passed. Open a pull request to run CI, then merg
 into `main` to trigger production deployment. Version URL aliases are not
 supported on the production Durable Object-owning Worker.
 
-Before enabling this workflow, add repository Actions secrets in
-GitHub Settings > Secrets and variables > Actions:
+### Deployment credentials
 
-- `CLOUDFLARE_API_TOKEN`: a deployment token scoped to the PokePilot account and
-  the relevant Worker/zone resources. Never reuse a local OAuth session token.
-- `CLOUDFLARE_ACCOUNT_ID`: the Cloudflare account containing `pokepilot`.
+Each deployment uses a fresh runner and a commit-pinned set of actions. Only the
+public `dist/` output from the same run is transferred by artifact ID. Pull
+requests only verify. If the one-day artifact expires, rerun **all** jobs on the
+latest commit. Manual QA runs must target `develop`.
 
-Production application secrets (Google and session signing, plus any legacy
-site key) remain on the Worker and must not be copied into GitHub. Checked-in
+Configure GitHub Settings > Environments before relying on deployment isolation:
+
+- `Production`: selected deployment branch `main` only, no tags.
+- `Preview`: selected deployment branch `develop` only, no tags.
+
+Create two distinct tokens. Store each as an **environment secret** only:
+
+| Environment | Secret | Worker (Editor) |
+| --- | --- | --- |
+| Production | `CLOUDFLARE_PRODUCTION_DEPLOY_TOKEN` | `pokepilot` |
+| Preview | `CLOUDFLARE_QA_DEPLOY_TOKEN` | `qa-pokepilot` |
+
+Use [individual Worker scopes](https://developers.cloudflare.com/workers/authorization/workers/),
+not account-wide Workers Scripts Edit. Production manages a custom domain; scope
+route writes to `pokepilot.app` only. QA does not manage routes. Both jobs run
+direct D1 migrations and need D1 write access. Worker-only scope does **not**
+limit account-wide D1 grants. Never reuse a local OAuth session token.
+The repository secret `CLOUDFLARE_ACCOUNT_ID` can stay shared while both
+Workers are in the same account.
+
+Before pushing the new workflows, set branch restrictions and new environment
+credentials. These jobs do not fall back to the old repository secret
+`CLOUDFLARE_API_TOKEN`. Verify QA and production on the new commits, then
+remove that repository secret and revoke the old token. Until removal, other
+workflows can still reference the shared token. Set expiry dates with a
+renewal owner and check rotation before expiry. Do not use the developer's home
+IP as an allowlist for GitHub-hosted runners.
+
+Protect both branches against deletion and force pushes. Require the verification
+check on pull requests; avoid self-approval requirements on a solo repository.
+Review connected GitHub Apps, collaborators, deploy keys, private reporting,
+secret protection, and Dependabot alerts. Keep MFA and offline recovery codes for
+the GitHub and Cloudflare owners.
+
+Production application secrets (Google and session signing) remain on the
+Worker and must not be copied into GitHub. Checked-in
 D1 migrations are applied before Worker deployment. Runs are serialized by ref without interrupting an active
 deployment; superseded commits skip deployment. Keep Workers Builds disconnected
 to avoid a second independent deployment pipeline. Re-run a failed Actions run
@@ -70,7 +104,7 @@ Set these in Cloudflare Worker secrets, never with a `VITE_` prefix or in Git:
 
 | Secret | Purpose |
 | --- | --- |
-| `OPENAI_API_KEY` | Optional legacy binding; public Worker analysis does not read it. Configure paid evaluation credentials separately in the evaluation environment |
+| `OPENAI_API_KEY` | Not required: do not provision a site key on either Worker for personal-key analysis. Keep paid evaluation credentials separate |
 | `POKEPILOT_CLIENT_SECRET` | Anonymous client and abuse-control signing |
 | `POKEPILOT_SESSION_SECRET` | Session HMACs, account usage identifiers, and personal-key encryption; rotation requires a key migration/re-registration plan |
 | `GOOGLE_OAUTH_CLIENT_ID` | Google sign-in client |
@@ -78,6 +112,13 @@ Set these in Cloudflare Worker secrets, never with a `VITE_` prefix or in Git:
 
 Keep the OpenAI project budget and alerting policy configured independently of
 this repository.
+
+Check Workers Logs, invocation logs, traces, Logpush, tail consumers, and
+external log destinations on the deployed version. Do not infer their effective
+state from an omitted Wrangler setting. Never collect authorization headers,
+OAuth callback query strings, request bodies, raw provider errors, or key values.
+Use the existing daily aggregates and account audit events for routine monitoring.
+Check deployments and access changes after rotating credentials.
 
 ## 4. Google OAuth verification
 

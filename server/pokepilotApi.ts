@@ -93,6 +93,7 @@ type AnalyzeRequest = (
 type HandlePokePilotAnalysisOptions = {
   analyze?: AnalyzeRequest;
   apiKey?: string;
+  loadPersonalKey?: () => Promise<string | null>;
   reasoningEffort?: Extract<LunaReasoningEffort, "low" | "medium">;
   modelId?: PokePilotHostedModel;
   billingSource?: "site" | "personal";
@@ -255,6 +256,7 @@ export async function handlePokePilotAnalysis(
   {
     analyze,
     apiKey,
+    loadPersonalKey,
     reasoningEffort = POKEPILOT_AI_DEFAULT_REASONING_EFFORT,
     modelId = OPENAI_LUNA_MODEL_ID,
     billingSource = "site",
@@ -284,7 +286,7 @@ export async function handlePokePilotAnalysis(
     return errorResult(403, "PERSONAL_KEY_REQUIRED", "Sol low requires a personal API key.", undefined, false);
   }
 
-  if (!analyze && !apiKey) {
+  if (!analyze && billingSource === "site" && !apiKey) {
     return errorResult(
       503,
       "AI_NOT_CONFIGURED",
@@ -330,6 +332,14 @@ export async function handlePokePilotAnalysis(
           retryAfterSeconds,
           false,
         );
+      }
+    }
+
+    // Authenticate every personal request, including shared calls, after validation and rate admission.
+    if (billingSource === "personal" && !analyze) {
+      apiKey = (await loadPersonalKey?.()) ?? undefined;
+      if (!apiKey) {
+        return errorResult(403, "PERSONAL_KEY_REQUIRED", "A personal API key is required for PokePilot analysis.", undefined, false);
       }
     }
 

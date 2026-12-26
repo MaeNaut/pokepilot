@@ -91,7 +91,8 @@ custom-domain routes. It binds the existing `pokepilot-qa` D1 database and the
 distinct `analysis-v1:qa` object. It does not export or migrate that class itself.
 
 The `QA` GitHub Actions workflow deploys `develop` to this separate Worker, using
-the existing repository deployment credentials. It applies only QA D1 migrations
+the GitHub `Preview` environment (see the [deployment checklist](DEPLOYMENT_CHECKLIST.md)
+for secret migration). It applies only QA D1 migrations
 and runs guest authentication checks without paid API calls. An initial bootstrap
 can create the Worker before authentication secrets are registered; the workflow
 explicitly reports that login is not ready in that case. It never copies or

@@ -47,6 +47,17 @@ beforeEach(() => {
 });
 
 describe("personal API key storage", () => {
+  it("rejects non-JSON types and invalid header characters without replacing a saved key", async () => {
+    await handlePersonalApiKey(request("PUT", { apiKey: testKey }), env);
+    const wrongType = request("PUT", { apiKey: testKey });
+    wrongType.headers.set("Content-Type", "application/jsonp");
+    expect((await handlePersonalApiKey(wrongType, env)).status).toBe(415);
+    for (const suffix of ["\u0000", "\u000b", "\u2028"]) {
+      expect((await handlePersonalApiKey(request("PUT", { apiKey: testKey + suffix }), env)).status).toBe(400);
+    }
+    expect(await readPersonalApiKey("account-a", env)).toBe(testKey);
+  });
+
   it("preserves valid Unicode envelopes within the original character limit", async () => {
     const body = { apiKey: testKey, note: "\uac00".repeat(900) };
     expect(JSON.stringify(body).length).toBeLessThan(1_024);
