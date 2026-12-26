@@ -983,9 +983,11 @@ embedding a detailed all-versus-all matchup matrix in the browser.
 - Sign the anonymous analysis cookie on the server and hash IP addresses before
   they enter limiter state. Never log raw IP addresses, cookie IDs, or team
   request contents.
-- Require sign-in for analysis and quota reads. Enforce five dispatches per
-  account per UTC day, a 10-second interval, and a daily USD 3 reservation
-  budget per environment. See `server/siteAnalysisPolicy.ts` for policy.
+- Require sign-in for analysis and quota reads. Members share USD 3 per
+  environment per UTC day, with five dispatches per account and a 10-second
+  interval. Only the session matching `POKEPILOT_OWNER_ACCOUNT_ID` uses
+  a separate USD 1 daily budget instead of the daily count and member pool,
+  with a 3-second interval. See `server/siteAnalysisPolicy.ts` for policy.
 - Use the SQLite-backed `PokePilotAnalysisGate` Durable Object for atomic
   account/IP sliding-window admission and account/global expiring permits.
   The gate receives opaque identities and random tokens, not keys, teams,

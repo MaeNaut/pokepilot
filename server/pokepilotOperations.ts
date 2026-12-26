@@ -33,6 +33,7 @@ export function resolvePokePilotSafeguardMode(viteMode: string): PokePilotSafegu
 export type PokePilotRequester = {
   clientId: string;
   ipHash: string;
+  isOwner?: boolean;
 };
 
 export type PokePilotRequestAdmissionDecision =
@@ -83,7 +84,7 @@ export async function waitForPokePilotFollower<T>(
 type MaybePromise<T> = T | Promise<T>;
 
 export interface PokePilotOperations {
-  reserveSite?(client: string, inputBound: number): Promise<(inputTokens: number, microUsd: number) => Promise<void>>;
+  reserveSite?(client: string, inputBound: number, isOwner: boolean): Promise<(inputTokens: number, microUsd: number) => Promise<void>>;
   admitRequest(
     requester: PokePilotRequester,
     now: number,

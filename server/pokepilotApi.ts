@@ -403,7 +403,7 @@ export async function handlePokePilotAnalysis(
       // Only the cache-miss leader reserves a dispatch, after acquiring capacity.
       const prepared = site ? prepareSitePrompt(requestValidation.data) : undefined;
       const settle = prepared && requester && operations?.reserveSite
-        ? await operations.reserveSite(requester.clientId, prepared.inputBound)
+        ? await operations.reserveSite(requester.clientId, prepared.inputBound, requester.isOwner === true)
         : undefined;
       if (site && !settle) throw new Error("Missing site reservation.");
       providerAttempted = true;

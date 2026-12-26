@@ -75,12 +75,15 @@ async function handleAnalyze(request: Request, env: WorkerEnvironment, onOperati
       error: { code: "ACCOUNT_SESSION_CHANGED", message: "Account session changed.", providerAttempted: false },
     });
   }
+  // Only the session identifies the owner. The request header just detects stale tabs.
+  const ownerId = env.POKEPILOT_OWNER_ACCOUNT_ID?.trim();
+  const isOwner = Boolean(ownerId && session.account.id === ownerId);
   const authenticatedAccountId = await accountUsageId(session.account, env);
   if (new URL(request.url).pathname === "/api/pokepilot/analysis-quota") {
     if (request.method !== "GET") return jsonResponse(405, { ok: false });
     if (!env.OPENAI_API_KEY?.trim()) return jsonResponse(503, { ok: false });
     const { namespace, scope } = gateBinding(env);
-    const quota = await namespace.getByName(`analysis-v1:${scope}`).dailyQuota(authenticatedAccountId);
+    const quota = await namespace.getByName(`analysis-v1:${scope}`).dailyQuota(authenticatedAccountId, isOwner);
     return withSessionRefresh(jsonResponse(200, { ok: true, ...quota }), session.refreshCookie);
   }
   const refreshCookie = session.refreshCookie;
@@ -107,6 +110,7 @@ async function handleAnalyze(request: Request, env: WorkerEnvironment, onOperati
     modelId,
     onOperationalEvent,
     authenticatedAccountId,
+    isOwner,
     clientSecret: env.POKEPILOT_CLIENT_SECRET?.trim() || env.POKEPILOT_SESSION_SECRET,
     operations,
     requesterIp: request.headers.get("CF-Connecting-IP") ?? undefined,

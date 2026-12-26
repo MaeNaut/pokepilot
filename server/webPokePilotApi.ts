@@ -19,6 +19,7 @@ import { readBoundedRequestJson } from "./requestBody.js";
 
 type WebPokePilotApiOptions = {
   authenticatedAccountId?: string;
+  isOwner?: boolean;
   apiKey?: string;
   reasoningEffort?: "low" | "medium";
   modelId?: PokePilotHostedModel;
@@ -143,7 +144,7 @@ export async function handleWebPokePilotApi(
       onValidationReview: logValidationReview,
       operations,
       requester: options.authenticatedAccountId
-        ? { ...identity.requester, clientId: options.authenticatedAccountId }
+        ? { ...identity.requester, clientId: options.authenticatedAccountId, isOwner: options.isOwner === true }
         : identity.requester,
       safeguardMode: options.safeguardMode,
     });

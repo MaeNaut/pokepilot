@@ -166,8 +166,47 @@ describe("analysis admission in real Cloudflare workerd / SQLite", () => {
       send(edge, name, "reserveSite", edge, randomUUID(), 96_000)));
     expect(results.sort()).toEqual([0, 60_000]);
     expect(await site(name, "siteTotals")).toMatchObject({ cost: 2_992_000 });
+    expect(await site(name, "reserveSite", "owner", randomUUID(), 40_000, true)).toBe(0);
     await site(name, "setTime", midnight);
     expect(await site(name, "reserveSite", "a", randomUUID(), 96_000)).toBe(0);
+  });
+
+  it("exempts only owner calls from the count, retaining cooldown, reservations and UTC reset", async () => {
+    const name = randomUUID();
+    const token = randomUUID();
+    await site(name, "setTime", midnight - 60_000);
+    expect(await site(name, "reserveSite", "owner", token, 40_000, true)).toBe(0);
+    await expect(site(name, "reserveSite", "owner", token, 40_000, false)).rejects.toThrow();
+    expect(await site(name, "reserveSite", "owner", randomUUID(), 40_000, true)).toBe(3_000);
+    for (let i = 1; i < 6; i++) {
+      await site(name, "setTime", midnight - 60_000 + i * 3_000);
+      expect(await site(name, "reserveSite", "owner", randomUUID(), 40_000, true)).toBe(0);
+    }
+    await site(name, "settleSite", token, 10_000, 1_500);
+    await site(name, "settleSite", token, 1, 1);
+    expect(await send("second-edge", name, "dailyQuota", "owner", true)).toEqual({
+      owner: true, calls: 6, usedMicroUsd: 46_500, reservedMicroUsd: 45_000,
+      limitMicroUsd: 1_000_000, resetsAt: midnight,
+    });
+    expect(await site(name, "dailyQuota", "owner")).toEqual({ limit: 5, remaining: 5, resetsAt: midnight });
+    await site(name, "setTime", midnight);
+    expect(await site(name, "dailyQuota", "owner", true)).toMatchObject({
+      calls: 0, usedMicroUsd: 0, reservedMicroUsd: 0,
+    });
+  });
+
+  it("shares minute capacity but cannot borrow from the public pool once the owner reaches $1", async () => {
+    const name = randomUUID();
+    await site(name, "setTime", midnight - 180_000);
+    expect(await site(name, "reserveSite", "owner", randomUUID(), 1_960_000, true)).toBe(0);
+    expect(await site(name, "reserveSite", "member", randomUUID(), 40_000)).toBe(60_000);
+    await site(name, "setTime", midnight - 120_000);
+    expect(await site(name, "reserveSite", "owner", randomUUID(), 1_960_000, true)).toBe(0);
+    await site(name, "setTime", midnight - 60_000);
+    // The owner has $0.008 left. A $0.009 reservation would overspend.
+    expect(await site(name, "reserveSite", "owner", randomUUID(), 40_000, true)).toBe(60_000);
+    expect(await site(name, "reserveSite", "member", randomUUID(), 40_000)).toBe(0);
+    expect(await site(name, "dailyQuota", "owner", true)).toMatchObject({ calls: 2, usedMicroUsd: 992_000 });
   });
 
   it("rejects invalid or oversized estimates without charging", async () => {

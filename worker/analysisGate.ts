@@ -47,6 +47,11 @@ export class PokePilotAnalysisGate extends DurableObject<unknown> {
     );
     CREATE INDEX IF NOT EXISTS site_calls_at ON site_calls(at);
     CREATE INDEX IF NOT EXISTS site_calls_client ON site_calls(client, at);`);
+    // Preserve the original budget for every dispatch made before this upgrade.
+    const columns = ctx.storage.sql.exec<{ name: string }>("PRAGMA table_info(site_calls)").toArray();
+    if (!columns.some(column => column.name === "owner")) {
+      ctx.storage.sql.exec("ALTER TABLE site_calls ADD COLUMN owner INTEGER NOT NULL DEFAULT 0");
+    }
   }
 
   async admit(requester: PokePilotRequester, token: string): Promise<PokePilotRequestAdmissionDecision> {
@@ -99,12 +104,20 @@ export class PokePilotAnalysisGate extends DurableObject<unknown> {
     return acquired;
   }
 
-  dailyQuota(client: string) {
+  dailyQuota(client: string, isOwner = false) {
     validateIdentity(client);
     const now = this.now();
     const today = now - now % dayMs;
+    if (isOwner === true) {
+      const usage = this.ctx.storage.sql.exec<{ calls: number; usedMicroUsd: number; reservedMicroUsd: number }>(
+        `SELECT COUNT(*) AS calls, COALESCE(SUM(micro_usd), 0) AS usedMicroUsd,
+          COALESCE(SUM(micro_usd) FILTER (WHERE settled = 0), 0) AS reservedMicroUsd
+         FROM site_calls WHERE owner = 1 AND at >= ?`, today,
+      ).one();
+      return { owner: true as const, ...usage, limitMicroUsd: SITE_ANALYSIS.ownerDailyMicroUsd, resetsAt: today + dayMs };
+    }
     const { calls } = this.ctx.storage.sql.exec<{ calls: number }>(
-      "SELECT COUNT(*) AS calls FROM site_calls WHERE client = ? AND at >= ?", client, today,
+      "SELECT COUNT(*) AS calls FROM site_calls WHERE owner = 0 AND client = ? AND at >= ?", client, today,
     ).one();
     const limit = SITE_ANALYSIS.dailyCallsPerAccount;
     return { remaining: Math.max(0, limit - calls), limit, resetsAt: today + dayMs };
@@ -112,10 +125,13 @@ export class PokePilotAnalysisGate extends DurableObject<unknown> {
 
   // Zero admits a dispatch; otherwise return the delay before retrying. The
   // day is fixed at dispatch, even if settlement arrives after UTC midnight.
-  async reserveSite(client: string, token: string, inputBound: number): Promise<number> {
+  async reserveSite(client: string, token: string, inputBound: number, isOwner = false): Promise<number> {
     validateIdentity(client);
     validateToken(token);
     const policy = SITE_ANALYSIS;
+    const owner = isOwner === true ? 1 : 0;
+    const cooldownMs = owner ? policy.ownerCooldownMs : policy.cooldownMs;
+    const dailyBudget = owner ? policy.ownerDailyMicroUsd : policy.dailyMicroUsd;
     const tokens = inputBound + policy.maxOutputTokens;
     if (!Number.isSafeInteger(inputBound) || inputBound <= 0 || tokens > policy.tokensPerMinute) {
       throw new Error("Invalid analysis size.");
@@ -125,22 +141,22 @@ export class PokePilotAnalysisGate extends DurableObject<unknown> {
     const sql = this.ctx.storage.sql;
     const delay = this.ctx.storage.transactionSync(() => {
       this.prune(now);
-      const existing = sql.exec<{ client: string; input_bound: number; settled: number }>(
-        "SELECT client, input_bound, settled FROM site_calls WHERE token = ?", token,
+      const existing = sql.exec<{ client: string; input_bound: number; settled: number; owner: number }>(
+        "SELECT client, input_bound, settled, owner FROM site_calls WHERE token = ?", token,
       ).toArray()[0];
       if (existing) {
-        if (existing.client !== client || existing.input_bound !== inputBound || existing.settled) {
+        if (existing.client !== client || existing.owner !== owner || existing.input_bound !== inputBound || existing.settled) {
           throw new Error("Invalid repeat reservation.");
         }
         return 0;
       }
       const account = sql.exec<{ calls: number; latest: number | null }>(
-        "SELECT COUNT(*) FILTER (WHERE at >= ?) AS calls, MAX(at) AS latest FROM site_calls WHERE client = ?",
+        "SELECT COUNT(*) FILTER (WHERE owner = 0 AND at >= ?) AS calls, MAX(at) AS latest FROM site_calls WHERE client = ?",
         today, client,
       ).one();
-      if (account.calls >= policy.dailyCallsPerAccount) return today + dayMs - now;
-      if (account.latest !== null && now - account.latest < policy.cooldownMs) {
-        return account.latest + policy.cooldownMs - now;
+      if (!owner && account.calls >= policy.dailyCallsPerAccount) return today + dayMs - now;
+      if (account.latest !== null && now - account.latest < cooldownMs) {
+        return account.latest + cooldownMs - now;
       }
       const minute = sql.exec<{ calls: number; tokens: number; oldest: number }>(
         "SELECT COUNT(*) AS calls, COALESCE(SUM(tokens), 0) AS tokens, MIN(at) AS oldest FROM site_calls WHERE at > ?",
@@ -151,11 +167,11 @@ export class PokePilotAnalysisGate extends DurableObject<unknown> {
       }
       const cost = reserveMicroUsd(inputBound);
       const { spent } = sql.exec<{ spent: number }>(
-        "SELECT COALESCE(SUM(micro_usd), 0) AS spent FROM site_calls WHERE at >= ?", today,
+        "SELECT COALESCE(SUM(micro_usd), 0) AS spent FROM site_calls WHERE owner = ? AND at >= ?", owner, today,
       ).one();
-      if (spent + cost > policy.dailyMicroUsd) return today + dayMs - now;
-      sql.exec("INSERT INTO site_calls(token, client, at, input_bound, tokens, micro_usd) VALUES (?, ?, ?, ?, ?, ?)",
-        token, client, now, inputBound, tokens, cost);
+      if (spent + cost > dailyBudget) return today + dayMs - now;
+      sql.exec("INSERT INTO site_calls(token, client, at, input_bound, tokens, micro_usd, owner) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        token, client, now, inputBound, tokens, cost, owner);
       return 0;
     });
     await this.scheduleCleanup(now);

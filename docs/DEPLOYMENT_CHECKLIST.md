@@ -121,6 +121,7 @@ Set these in Cloudflare Worker secrets, never with a `VITE_` prefix or in Git:
 | Secret | Purpose |
 | --- | --- |
 | `OPENAI_API_KEY` | Required for hosted analysis. Use a different restricted Responses Write credential per Worker. Never copy production credentials to QA. |
+| `POKEPILOT_OWNER_ACCOUNT_ID` | Optional. Exact PokePilot account ID for the separate USD 1 daily owner pool in this environment. |
 | `POKEPILOT_CLIENT_SECRET` | Anonymous client and abuse-control signing |
 | `POKEPILOT_SESSION_SECRET` | Session HMACs and account usage identifiers. Rotating it invalidates sessions and changes rate-limit identities. |
 | `GOOGLE_OAUTH_CLIENT_ID` | Google sign-in client |
@@ -135,6 +136,20 @@ state from an omitted Wrangler setting. Never collect authorization headers,
 OAuth callback query strings, request bodies, raw provider errors, or key values.
 Use the existing daily aggregates and account audit events for routine monitoring.
 Check deployments and access changes after rotating credentials.
+
+### Optional owner access
+
+1. Sign in as the intended owner on the target site. Open
+   `/api/pokepilot/account` on that same origin and copy only `user.id`,
+   without quotes. Never share the response or use an email address.
+2. In Workers & Pages, select `pokepilot` for production. Under Settings >
+   Variables and Secrets, add `POKEPILOT_OWNER_ACCOUNT_ID` as a Secret
+   and deploy the setting. No key rotation or D1 change is needed. Leave
+   QA unset unless testing with its own account ID on `qa-pokepilot`.
+3. Once both code and setting are deployed, open analysis confirmation
+   without submitting. Verify the owner sees dispatches and estimated spend
+   against USD 1, while a second account sees only its five-call allowance.
+   Remove the secret to restore ordinary limits for future requests.
 
 ## 4. Google OAuth verification
 

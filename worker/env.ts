@@ -10,6 +10,7 @@ export type WorkerEnvironment = {
   GOOGLE_OAUTH_CLIENT_SECRET?: string;
   GOOGLE_OAUTH_REDIRECT_URI?: string;
   OPENAI_API_KEY?: string;
+  POKEPILOT_OWNER_ACCOUNT_ID?: string;
   POKEPILOT_AUTH_REQUIRED?: string;
   POKEPILOT_CLIENT_SECRET?: string;
   POKEPILOT_SESSION_SECRET?: string;

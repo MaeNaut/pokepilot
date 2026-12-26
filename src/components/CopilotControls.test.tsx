@@ -158,6 +158,33 @@ it("blocks exhausted accounts and checks the server again on focus", async () =>
   expect(button.disabled).toBe(false);
 });
 
+it("shows only the owner's spend, blocks exhaustion, and clears the details on account change", async () => {
+  const usage = {
+    owner: true as const, calls: 7, usedMicroUsd: 12_345, reservedMicroUsd: 3_000,
+    limitMicroUsd: 1_000_000, resetsAt: Date.now() + 3600000,
+  };
+  vi.mocked(readAnalysisQuota).mockResolvedValueOnce(usage)
+    .mockResolvedValueOnce({ ...usage, usedMicroUsd: 1_000_000 })
+    .mockResolvedValue({ limit: 5, remaining: 3, resetsAt: usage.resetsAt });
+  const { container, render } = await mount(<AnalyzeHarness accountId="owner" />);
+  await click(container.querySelector(".copilot-analyze-button"));
+  const button = container.querySelector<HTMLButtonElement>(".copilot-analyze-confirmation-actions button:last-child")!;
+  expect(container.textContent).toContain('copilot.ownerUsage{"count":7}');
+  expect(container.textContent).toContain("$0.012345 / $1.00");
+  expect(container.textContent).toContain("$0.003");
+  expect(container.textContent).not.toContain("copilot.freeQuota");
+  expect(button.disabled).toBe(false);
+  await act(async () => { window.dispatchEvent(new Event("focus")); });
+  expect(container.textContent).toContain("copilot.ownerExhausted");
+  expect(button.disabled).toBe(true);
+  await render(<AnalyzeHarness accountId="member" />);
+  expect(container.querySelector('[role="dialog"]')).toBeNull();
+  await click(container.querySelector(".copilot-analyze-button"));
+  expect(container.textContent).toContain("copilot.freeQuota");
+  expect(container.textContent).not.toContain("copilot.owner");
+  expect(container.textContent).not.toContain("$1.00");
+});
+
 it("never invents a remaining quota if the server cannot be reached", async () => {
   vi.mocked(readAnalysisQuota).mockRejectedValueOnce(new Error("offline"));
   const { container } = await mount(<AnalyzeHarness accountId="account" />);

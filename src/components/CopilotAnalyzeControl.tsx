@@ -24,14 +24,22 @@ type Props = {
   onConfirm: () => void | Promise<void>;
 };
 
+const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 6 });
+
+function formatMicroUsd(amount: number) {
+  return usd.format(amount / 1_000_000);
+}
+
 export function CopilotAnalyzeControl({
   scope, request, accountId, battleContext, isAnalyzeConfirmationOpen, isAnalyzeDisabled,
   isBusy, isEstimatePreparing = false, startedAt, hasResponse, analyzeLabel, onRequest, onClose, onConfirm,
 }: Props) {
   const { t } = useLocalization();
-  const [quota, setQuota] = useState<AnalysisQuota | null | undefined>();
+  const [allowance, setAllowance] = useState<{ id: string; quota: AnalysisQuota | null }>();
+  const quota = allowance?.id === accountId ? allowance?.quota : undefined;
+  const exhausted = quota?.owner ? quota.usedMicroUsd >= quota.limitMicroUsd : quota?.remaining === 0;
   useEffect(() => {
-    setQuota(undefined);
+    setAllowance(undefined);
     if (!isAnalyzeConfirmationOpen || !accountId) return;
     let active: AbortController | undefined;
     let timer: number | undefined;
@@ -42,11 +50,11 @@ export function CopilotAnalyzeControl({
       active = controller;
       void readAnalysisQuota(id, controller.signal).then((value) => {
         if (controller.signal.aborted) return;
-        setQuota(value);
+        setAllowance({ id, quota: value });
         const delay = value.resetsAt - Date.now();
         if (delay > 0 && delay <= 86_400_000) timer = window.setTimeout(() => refresh(id), delay + 1000);
       }).catch(() => {
-        if (!controller.signal.aborted) setQuota(null);
+        if (!controller.signal.aborted) setAllowance({ id, quota: null });
       });
     }
     const onFocus = () => refresh(accountId);
@@ -139,10 +147,23 @@ export function CopilotAnalyzeControl({
               </dl>
             : <p>{t("copilot.estimateUnavailable")}</p>}
           {accountId ? <>
-            <strong aria-live="polite">
-              {quota ? t("copilot.freeQuota", { remaining: quota.remaining, limit: quota.limit })
-                : t(quota === null ? "copilot.quotaUnavailable" : "copilot.quotaLoading")}
-            </strong>
+            <div aria-live="polite">
+              {quota?.owner ? <>
+                <strong>{t("copilot.ownerUsage", { count: quota.calls })}</strong>
+                <dl className="copilot-estimate">
+                  <dt>{t("copilot.ownerBudget")}</dt>
+                  <dd>{formatMicroUsd(quota.usedMicroUsd)} / {formatMicroUsd(quota.limitMicroUsd)}</dd>
+                  {quota.reservedMicroUsd > 0 ? <>
+                    <dt>{t("copilot.ownerReserved")}</dt>
+                    <dd>{formatMicroUsd(quota.reservedMicroUsd)}</dd>
+                  </> : null}
+                </dl>
+                {exhausted ? <strong>{t("copilot.ownerExhausted")}</strong> : null}
+              </> : <strong>
+                {quota ? t("copilot.freeQuota", { remaining: quota.remaining, limit: quota.limit })
+                  : t(quota === null ? "copilot.quotaUnavailable" : "copilot.quotaLoading")}
+              </strong>}
+            </div>
             <small>{t("copilot.quotaReset")}</small>
           </> : null}
           <small>{t("copilot.autoSaveNotice")}</small>
@@ -153,7 +174,7 @@ export function CopilotAnalyzeControl({
             }}>
               {t("common.cancel")}
             </button>
-            <button type="button" disabled={(Boolean(accountId) && quota === undefined) || quota?.remaining === 0} onClick={() => void onConfirm()}>
+            <button type="button" disabled={(Boolean(accountId) && quota === undefined) || exhausted} onClick={() => void onConfirm()}>
               {t("copilot.startAnalysis")}
             </button>
           </div>

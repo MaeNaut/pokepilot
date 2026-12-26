@@ -50,6 +50,7 @@ describe("Hosted analysis", () => {
   function siteSetup() {
     const gate = {
       ...env.POKEPILOT_ANALYSIS_GATE!.getByName("test"),
+      dailyQuota: vi.fn<PokePilotAnalysisGateClient["dailyQuota"]>().mockResolvedValue({ limit: 5, remaining: 4, resetsAt: 86400000 }),
       reserveSite: vi.fn<PokePilotAnalysisGateClient["reserveSite"]>().mockResolvedValue(0),
       settleSite: vi.fn(async () => {}),
     };
@@ -70,12 +71,51 @@ describe("Hosted analysis", () => {
     for (let i = 0; i < 2; i++) expect((await worker.fetch(analyzeRequest("low"), siteEnv)).status).toBe(200);
     expect(gate.reserveSite).toHaveBeenCalledOnce();
     expect(gate.reserveSite).toHaveBeenCalledBefore(vi.mocked(analyzeWithOpenAiLuna));
-    expect(gate.reserveSite).toHaveBeenCalledWith(expect.any(String), expect.any(String), expect.any(Number));
+    expect(gate.reserveSite).toHaveBeenCalledWith(expect.any(String), expect.any(String), expect.any(Number), false);
     expect(gate.settleSite).toHaveBeenCalledExactlyOnceWith(expect.any(String), 12_000, 1_235);
     expect(analyzeWithOpenAiLuna).toHaveBeenCalledOnce();
     expect(vi.mocked(analyzeWithOpenAiLuna).mock.calls[0][1]).toMatchObject({
       apiKey: env.OPENAI_API_KEY, reasoningEffort: "low", maxRetries: 0,
     });
+  });
+
+  it("uses the same site key and the verified owner's budget for both quota and dispatch", async () => {
+    const { siteEnv, gate } = siteSetup();
+    const ownerEnv = { ...siteEnv, POKEPILOT_OWNER_ACCOUNT_ID: "account-a" };
+    const usage = {
+      owner: true as const, calls: 6, usedMicroUsd: 20_000, reservedMicroUsd: 0,
+      limitMicroUsd: 1_000_000, resetsAt: 86400000,
+    };
+    gate.dailyQuota.mockResolvedValueOnce(usage);
+    const response = await worker.fetch(new Request("https://pokepilot.app/api/pokepilot/analysis-quota", {
+      headers: { "X-PokePilot-Account-Id": "account-a" },
+    }), ownerEnv);
+    expect(response.headers.get("Cache-Control")).toContain("no-store");
+    expect(await response.json()).toEqual({ ok: true, ...usage });
+    expect(gate.dailyQuota).toHaveBeenCalledWith(expect.any(String), true);
+    vi.mocked(analyzeWithOpenAiLuna).mockResolvedValueOnce(result);
+    for (let i = 0; i < 2; i++) expect((await worker.fetch(analyzeRequest("low"), ownerEnv)).status).toBe(200);
+    expect(gate.reserveSite).toHaveBeenCalledExactlyOnceWith(
+      gate.dailyQuota.mock.calls[0][0], expect.any(String), expect.any(Number), true,
+    );
+    expect(vi.mocked(analyzeWithOpenAiLuna).mock.calls[0][1]).toMatchObject({ apiKey: env.OPENAI_API_KEY });
+    expect(analyzeWithOpenAiLuna).toHaveBeenCalledOnce();
+  });
+
+  it("does not fall back to the public budget or let a client claim owner status", async () => {
+    const { siteEnv, gate } = siteSetup();
+    const ownerEnv = { ...siteEnv, POKEPILOT_OWNER_ACCOUNT_ID: "account-a" };
+    gate.reserveSite.mockResolvedValue(10_000);
+    expect((await worker.fetch(analyzeRequest("low"), ownerEnv)).status).toBe(429);
+    expect(gate.reserveSite.mock.calls.map(call => call[3])).toEqual([true]);
+    vi.mocked(readAccountSession).mockResolvedValue({ account: { id: "account-b" } });
+    expect((await worker.fetch(analyzeRequest("low"), ownerEnv)).status).toBe(403);
+    const request = analyzeRequest("low");
+    request.headers.set("X-PokePilot-Account-Id", "account-b");
+    request.headers.set("X-PokePilot-Owner", "true");
+    expect((await worker.fetch(request, ownerEnv)).status).toBe(429);
+    expect(gate.reserveSite.mock.calls.map(call => call[3])).toEqual([true, false]);
+    expect(analyzeWithOpenAiLuna).not.toHaveBeenCalled();
   });
 
   it("never falls back or accepts an anonymous, cross-origin or expensive site request", async () => {
@@ -243,6 +283,7 @@ describe("Hosted analysis", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("Cache-Control")).toContain("no-store");
     expect(await response.json()).toEqual({ ok: true, remaining: 4, limit: 5, resetsAt: 86400000 });
+    expect(gate.dailyQuota).toHaveBeenCalledExactlyOnceWith(expect.any(String), false);
     expect(gate.reserveSite).not.toHaveBeenCalled();
     expect(analyzeWithOpenAiLuna).not.toHaveBeenCalled();
   });

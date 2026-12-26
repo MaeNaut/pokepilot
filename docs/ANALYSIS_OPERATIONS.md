@@ -50,13 +50,22 @@ Set `POKEPILOT_ANALYSIS_PAUSED=true` for emergency maintenance. See the
 - Signed-in, same-origin Luna low only, no SDK retries, 8,000 maximum output.
   Cache hits and local followers share only within an account and do not
   reserve a second dispatch.
-- The gate permits one running site analysis/account, 64 total. In addition
-  to the existing request admission window, enforce 10 seconds between
-  dispatches, five per account per UTC day and USD 3 per environment per UTC
-  day. There is no monthly budget or rollover. Both environments together can
-  reserve USD 6 per UTC day; evaluation scripts are separate. The quota
-  endpoint returns only this account's daily attempts and UTC reset timestamp,
-  not the service budget. The authoritative reservation is checked on dispatch.
+- One running analysis per account, 64 total. Both pools share request
+  admission, concurrency, rolling minute limits, the emergency pause and
+  the same Worker key. There is no monthly budget or rollover.
+- Members: 10 seconds between dispatches, five per account per UTC day and
+  a shared USD 3 daily budget per environment. Their quota response includes
+  remaining calls, the daily count limit and the reset time, not spend.
+- Optional owner: only a verified session matching `POKEPILOT_OWNER_ACCOUNT_ID`
+  gets a separate USD 1 per UTC day, no daily count cap and a 3-second
+  interval. The confirmation dialog shows this pool's dispatch count and
+  estimated spend, including outstanding reservations. A new reservation
+  must fit the remaining funds. Neither pool can borrow from the other.
+- The dispatch fixes the pool and UTC day, even if settlement is delayed.
+  Existing rows stay in the member pool. Changing the owner mid-day does
+  not reset the owner pool. Production and QA together can reserve USD 6
+  per day plus USD 1 for each environment with an owner. Evaluation scripts
+  are separate.
 - The PokePilot project's Luna limits were 5,000 RPM and 2,000,000 TPM at
   review. These are rolling 60-second app checks, not a promise of upstream
   capacity. Other API clients may consume organization capacity independently.
@@ -64,7 +73,7 @@ Set `POKEPILOT_ANALYSIS_PAUSED=true` for emergency maintenance. See the
   prepared prompt and schema plus framing allowance, maximum cache-write
   pricing and full output. This deliberately overestimates most inputs and
   may reject a burst before the provider would. The gate retains only an
-  opaque account ID, random token, timestamp, counts and integer micro-USD.
+  opaque account ID, random token, pool flag, timestamp, counts and integer micro-USD.
 - On measured usage (including invalid responses), settle once at standard
   rates rounded up to micro-USD. Keep actual input plus maximum output for
   the rolling window. Unknown charges, missing usage and failed settlement
