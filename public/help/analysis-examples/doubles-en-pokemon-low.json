@@ -1,9 +1,9 @@
 {
   "id": "doubles-en-pokemon-low",
-  "generatedAt": "2026-12-27T19:48:31.096Z",
+  "generatedAt": "2026-12-27T23:06:48.768Z",
   "model": "gpt-6-luna",
   "reasoningEffort": "low",
-  "promptVersion": 121,
+  "promptVersion": 122,
   "regulation": "M-D",
   "battleFormat": "doubles",
   "locale": "en",
@@ -93,29 +93,35 @@
   },
   "inputHash": "1df44c89ddadf2206ddb1fa82729a186b8a6599cfe0e416b737ffdb77638822c",
   "execution": {
-    "durationMs": 6826,
-    "totalTokens": 14288,
-    "estimatedCostUsd": 0.00148526
+    "durationMs": 7836,
+    "totalTokens": 16111,
+    "estimatedCostUsd": 0.0016707400000000002
   },
   "response": {
     "version": 2,
     "scope": "pokemon",
     "title": "Regidrago",
     "paragraphs": [
-      "Regidrago is a Life Orb special attacker built to make Dragon Energy hit hard while it remains near full HP; its power falls with its current HP, and Life Orb also costs HP after attacks. Whimsicott can set Tailwind for four turns, doubling the side’s Speed and giving Regidrago a way to act sooner, but Tailwind is a side effect rather than a Regidrago move. Its 32 Stat Points in Special Attack and 32 in Speed are separate from its Timid nature; its displayed stats are 152 Special Attack and 145 Speed.",
-      "Dragon’s Maw boosts Regidrago’s Dragon-type attacks, supporting Dragon Energy and Draco Meteor, while Earth Power provides a non-Dragon special attack. Protect offers a way to preserve HP or wait out a turn, but using attacks repeatedly with Life Orb works against Dragon Energy’s HP-based power. Regidrago is weak to Ice, Dragon, and Fairy: Gholdengo resists Ice, Whimsicott is immune to Dragon, and Gholdengo resists Fairy. Those are type-level answers, not guarantees of safe switches."
+      "Regidrago is a special attacker built around Dragon Energy: Dragon’s Maw boosts its Dragon-type attacks, and Dragon Energy’s power falls as Regidrago loses HP. Life Orb strengthens its attacks but costs HP after each attack, so preserving its health helps keep its spread attack threatening. Its 32 Stat Points in Special Attack and 32 in Speed support that plan; Timid is its nature, while the remaining 2 points are in Defense.",
+      "Whimsicott can support Regidrago with Tailwind, which doubles the party’s Speed for four turns. Regidrago’s Dragon Energy reaches all adjacent foes, while Earth Power and Draco Meteor target one adjacent battler; Draco Meteor lowers Regidrago’s Special Attack, making it a more costly choice for repeated pressure. Regidrago is weak to Fairy, and Charizard resists Fairy, offering type-level support without guaranteeing a safe switch-in."
     ],
     "recommendations": [
       {
-        "id": "tailwind-plan",
-        "title": "Use Whimsicott’s Tailwind to support Regidrago’s attack window.",
-        "reason": "When you want to accelerate the team, Whimsicott can establish Tailwind while Regidrago threatens both opposing slots with Dragon Energy. The four-turn side effect can help Regidrago move sooner, but using that turn for Tailwind means Whimsicott is not attacking then.",
+        "id": "preserve-hp",
+        "title": "Preserve Regidrago’s HP for Dragon Energy.",
+        "reason": "Dragon Energy loses power as Regidrago’s current HP falls, while Life Orb costs HP after attacks. Protect can help conserve health when attacking would leave Regidrago exposed, though it also gives up an attack that turn.",
+        "priority": "high"
+      },
+      {
+        "id": "tailwind-support",
+        "title": "Use Whimsicott’s Tailwind to support Regidrago’s attacks.",
+        "reason": "Tailwind doubles party Speed for four turns, giving Regidrago a window to apply Dragon Energy pressure before opponents act. The support depends on Whimsicott spending an action to set it up, and the effect is limited in duration.",
         "priority": "medium"
       },
       {
-        "id": "dragon-cover",
-        "title": "Keep Whimsicott available against Dragon-type pressure.",
-        "reason": "Whimsicott’s Grass/Fairy typing makes it immune to Dragon-type attacks, giving it a specific defensive answer to Regidrago’s Dragon weakness. This is a type-based matchup benefit, not proof that every switch is safe.",
+        "id": "fairy-positioning",
+        "title": "Position Charizard against Fairy-type pressure.",
+        "reason": "Regidrago is weak to Fairy, while Charizard’s current Fire/Flying typing resists Fairy. This is type-level coverage rather than proof that Charizard can safely switch into a particular attack.",
         "priority": "medium"
       }
     ],

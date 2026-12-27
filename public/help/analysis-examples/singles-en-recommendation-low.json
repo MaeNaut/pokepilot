@@ -1,9 +1,9 @@
 {
   "id": "singles-en-recommendation-low",
-  "generatedAt": "2026-12-27T19:47:42.662Z",
+  "generatedAt": "2026-12-27T23:06:21.624Z",
   "model": "gpt-6-luna",
   "reasoningEffort": "low",
-  "promptVersion": 121,
+  "promptVersion": 122,
   "regulation": "M-D",
   "battleFormat": "singles",
   "locale": "en",
@@ -80,35 +80,36 @@
   },
   "inputHash": "ea9ee192699d927bc9811e7c7713a0b275bf867881d8e4fb00305d4c6f7c4d8c",
   "execution": {
-    "durationMs": 9748,
-    "totalTokens": 34464,
-    "estimatedCostUsd": 0.0035942900000000004
+    "durationMs": 11207,
+    "totalTokens": 35469,
+    "estimatedCostUsd": 0.0037322400000000004
   },
   "response": {
     "version": 2,
     "scope": "recommendation",
     "title": "Mega Golisopod Offense",
     "paragraphs": [
-      "For the open slot, I would prioritize an addition that gives this singles roster more type-based answers to Ice and Fairy without displacing its Stealth Rock and pivoting plan. Heatran, Tinkaton, and Gholdengo each have supplied team-threat resistances to both types, but those resistances are not guarantees of safe switch-ins; the best fit depends on whether you value Heatran’s broad special pressure, Tinkaton’s disruption, or Gholdengo’s Ghost-type offense."
+      "Keep Golisopod's Mega Stone as the centerpiece: its projected Mega form trades its current Electric, Flying, and Rock weaknesses for a 4× Fire weakness, so the open slot should ease the team's present Ice and Fairy pressure without requiring a second Mega. Heatran and Tinkaton offer that defensive help, while the team’s existing Garchomp keeps Stealth Rock and the current fast physical attackers and special attackers remain intact. These are alternatives for the open slot, not a prescribed three-Pokemon lineup.",
+      "I favor candidates whose supplied moves and abilities add a distinct job rather than another special attacker by default. Heatran and Tinkaton avoid the roster's existing item conflict in their representative samples; Gholdengo's Choice Specs duplicates Latios's held item, so that sample would need an item change to comply with Item Clause."
     ],
     "recommendations": [
       {
         "id": "heatran",
-        "title": "Add Heatran for broad defensive coverage.",
-        "reason": "Flash Fire and Earth Power give Heatran a concrete special-attacking option, while its supplied team-threat profile resists Ice and Fairy and is immune to Poison. The tradeoff is that Heatran itself is weak to Water, Fighting, and Ground, so it adds no blanket answer to those attacks.",
-        "priority": "medium"
+        "title": "Add Heatran to ease Ice and Fairy pressure.",
+        "reason": "Heatran's representative Flash Fire and Magma Storm set adds a Fire-type attacker and is listed as resisting both Ice and Fairy, which matter to several current teammates. It is weak to Water, Fighting, and Ground, so it is not a universal defensive answer; its Air Balloon sample is distinct from the current holders, but the team must still protect that item-dependent option from being popped.",
+        "priority": "high"
       },
       {
         "id": "tinkaton",
-        "title": "Add Tinkaton for disruption and Dragon coverage.",
-        "reason": "Mold Breaker, Encore, and Play Rough give Tinkaton a distinct disruptive option alongside direct Fairy-type offense; its supplied team-threat profile resists Ice and Fairy and is immune to Dragon. It also brings the action-denial responsibility, but its Fire and Ground weaknesses are important costs, and the supplied profile does not make it a general defensive fix.",
+        "title": "Add Tinkaton for defensive coverage and disruption.",
+        "reason": "Tinkaton's Mold Breaker set pairs Gigaton Hammer with Encore, while its fit resists Fairy and is immune to Dragon, giving the team coverage against two pressing types and an action-denial option. Its Air Balloon sample does not duplicate a current item, but Tinkaton is weak to Fire and Ground and adds another physical attacker rather than a new special attacker.",
         "priority": "medium"
       },
       {
         "id": "gholdengo",
-        "title": "Add Gholdengo for Ghost-type offense.",
-        "reason": "Good as Gold and Make It Rain support a special-attacking role, while its supplied team-threat profile resists Ice and Fairy and is immune to Poison. Its own Ground, Ghost, and Dark weaknesses are the tradeoff, and it overlaps the roster’s existing special-attacking role rather than adding a distinct support responsibility.",
-        "priority": "low"
+        "title": "Consider Gholdengo if you can change its held item.",
+        "reason": "Good as Gold and Make It Rain give Gholdengo a distinct special-attacking option, and its fit resists Ice and Fairy while being immune to Poison. Its representative Choice Specs duplicates Latios's held item, so the sampled item cannot be used on this roster under Item Clause; the listed Air Balloon alternative avoids that conflict, but Gholdengo remains weak to Fire, Ground, Ghost, and Dark.",
+        "priority": "medium"
       }
     ],
     "source": "hosted",

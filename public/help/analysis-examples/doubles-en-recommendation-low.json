@@ -1,9 +1,9 @@
 {
   "id": "doubles-en-recommendation-low",
-  "generatedAt": "2026-12-27T19:48:51.444Z",
+  "generatedAt": "2026-12-27T23:04:38.357Z",
   "model": "gpt-6-luna",
   "reasoningEffort": "low",
-  "promptVersion": 121,
+  "promptVersion": 122,
   "regulation": "M-D",
   "battleFormat": "doubles",
   "locale": "en",
@@ -78,37 +78,37 @@
     ],
     "selectedSlot": 5
   },
-  "inputHash": "1e83debd37209ce45f1986d42edd47b9a5b55dc5ad03c5860caa4f15170014f8",
+  "inputHash": "d1ebab0dfbfe664dda4896fb56a23ad7bb1b5df80333017f06ec573370b983bb",
   "execution": {
-    "durationMs": 9055,
-    "totalTokens": 32959,
-    "estimatedCostUsd": 0.0034429900000000004
+    "durationMs": 11377,
+    "totalTokens": 34294,
+    "estimatedCostUsd": 0.00357754
   },
   "response": {
     "version": 2,
     "scope": "recommendation",
     "title": "Regidrago Spam",
     "paragraphs": [
-      "Keep the open slot focused on strengthening the existing Tailwind-led spread offense: Whimsicott can double the team's Speed while Regidrago pressures both opponents with Dragon Energy. Heatran most directly adds type-based coverage for Ice and Flying while bringing Earth Power, though it adds another special attacker rather than a new attacking role. These are addition options, not a usage-based ranking, and each keeps a distinct item under Item Clause.",
-      "Incineroar offers Fake Out and Intimidate-based disruption, while Indeedee Female offers Follow Me and Helping Hand support. Indeedee Female's Trick Room is a separate speed-control option, not something to layer with Tailwind; choosing that route changes the team's sequencing. None of these additions activates a Mega, so Charizard Mega Y remains the roster's Mega option."
+      "For the open slot, prioritize support that helps Regidrago deliver Dragon Energy while adding a useful defensive or disruption option. Incineroar offers the clearest immediate disruption, Indeedee Female can redirect single-target attacks, and Heatran adds a type-level answer to Ice; each choice has a distinct cost, so treat these as alternatives rather than a fixed package.",
+      "Indeedee Female’s Psychic Surge would replace Rillaboom’s Grassy Terrain if Indeedee Female enters later, while the reverse order leaves Grassy Terrain active. That terrain conflict matters alongside the team’s Tailwind plan, so choose it for the redirection and support rather than assuming both field effects can coexist."
     ],
     "recommendations": [
       {
-        "id": "heatran",
-        "title": "Add Heatran for sturdier type coverage.",
-        "reason": "Heatran's representative set includes Earth Power, and its supplied fit identifies resistance to Ice and Flying plus immunity to Poison. That helps address types that pressure several current members, but Heatran is another special attacker, and its Water, Fighting, and Ground weaknesses remain important costs to consider.",
+        "id": "incineroar",
+        "title": "Add Incineroar for immediate disruption.",
+        "reason": "Fake Out can disrupt an opposing target on Incineroar’s first turn on the field, and Intimidate lowers opposing Attack on entry. This adds a concrete control option, but Incineroar is slow and its Ground weakness leaves that pressure unaddressed at the type level.",
         "priority": "high"
       },
       {
-        "id": "incineroar",
-        "title": "Add Incineroar for immediate disruption.",
-        "reason": "Fake Out gives Incineroar an opening-turn disruption option, while its fit records resistance to Ice, a type that pressures three current members. Its Water weakness is a concrete cost, and adding another physical attacker does not expand the team's special offense.",
+        "id": "indeedee-female",
+        "title": "Add Indeedee Female for single-target redirection.",
+        "reason": "Follow Me can redirect opposing single-target attacks to Indeedee Female, potentially protecting an adjacent Regidrago while it attacks. Psychic Surge supplies Psychic Terrain, but it competes with Rillaboom’s Grassy Terrain, and Indeedee Female is weak to Bug.",
         "priority": "medium"
       },
       {
-        "id": "indeedee-female",
-        "title": "Add Indeedee Female for ally support.",
-        "reason": "Follow Me can redirect opposing single-target attacks in Doubles, and Helping Hand can boost an adjacent ally's attack that turn. Its fit lists Bug and Dark weaknesses, and its Trick Room option would require choosing a different turn-order plan from the team's Tailwind mode.",
+        "id": "heatran",
+        "title": "Add Heatran for Ice-type resistance.",
+        "reason": "Heatran’s Flash Fire and Earth Power give it a distinct defensive and attacking profile, while its team fit includes resistance to Ice. This is type-level coverage, not a guaranteed switch-in, and Heatran’s Ground weakness is an important cost.",
         "priority": "medium"
       }
     ],
@@ -2826,12 +2826,12 @@
           }
         ],
         "baseStats": {
-          "hp": 60,
-          "attack": 65,
-          "defense": 55,
-          "specialAttack": 105,
-          "specialDefense": 95,
-          "speed": 95
+          "hp": 70,
+          "attack": 55,
+          "defense": 65,
+          "specialAttack": 95,
+          "specialDefense": 105,
+          "speed": 85
         },
         "speedTier": "mid",
         "requiresMegaStone": false,

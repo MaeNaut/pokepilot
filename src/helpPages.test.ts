@@ -58,7 +58,8 @@ describe.each(["ko", "en"])("static %s help", (locale) => {
   it("documents free analysis and account sync without legacy fallback claims", () => {
     expect(sitemap).not.toContain("/help/api-key-");
     expect(html).not.toContain("/help/api-key-");
-    expect(html).toContain("Luna low");
+    expect(html).toContain("GPT 6 Luna");
+    expect(html).not.toMatch(/Luna\s+(low|medium)/i);
     expect(html).toContain("UTC");
     expect(html).not.toContain("Sol low");
     if (locale === "ko") {

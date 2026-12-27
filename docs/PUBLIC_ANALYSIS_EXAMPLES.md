@@ -18,8 +18,8 @@ the same six builds as each article's full Showdown download.
   from [Alpensee Tour #87](https://play.limitlesstcg.com/tournament/6afff366ada8eea1c94ce8ca/standings).
   The species, abilities, items, natures and moves come from the sheet. The
   stat points are PokePilot examples, not the player's undisclosed spreads.
-  Both articles lead with Whimsicott and Regidrago. The Korean team result
-  keeps Charizard and Gholdengo in back, the English one Charizard and Rillaboom.
+  Both articles lead with Whimsicott and Regidrago, keeping Charizard and
+  Gholdengo in reserve.
 - Use PokePilot's own card and report layouts. Keep the PokéAPI, Pokémon
   Showdown and team source credits and the unofficial fan-tool notice. Credits
   do not grant commercial rights to third-party assets.
@@ -31,20 +31,31 @@ the same six builds as each article's full Showdown download.
   analysis (singles slot 3, doubles slot 5). The corresponding
   `<format>-five-team.txt` keeps exactly the first five. Only Find uses it,
   targeting an addition to slot 6, not a replacement. JSON indices start at 0.
-- Each language was run independently with GPT 6 Luna, low reasoning. The
-  initial v121 edition used 16 selected results and 16 additional calls for
-  editorial review (estimated $0.0786 for 32 calls, not an invoice).
-- The Korean refresh reused six reviewed responses from the
-  [v121/v122 comparison](evaluations/md-luna-low-v121-v122-2026-12-27.csv).
-  No new API calls or translations were made. Korean singles Find and Sample
-  and all eight English results remain v121; those inputs had no v122 runs.
-  The table lists the selected v122 rounds and their blind IDs. Use the
-  ledger's input and public response hashes to check the originals.
+- All 16 examples use prompt v122 and GPT 6 Luna with low reasoning. The app
+  and articles display the fixed model name only. Keep the effort in the
+  records and the existing file paths. The two languages are independent
+  runs, not translations.
+- Six Korean responses came from the
+  [paired review](evaluations/md-luna-low-v121-v122-2026-12-27.csv) (IDs in parentheses).
+  The [remaining ten](evaluations/md-public-v122-2026-12-27.csv) were each run five
+  times with the same input per case. Usage estimate: $0.125582 across all
+  50 calls, not an invoice. Of those, 47 were eligible for editorial review:
+  two had grounding warnings and one failed validation. Favor clear, accurate
+  explanations of the actual moves, held items, stat changes and tradeoffs.
+  The table records the selected round, not a quality score.
 
-  | Korean example | Pokemon | Team | Find | Sample |
+  | Format and language | Pokemon | Team | Find | Sample |
   | --- | --- | --- | --- | --- |
-  | Singles | 2 (`d6f1d`) | 4 (`0e896`) | v121 | v121 |
-  | Doubles | 1 (`61c40`) | 1 (`ad121`) | 1 (`18350`) | 2 (`bdc98`) |
+  | Singles KO | 2 (`d6f1d`) | 4 (`0e896`) | 2 | 4 |
+  | Doubles KO | 1 (`61c40`) | 1 (`ad121`) | 1 (`18350`) | 2 (`bdc98`) |
+  | Singles EN | 2 | 4 | 3 | 2 |
+  | Doubles EN | 4 | 5 | 1 | 4 |
+
+  In both ledgers, `input_sha256` matches the record's `inputHash`. For
+  `public_sha256`, omit `source`, `recommendationCandidates` and
+  `optimizationCandidates` from `response`, then hash its UTF-8
+  `JSON.stringify` output in recorded key order.
+
 - The articles disclose selection. Check game mechanics and candidate identities
   separately. Keep editorial strategy, corrections and caveats outside the
   original model text. Never repair a response by rewriting the screenshot or
@@ -80,6 +91,5 @@ the same six builds as each article's full Showdown download.
    team or explicit blank workspace must take precedence over a first-visit
    default.
 
-The Korean refresh was checked locally against the six recorded response
-digests, both article languages, and desktop, tablet, mobile and no-script
-layouts. Publishing and checking the live URLs are separate release steps.
+Verify the selected response digests before release. Publishing and
+checking the live URLs are separate release steps.

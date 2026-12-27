@@ -60,7 +60,8 @@ describe.each(articles)("M-D $battleFormat ($locale)", ({ battleFormat, locale, 
     expect(document.documentElement.lang).toBe(locale);
     expect(document.querySelectorAll("main > section")).toHaveLength(6);
     expect(document.querySelector("input, .adsbygoogle, .example-transcript, #comparison")).toBeNull();
-    expect(document.body.textContent).not.toMatch(/카바만다|kabamanda|M-C|medium/i);
+    expect(document.body.textContent).not.toMatch(/카바만다|kabamanda|M-C|medium|Luna\s+low/i);
+    expect(document.querySelector(".article-meta")?.textContent).toContain("GPT 6 Luna");
     const ids = Array.from(document.querySelectorAll("[id]"), el => el.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const link of document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')) {
@@ -108,10 +109,9 @@ describe.each(articles)("M-D $battleFormat ($locale)", ({ battleFormat, locale, 
     const find = scope === "recommendation";
     const size = find ? 5 : 6;
     const selected = find ? 5 : scope === "optimization" ? (battleFormat === "singles" ? 2 : 4) : 0;
-    const isV122 = locale === "ko" && (battleFormat === "doubles" || scope === "pokemon" || scope === "team");
     expect(result).toMatchObject({
       id, battleFormat, locale, teamSize: size, regulation: "M-D", reasoningEffort: "low",
-      model: "gpt-6-luna", promptVersion: isV122 ? 122 : 121, qualityWarnings: [], response: { source: "hosted", scope },
+      model: "gpt-6-luna", promptVersion: 122, qualityWarnings: [], response: { source: "hosted", scope },
     });
     expect(result.inputHash).toMatch(/^[a-f0-9]{64}$/);
     expect(result.inputSummary.selectedSlot).toBe(selected);
@@ -127,6 +127,7 @@ describe.each(articles)("M-D $battleFormat ($locale)", ({ battleFormat, locale, 
     const copy = section.querySelector<HTMLElement>(".analysis-showcase-copy")!;
     expect(copy.dataset.source).toBe(id);
     expect(copy.textContent!.length).toBeGreaterThan(10);
+    expect(section.querySelector("figcaption")?.textContent).toContain("GPT 6 Luna");
     const img = section.querySelector(".analysis-figure img")!;
     expect(img.getAttribute("src")).toBe(`/help/analysis-examples/${id}.png`);
     const text = section.querySelector<HTMLElement>(".analysis-accessible-text")!;

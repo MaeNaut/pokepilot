@@ -26,7 +26,7 @@ responsive web app.
 - Export individual builds and full teams as shareable PNG images.
 - Use English or Korean with system, light, and dark themes across desktop, tablet, and mobile layouts.
 - Sign in with Google to synchronize saved teams, bounded analysis history, language, theme, default battle format, tutorial completion, and the last selected analysis tab across devices.
-- Sign in with Google for up to five free Luna low analyses per UTC day, subject to shared service capacity.
+- Sign in with Google for up to five free GPT 6 Luna analyses per UTC day, subject to shared service capacity.
 - Confirming analysis saves the current team before the AI call. Save/sync failures block the call; unchanged saved teams are checked without rewriting them. Usage-based history retains the statistics season/date used for that analysis.
 - Before confirming, check the remaining daily allowance and the estimated duration. Opening the dialog does not call OpenAI or save the team.
 
@@ -123,7 +123,7 @@ Usage updates do not change the app's supported regulation or battle rules.
 - [Technical notes](./TECH_NOTES.md)
 - [Regulation M-D data](./docs/REGULATION_DATA.md)
 - [Account authentication](./docs/account-auth.md)
-- M-D examples: [Mega Golisopod Offense](https://pokepilot.app/help/singles-en.html) / [싱글](https://pokepilot.app/help/singles-ko.html) and [Regidrago Spam](https://pokepilot.app/help/doubles-en.html) / [더블](https://pokepilot.app/help/doubles-ko.html). Each uses a complete six-member team and a five-member input for Find, with recorded GPT 6 Luna low results.
+- M-D examples: [Mega Golisopod Offense](https://pokepilot.app/help/singles-en.html) / [싱글](https://pokepilot.app/help/singles-ko.html) and [Regidrago Spam](https://pokepilot.app/help/doubles-en.html) / [더블](https://pokepilot.app/help/doubles-ko.html). Each uses a complete six-member team and a five-member input for Find, with recorded GPT 6 Luna results.
 - [AdSense readiness and review checklist](./docs/ADSENSE_READINESS.md)
 - [Operational metrics](./docs/OPERATIONAL_METRICS.md)
 - [Analysis request and capacity controls](./docs/ANALYSIS_OPERATIONS.md)

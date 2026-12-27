@@ -1,9 +1,9 @@
 {
   "id": "doubles-en-optimization-low",
-  "generatedAt": "2026-12-27T19:52:45.647Z",
+  "generatedAt": "2026-12-27T23:06:59.805Z",
   "model": "gpt-6-luna",
   "reasoningEffort": "low",
-  "promptVersion": 121,
+  "promptVersion": 122,
   "regulation": "M-D",
   "battleFormat": "doubles",
   "locale": "en",
@@ -93,24 +93,36 @@
   },
   "inputHash": "3191b9416619933769770738113a269aa6c94583c1a6128bae76c9808912ba3e",
   "execution": {
-    "durationMs": 4592,
-    "totalTokens": 21322,
-    "estimatedCostUsd": 0.00196717
+    "durationMs": 5343,
+    "totalTokens": 22037,
+    "estimatedCostUsd": 0.00204399
   },
   "response": {
     "version": 2,
     "scope": "optimization",
     "title": "Sneasler",
     "paragraphs": [
-      "Keep Sneasler’s current Adamant build: its 32-point Attack and Speed investments produce 200 Attack and 172 Speed, while Close Combat, Gunk Shot, Rock Tomb, and Protect cover direct offense, Speed reduction, and self-protection. White Herb restores the Defense and Special Defense stages lowered by Close Combat, preserving the value of that attack’s power without leaving those drops in place; this is a distinct role from Rillaboom’s Fake Out and Whimsicott’s Tailwind.",
-      "The alternatives offer useful but narrower trades rather than a clear upgrade for this team. Fake Out adds first-turn flinch disruption but gives up Rock Tomb’s guaranteed Speed reduction, while Rock Slide trades that Speed control for a foe-spread attack with a flinch chance. Jolly keeps the same moves and points but shifts final stats from 200 Attack and 172 Speed to 182 Attack and 189 Speed; the shortlist supplies no matchup benchmark to show that the Speed gain is worth the Attack loss. The observed spread alternatives also do not provide a clearly stronger invested allocation for this set’s responsibilities."
+      "Keep Sneasler’s current Adamant build as the flexible baseline: its 32 Attack and 32 Speed points produce final stats of 200 Attack and 172 Speed, while Close Combat and Gunk Shot preserve strong physical attacks and Rock Tomb can lower a target’s Speed. White Herb can clear the stat drops from Close Combat, but it is single-use; Protect remains a separate option for preserving Sneasler’s position. The supplied alternatives do not establish a matchup-specific reason to give up this package.",
+      "The clearest role adjustment is Jolly, which keeps the same point allocation and moves but changes final Attack and Speed from 200 and 172 to 182 and 189. That exchanges Attack for Speed without a supplied benchmark to show which matters more. Rock Slide instead replaces Rock Tomb with a 75-power attack that can hit opposing adjacent positions and may flinch, but gives up Rock Tomb’s guaranteed Speed drop; neither change is a universally better fit."
     ],
     "recommendations": [
       {
         "id": "set-current",
-        "title": "Keep the current four moves and Adamant spread.",
-        "reason": "This retains Sneasler’s Rock Tomb Speed reduction alongside its three attacks and Protect, with White Herb addressing Close Combat’s stat drops. Fake Out offers immediate first-turn disruption but costs Rock Tomb, and the faster Jolly option lowers Attack from 200 to 182 without supplied matchup evidence that the Speed increase is needed.",
-        "priority": "high"
+        "title": "Keep the current set for its balanced pressure.",
+        "reason": "It retains Close Combat, Gunk Shot, Rock Tomb, and Protect alongside the current Adamant final stats. This preserves Rock Tomb’s Speed reduction and avoids a tradeoff for which the supplied shortlist gives no specific benchmark.",
+        "priority": "medium"
+      },
+      {
+        "id": "usage-spread-1-jolly",
+        "title": "Use Jolly when the extra Speed is worth the Attack loss.",
+        "reason": "With the same 32 Attack and 32 Speed points and the same moves, Jolly raises final Speed from 172 to 189 while lowering final Attack from 200 to 182. The supplied data does not identify a particular opponent or Speed threshold that would make that exchange decisive.",
+        "priority": "low"
+      },
+      {
+        "id": "usage-move-rockslide-2",
+        "title": "Choose Rock Slide for opposing-side spread pressure.",
+        "reason": "Rock Slide replaces Rock Tomb with a 75-power move that can hit opposing adjacent positions and has a 20% chance to flinch its target. The cost is losing Rock Tomb’s guaranteed Speed reduction, so keep Rock Tomb if that control is more valuable to the team’s plan.",
+        "priority": "low"
       }
     ],
     "source": "hosted",

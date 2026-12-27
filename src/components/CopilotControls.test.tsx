@@ -51,7 +51,7 @@ it("asks for confirmation before analysis and displays the matching estimates", 
   expect(onConfirm).not.toHaveBeenCalled();
   const dialog = container.querySelector('[role="dialog"]')!;
   expect(dialog.textContent).toContain('10–28');
-  expect(dialog.textContent).toContain("Luna low");
+  expect(dialog.querySelector(".copilot-analyze-confirmation-model")?.textContent).toBe("GPT 6 Luna");
   expect(dialog.textContent).not.toContain("$");
   expect(dialog.textContent).toContain("copilot.autoSaveNotice");
   expect(document.activeElement).toBe(dialog.querySelector("strong"));

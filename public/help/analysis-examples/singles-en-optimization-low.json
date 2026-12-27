@@ -1,9 +1,9 @@
 {
   "id": "singles-en-optimization-low",
-  "generatedAt": "2026-12-27T19:49:40.254Z",
+  "generatedAt": "2026-12-27T23:05:09.155Z",
   "model": "gpt-6-luna",
   "reasoningEffort": "low",
-  "promptVersion": 121,
+  "promptVersion": 122,
   "regulation": "M-D",
   "battleFormat": "singles",
   "locale": "en",
@@ -91,38 +91,32 @@
     ],
     "selectedSlot": 2
   },
-  "inputHash": "0e0848115fffdd62f413293366f3ab8a7645722d5fab040f3bbf4c152ca20685",
+  "inputHash": "2039cc5b3467b0acb0194e1d3dac7bf8df3476cd74639afbcaa42f74145b0974",
   "execution": {
-    "durationMs": 5096,
-    "totalTokens": 21026,
-    "estimatedCostUsd": 0.00199437
+    "durationMs": 5377,
+    "totalTokens": 21360,
+    "estimatedCostUsd": 0.00196589
   },
   "response": {
     "version": 2,
     "scope": "optimization",
     "title": "Primarina",
     "paragraphs": [
-      "Keep Primarina’s current Modest spread and Assault Vest if you want its balanced special offense, Aqua Jet priority, and Flip Turn pivoting together. Its 32 HP and 20 Defense points yield 187 HP and 114 Defense, while 14 Special Attack points produce 176 Special Attack; Assault Vest boosts its Special Defense but requires it to select damaging moves, which all four current moves satisfy.",
-      "The supplied 32 HP / 32 Special Attack spread keeps the same moves and item, raising Special Attack from 176 to 195 and Speed from 80 to 82 while lowering Defense from 114 to 94. That is a direct offensive-for-physical-bulk exchange, not an all-around upgrade. Sitrus Berry instead offers a one-time quarter-HP recovery at half HP or less, but gives up Assault Vest’s Special Defense boost. The shortlist has no alternative invested spread that preserves the current defensive allocation while increasing Special Attack."
+      "Keep Primarina’s current Modest spread and Assault Vest as the balanced default: 32 points in HP and 20 in Defense support its defensive presence, while 14 in Special Attack retain offensive pressure. Moonblast and Sparkling Aria provide special attacks, and Aqua Jet plus Flip Turn preserve priority and pivoting. Assault Vest boosts Special Defense but restricts Primarina to damaging moves, which its selected moves satisfy.",
+      "The Modest usage spread alternative reallocates 20 Defense points into Special Attack and 2 Speed points, changing the displayed stats from 114 to 94 Defense, 176 to 195 Special Attack, and 80 to 82 Speed. That is a real offensive gain, but it gives up meaningful physical bulk; the alternative Bold spread raises Defense to 125 while lowering Special Attack to 160. Neither supplied spread is an obvious broad upgrade over the current balance."
     ],
     "recommendations": [
       {
         "id": "set-current",
-        "title": "Keep the current balanced spread.",
-        "reason": "This retains the strongest supplied Defense allocation among the Modest spreads while preserving Moonblast, Sparkling Aria, Aqua Jet, and Flip Turn. Assault Vest also boosts Special Defense, though it does not allow non-damaging moves.",
-        "priority": "high"
+        "title": "Keep the current balance.",
+        "reason": "The current allocation retains more Defense than the Modest usage spread while keeping Primarina’s full set of special offense, priority, and pivoting. The Bold alternative improves Defense but costs Special Attack, so the supplied alternatives exchange one role-relevant stat for another rather than clearly improving the complete build.",
+        "priority": "medium"
       },
       {
         "id": "usage-spread-2",
-        "title": "Trade Defense for more Special Attack.",
-        "reason": "This candidate keeps the current item and all four moves while raising Special Attack to 195 and Speed to 82. It costs 20 Defense points and lowers final Defense to 94, so choose it when that physical-bulk loss is acceptable; the shortlist offers no invested spread that avoids this tradeoff while increasing Special Attack.",
-        "priority": "medium"
-      },
-      {
-        "id": "usage-item-2",
-        "title": "Choose Sitrus Berry for one-time recovery.",
-        "reason": "Sitrus Berry restores one quarter of maximum HP once when Primarina reaches half HP or less. Compared with the current Assault Vest, it gives up the 1.5× Special Defense effect, so this is a recovery-for-special-bulk exchange rather than a free improvement.",
-        "priority": "medium"
+        "title": "Trade Defense for more special pressure.",
+        "reason": "This Modest spread raises displayed Special Attack from 176 to 195 and Speed from 80 to 82 without changing the moves or Assault Vest. It costs 20 Defense points and lowers displayed Defense from 114 to 94, so choose it only if that offensive emphasis is worth the reduced physical bulk.",
+        "priority": "low"
       }
     ],
     "source": "hosted",

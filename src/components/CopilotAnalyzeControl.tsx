@@ -138,7 +138,7 @@ export function CopilotAnalyzeControl({
           <strong ref={analyzeConfirmationHeadingRef} tabIndex={-1}>
             {t("copilot.confirmAnalysis")}
           </strong>
-          <span className="copilot-analyze-confirmation-model">Luna low</span>
+          <span className="copilot-analyze-confirmation-model">GPT 6 Luna</span>
           {battleContext ? <small>{battleContext}</small> : null}
           {seconds
             ? <dl className="copilot-estimate">

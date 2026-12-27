@@ -1,9 +1,9 @@
 {
   "id": "singles-en-team-low",
-  "generatedAt": "2026-12-27T19:47:32.909Z",
+  "generatedAt": "2026-12-27T23:06:54.460Z",
   "model": "gpt-6-luna",
   "reasoningEffort": "low",
-  "promptVersion": 121,
+  "promptVersion": 122,
   "regulation": "M-D",
   "battleFormat": "singles",
   "locale": "en",
@@ -91,38 +91,37 @@
     ],
     "selectedSlot": 0
   },
-  "inputHash": "82068e036095e4275c1c1b8831f0524cb6eaf06b7bc2384953f864239d8c140c",
+  "inputHash": "def6a723b532b72a349ef9e388f8d36ad81e0d3ae12a42351fbdbff03b410cce",
   "execution": {
-    "durationMs": 12047,
-    "totalTokens": 15123,
-    "estimatedCostUsd": 0.00191754
+    "durationMs": 13528,
+    "totalTokens": 17410,
+    "estimatedCostUsd": 0.00224819
   },
   "response": {
     "version": 2,
     "scope": "team",
     "title": "Mega Golisopod Offense",
     "paragraphs": [
-      "Lead Garchomp with Golisopod and Primarina in reserve when you want Stealth Rock to make later switches costly and Golisopod to close with priority. Garchomp can use Dragon Tail to force a switch, while Rock Tomb can lower Speed; bring Golisopod in when it can use First Impression on its first turn in the field, or save Sucker Punch for an opponent choosing an eligible attack. Activate Golisopod Mega for its projected Tough Claws and Attack of 222, which boosts its contact moves, but remember that its projected Bug/Steel typing has a 4× Fire weakness.",
-      "Use Primarina as the special attacker and pivot in that trio: its Special Attack is 176, and Flip Turn can bring in a teammate after it hits. Its Water/Fairy typing is immune to Dragon, but it is weak to Electric, Grass, and Poison, so choose entries carefully. Against teams where Heatran's resistances and Taunt matter more, a plausible alternative trio is Golisopod, Meowscarada, and Heatran; Meowscarada's Choice Scarf gives it a supplied Speed of 288, while Heatran offers Taunt and an immunity to Fire through Flash Fire. That alternative gives up Garchomp's Stealth Rock and Primarina's Dragon immunity.",
-      "The endgame depends on keeping Golisopod's priority options available and using the rest of the trio to create an opening, not on a guaranteed safe switch or knockout. First Impression is restricted to Golisopod's first turn on the field, while Sucker Punch can fail if its target does not choose an eligible attack or acts first. Mega Golisopod's Leech Life can recover half the HP it removes, giving it a way to regain health when it can attack successfully."
+      "Lead Garchomp in the main trio of Garchomp, Primarina, and Golisopod, set Stealth Rock when the opening allows, then use Primarina’s Flip Turn to bring Golisopod into a favorable matchup and preserve it for the endgame. Mega Evolve Golisopod when its stronger 222 Attack and Tough Claws-boosted contact attacks matter; this changes its typing from Bug/Water to Bug/Steel, trading its current Electric weakness for a 4× Fire weakness. First Impression is an opening-on-entry option, while Sucker Punch is conditional on the target choosing an attack and not moving first, so neither is a guaranteed late-game button.",
+      "The trio has useful type-level exchanges: Garchomp is immune to Electric attacks that threaten Primarina, and Primarina is immune to Dragon attacks that threaten Garchomp. Mega Golisopod resists Fairy attacks that threaten Garchomp; Garchomp resists Rock attacks that threaten current Golisopod. These are coverage relationships, not proof of safe switches. Stealth Rock punishes opposing switches and Dragon Tail can force one, helping create later attack opportunities, though Dragon Tail acts at -6 priority. If the opponent’s matchup makes a special-heavy route preferable, use Garchomp, Latios, and Heatran instead, trading Golisopod’s Mega endgame and Primarina’s Dragon immunity for Latios’s Choice Specs special pressure and Heatran’s Taunt; this trio has no Mega activation."
     ],
     "recommendations": [
       {
-        "id": "rocks-pivot",
-        "title": "Start with Garchomp when entry damage will matter.",
-        "reason": "Stealth Rock damages opposing Pokemon as they switch in, and Dragon Tail can force a target to switch if its effect applies. This opening costs you immediate pressure from a faster lead, so use it when establishing the hazard and disrupting position outweighs attacking at once.",
+        "id": "rocks-pivot-finish",
+        "title": "Use Stealth Rock to open a pivoting route.",
+        "reason": "Lead Garchomp and establish Stealth Rock when the opponent cannot immediately punish the turn. Later, Primarina’s Flip Turn can bring in Golisopod, while Garchomp’s Dragon Tail can force switches and compound hazard pressure. The cost is spending turns on setup or pivoting instead of immediate damage.",
         "priority": "high"
       },
       {
-        "id": "mega-close",
-        "title": "Reserve Mega Golisopod for a priority-led finish.",
-        "reason": "Its projected Tough Claws boosts its selected contact moves, while First Impression is limited to its first turn on the field and Sucker Punch has a conditional success requirement. The projected form gains Bug/Steel typing and greater displayed Attack, but becomes 4× weak to Fire.",
+        "id": "mega-timing",
+        "title": "Save Mega Evolution for the matchup where Bug/Steel pays off.",
+        "reason": "Mega Golisopod gains Tough Claws and stronger physical stats, and its projected form resists Fairy attacks that threaten Garchomp. Activating while it is already on the field removes its current Electric weakness but exposes a 4× Fire weakness; switching out instead preserves the current form until a later entry. Avoid choosing the Mega form blindly into likely Fire pressure.",
         "priority": "medium"
       },
       {
-        "id": "heatran-branch",
-        "title": "Bring Heatran over Primarina when Taunt and its resistances are more useful.",
-        "reason": "Heatran supplies Taunt and, through Flash Fire, immunity to Fire-type moves; Meowscarada adds a supplied held-item Speed of 288. In exchange, this trio loses Primarina's Dragon immunity and Garchomp's Stealth Rock and forced-switch option.",
+        "id": "special-route",
+        "title": "Choose the special-heavy trio when its pressure and disruption matter more.",
+        "reason": "Garchomp, Latios, and Heatran retain Stealth Rock while adding Choice Specs Latios and Heatran’s Taunt. In exchange, you leave behind Golisopod’s Mega endgame and Primarina’s Dragon immunity, so this is a matchup-dependent alternative rather than a universal upgrade.",
         "priority": "medium"
       }
     ],

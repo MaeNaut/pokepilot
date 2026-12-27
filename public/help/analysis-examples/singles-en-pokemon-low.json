@@ -1,9 +1,9 @@
 {
   "id": "singles-en-pokemon-low",
-  "generatedAt": "2026-12-27T19:47:20.858Z",
+  "generatedAt": "2026-12-27T23:04:59.110Z",
   "model": "gpt-6-luna",
   "reasoningEffort": "low",
-  "promptVersion": 121,
+  "promptVersion": 122,
   "regulation": "M-D",
   "battleFormat": "singles",
   "locale": "en",
@@ -91,31 +91,32 @@
     ],
     "selectedSlot": 0
   },
-  "inputHash": "93a4741057978d244c170b9178ddfedf2a901c882e68db664be39fdeed832870",
+  "inputHash": "c7f52f3040cbb5b693614cef7af1f8fce58b0d3d469eb70772591a9aa63b087c",
   "execution": {
-    "durationMs": 7347,
-    "totalTokens": 14595,
-    "estimatedCostUsd": 0.0015306000000000002
+    "durationMs": 8406,
+    "totalTokens": 16664,
+    "estimatedCostUsd": 0.00176548
   },
   "response": {
     "version": 2,
     "scope": "pokemon",
     "title": "Golisopod",
     "paragraphs": [
-      "Golisopod is a physical attacker built to take an early hit and threaten back with priority, with Mega Evolution changing its defensive profile and boosting its contact moves. First Impression is available only on Golisopod’s first turn on the field; after that, Sucker Punch has priority but fails if its target does not choose a qualifying attack or moves before Golisopod. Its 32 Attack Stat Points and 194 Attack support that role, while 32 HP and 2 Special Defense Stat Points contribute to its 182 HP and 112 Special Defense. Adamant is the nature, not a substitute for those actual investments.",
-      "Before Mega Evolution, Emergency Exit can switch Golisopod out when damage takes it from above half HP to half or less. After activating Golisopite, Golisopod Mega instead has Tough Claws, which boosts the power of its contact moves; its projected Attack and Defense are 222 and 195, and its Speed remains 60. The change is a real defensive trade: current Golisopod is weak to Electric, Flying, and Rock, while Golisopod Mega is four-times weak to Fire and immune to Poison through its typing. Garchomp can provide an Electric-type immunity with its current typing, but that is type coverage, not proof of a safe switch-in."
+      "Golisopod is a physical priority attacker whose clearest opening is First Impression on its first turn on the field; Sucker Punch offers another priority option, but only if the target selects an eligible attack and does not move first. Adamant accompanies 32 Stat Points in HP and Attack and 2 in Special Defense, with final stats of 182 HP, 194 Attack, and 112 Special Defense. Golisopite gives it the option to Mega Evolve, while Emergency Exit can switch it out if damage takes it from above half HP to half or less.",
+      "After Mega Evolution, Golisopod Mega has Bug/Steel typing, Tough Claws, and final stats of 222 Attack and 195 Defense; Tough Claws boosts its contact moves, which includes all four selected attacks. That branch trades Golisopod’s current Electric weakness for a fourfold Fire weakness, so choose activation with the opposing Fire threat in mind. Before activation, Garchomp’s immunity to Electric attacks offers a type-level alternative to leaving Golisopod exposed; it does not establish a safe switch-in against unknown attacks or conditions. Garchomp can also set Stealth Rock, while its Rock Tomb is its own move, not Golisopod’s coverage.",
+      "The set’s coverage is concentrated in Bug, Dark, and Steel attacks, so its priority and contact pressure do not remove every matchup limitation. In singles, Garchomp’s Stealth Rock can support repeated pressure on opposing switches, but it must first be established and can be removed."
     ],
     "recommendations": [
       {
-        "id": "mega-contact",
-        "title": "Activate Mega Evolution when contact pressure is worth the defensive shift.",
-        "reason": "Golisopite enables Golisopod Mega, whose Tough Claws boosts all four selected contact moves. This rewards committing to attacks, but trades the current form’s weaknesses for a four-times Fire weakness; Emergency Exit applies only before Mega Evolution.",
-        "priority": "high"
+        "id": "electric-branch",
+        "title": "Use Garchomp’s Electric immunity as a conditional pivot.",
+        "reason": "When Golisopod’s current Bug/Water form faces an Electric-type attack, Garchomp is immune to that type and can provide a type-level switch option. This does not confirm that switching is safe against the opponent’s other moves.",
+        "priority": "medium"
       },
       {
-        "id": "electric-branch",
-        "title": "Use Garchomp’s Electric immunity as a matchup branch.",
-        "reason": "Golisopod is weak to Electric, and Garchomp’s current Dragon/Ground typing is immune to Electric-type attacks. Consider that branch when an Electric attack is a concern; the supplied data does not establish that switching into a particular attack is safe.",
+        "id": "mega-timing",
+        "title": "Time Mega Evolution around the opposing Fire threat.",
+        "reason": "After activation, Golisopod Mega gains Tough Claws and stronger listed final Attack and Defense stats, but its projected Bug/Steel typing is fourfold weak to Fire. Preserve the current form until that trade is acceptable; the supplied information does not establish damage or a universally safe activation turn.",
         "priority": "medium"
       }
     ],

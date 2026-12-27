@@ -615,7 +615,7 @@ export function CopilotPanel({
           <FontAwesomeIcon icon={faFileLines} aria-hidden="true" />
           {exampleLabel}
         </a>
-        <span>GPT 6 Luna low</span>
+        <span>GPT 6 Luna</span>
       </footer>
       </div>
 

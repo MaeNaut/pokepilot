@@ -192,6 +192,7 @@ it("unlocks the panel for a signed-in account", async () => {
   const app = await mount();
   expect(app.container.querySelector(".copilot-login-gate")).toBeNull();
   expect(app.container.querySelector(".copilot-footer")?.closest("[inert]")).toBeNull();
+  expect(app.container.querySelector(".copilot-footer > span")?.textContent).toBe("GPT 6 Luna");
 });
 
 it.each([
