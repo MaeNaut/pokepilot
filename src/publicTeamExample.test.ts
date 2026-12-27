@@ -108,9 +108,10 @@ describe.each(articles)("M-D $battleFormat ($locale)", ({ battleFormat, locale, 
     const find = scope === "recommendation";
     const size = find ? 5 : 6;
     const selected = find ? 5 : scope === "optimization" ? (battleFormat === "singles" ? 2 : 4) : 0;
+    const isV122 = locale === "ko" && (battleFormat === "doubles" || scope === "pokemon" || scope === "team");
     expect(result).toMatchObject({
       id, battleFormat, locale, teamSize: size, regulation: "M-D", reasoningEffort: "low",
-      model: "gpt-6-luna", promptVersion: 121, qualityWarnings: [], response: { source: "hosted", scope },
+      model: "gpt-6-luna", promptVersion: isV122 ? 122 : 121, qualityWarnings: [], response: { source: "hosted", scope },
     });
     expect(result.inputHash).toMatch(/^[a-f0-9]{64}$/);
     expect(result.inputSummary.selectedSlot).toBe(selected);
