@@ -902,6 +902,11 @@
   margin-top: 14px;
 }
 
+.copilot-narrative-copy p,
+.copilot-recommendations li.is-recommendation > p {
+  white-space: pre-line;
+}
+
 .copilot-narrative-copy p {
   margin: 0;
   color: var(--copilot-copy);

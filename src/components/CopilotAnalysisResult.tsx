@@ -15,7 +15,7 @@ import type {
   CopilotSetOptimizationCandidateSnapshot,
 } from "../utils/copilotContracts";
 import type { CopilotRecommendationCandidateSnapshot } from "../utils/pokemonRecommendations";
-import type { RecommendedPokemonApplyResult } from "../utils/recommendedPokemonApplication";
+import type { CandidateApplyFailureReason } from "../hooks/useCopilotCandidateActions";
 import {
   CopilotOptimizationRecommendation,
   CopilotOptimizationStatus,
@@ -26,11 +26,6 @@ import type { TeamMember } from "../types";
 import { PokemonIcon } from "./PokemonIcon";
 import { TypeBadge } from "./TypeBadge";
 import { useSequentialTextReveal } from "../hooks/useSequentialTextReveal";
-
-type CandidateApplyFailureReason = Extract<
-  RecommendedPokemonApplyResult,
-  { status: "blocked" }
->["reason"];
 
 type CopilotAnalysisResultProps = {
   response: CopilotAnalysisResponse;
@@ -62,32 +57,16 @@ type CopilotAnalysisResultProps = {
   ) => void;
 };
 
-const recommendationPriorityOrder: Record<
-  CopilotAnalysisResponse["recommendations"][number]["priority"],
-  number
-> = {
-  high: 0,
-  medium: 1,
-  low: 2,
-};
-
 const candidateApplyFailureTranslationKeys: Record<
   CandidateApplyFailureReason,
   TranslationKey
 > = {
   stale: "copilot.candidateApplyStale",
   invalid: "copilot.candidateApplyInvalid",
+  "duplicate-item": "copilot.candidateApplyDuplicateItem",
   "legality-unavailable": "copilot.candidateApplyUnavailable",
   "load-failed": "copilot.candidateApplyLoadFailed",
 };
-
-function localizeAnalysisTerminology(text: string, locale: string) {
-  if (locale !== "ko") return text;
-  // Localize the unit without altering stored model output or numeric values.
-  return text
-    .replace(/\b(\d+)\s+Stat Points?\b/gi, "노력치 $1")
-    .replace(/\bStat Points?\b/gi, "노력치");
-}
 
 function CopilotCandidateSprite({
   candidate,
@@ -165,22 +144,10 @@ export function CopilotAnalysisResult({
       ),
     [optimizationCandidates],
   );
-  const sortedRecommendations = useMemo(
-    () =>
-      response.recommendations.map((recommendation) => ({
-        ...recommendation,
-        title: localizeAnalysisTerminology(recommendation.title, locale),
-        reason: localizeAnalysisTerminology(recommendation.reason, locale),
-      })).sort(
-        (left, right) =>
-          recommendationPriorityOrder[left.priority] -
-          recommendationPriorityOrder[right.priority],
-      ),
-    [response.recommendations, locale],
-  );
+  const { recommendations } = response;
   const narrativeTexts = useMemo(
-    () => [response.title, ...response.paragraphs].map((text) => localizeAnalysisTerminology(text, locale)),
-    [response.paragraphs, response.title, locale],
+    () => [response.title, ...response.paragraphs],
+    [response.paragraphs, response.title],
   );
   const [revealOnThisMount] = useState(shouldReveal);
   const narrativeReveal = useSequentialTextReveal(
@@ -190,7 +157,7 @@ export function CopilotAnalysisResult({
   const [recommendationsRevealed, setRecommendationsRevealed] = useState(false);
   const showExecution = Boolean(execution) && narrativeReveal.isComplete && (
     !narrativeReveal.isAnimated ||
-    sortedRecommendations.length === 0 ||
+    recommendations.length === 0 ||
     recommendationsRevealed
   );
   const numberLocale = locale === "ko" ? "ko-KR" : "en-US";
@@ -270,7 +237,7 @@ export function CopilotAnalysisResult({
       </section>
 
       {narrativeReveal.isComplete &&
-      !(scope === "recommendation" && sortedRecommendations.length === 0) ? <section
+      !(scope === "recommendation" && recommendations.length === 0) ? <section
         className={`copilot-section copilot-recommendations${
           scope === "recommendation" ? " is-candidates" : ""
         }${scope === "optimization" ? " is-optimization" : ""}${
@@ -327,7 +294,7 @@ export function CopilotAnalysisResult({
           <CopilotOptimizationStatus status={optimizationActionStatus} />
         ) : null}
         <ol>
-          {sortedRecommendations.map((recommendation, index) => {
+          {recommendations.map((recommendation, index) => {
             const candidate =
               scope === "recommendation" || scope === "matchup"
                 ? candidatesById.get(recommendation.id)
@@ -346,7 +313,7 @@ export function CopilotAnalysisResult({
                 }`}
                 key={recommendation.id}
                 onAnimationEnd={(event) => {
-                  if (index === sortedRecommendations.length - 1 && event.target === event.currentTarget) {
+                  if (index === recommendations.length - 1 && event.target === event.currentTarget) {
                     setRecommendationsRevealed(true);
                   }
                 }}

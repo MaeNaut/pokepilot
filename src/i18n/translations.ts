@@ -473,6 +473,8 @@ export const en = {
     "Team or candidate filters changed. Refresh recommendations before applying.",
   "copilot.candidateApplyInvalid":
     "This candidate no longer passes the current Regulation M-D checks. Nothing was applied.",
+  "copilot.candidateApplyDuplicateItem":
+    "A teammate already holds this sample's item. Nothing was applied.",
   "copilot.candidateApplyUnavailable":
     "Current legality data is unavailable. Nothing was applied.",
   "copilot.candidateApplyLoadFailed":
@@ -1046,6 +1048,8 @@ export const ko = {
     "팀 또는 후보 필터 변경됨 · 추천 새로고침 필요",
   "copilot.candidateApplyInvalid":
     "현재 레귤레이션 M-D 적법성 검사 실패 · 적용 취소",
+  "copilot.candidateApplyDuplicateItem":
+    "팀원이 이미 사용 중인 도구가 포함된 샘플이라 적용하지 않았습니다.",
   "copilot.candidateApplyUnavailable":
     "적법성 데이터 사용 불가 · 적용 취소",
   "copilot.candidateApplyLoadFailed":

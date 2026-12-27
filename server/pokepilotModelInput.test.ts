@@ -74,86 +74,24 @@ function createSampleRequest() {
   return request;
 }
 
-describe("contextual mechanic checks", () => {
-  it("keeps conditional checks out of the cache prefix and never interpolates team labels", () => {
-    const request = createRequest();
-    const initial = createPokePilotPromptParts(request);
-    request.teamName = "private team label";
-    request.sets[0].ability = "Sand Stream";
-    request.sets[1].item = "Focus Sash";
-    const prompt = createPokePilotPromptParts(request);
-    expect(prompt.common).toBe(initial.common);
-    expect(prompt.scope).toBe(initial.scope);
-    expect(prompt.locale).toContain("Focus Sash holder");
-    expect(prompt.locale).not.toContain(request.teamName);
-    request.scope = "recommendation";
-    expect(createPokePilotPromptParts(request).locale).not.toContain("Focus Sash holder");
-  });
-
-  it("requires both sides of a Commander interaction and a relevant Doubles subject", () => {
-    const request = createRequest("pokemon");
-    request.battleFormat = "doubles";
-    request.sets[0].ability = "Commander";
-    const hasCheck = () => createPokePilotPromptParts(request).locale.includes("Order Up");
-    expect(hasCheck()).toBe(false);
-    request.sets[0].moves[0].id = "orderup";
-    expect(hasCheck()).toBe(false);
-    request.sets[0].moves[0].id = "protect";
-    request.sets[1].moves[0].id = "orderup";
-    expect(hasCheck()).toBe(true);
-    request.selectedSlot = 1;
-    expect(hasCheck()).toBe(true);
-    request.selectedSlot = 2;
-    expect(hasCheck()).toBe(false);
-    request.sets = request.sets.slice(0, 2);
-    expect(hasCheck()).toBe(false);
-    request.scope = "team";
-    request.battleFormat = "singles";
-    expect(hasCheck()).toBe(false);
-  });
-
-  it("keeps incidental weather out of the opening and scopes allied hits to Doubles", () => {
-    const request = createRequest("team");
-    request.battleFormat = "doubles";
-    request.sets[0].ability = "Snow Warning";
-    request.sets[1].moves[0].id = "ragefist";
-    const hints = () => createPokePilotPromptParts(request).locale;
-    expect(hints()).toContain("Rage Fist");
-    expect(hints()).not.toContain("actual setters");
-    request.battleFormat = "singles";
-    expect(hints()).not.toContain("Rage Fist");
-    request.sets[2].moves[0].id = "raindance";
-    expect(hints()).toContain("actual setters");
-  });
-
-  it("checks weather beneficiaries across teammates without turning a sample into a team report", () => {
-    const request = createRequest("pokemon");
-    const hints = () => createPokePilotPromptParts(request).locale;
-    request.sets[0].ability = "Drizzle";
-    expect(hints()).not.toContain("Electro Shot");
-    request.sets[1].moves[0].id = "electroshot";
-    expect(hints()).toContain("Electro Shot");
-    request.sets[2].ability = "Drought";
-    expect(hints()).toContain("actual setters");
-    request.selectedSlot = 3;
-    expect(hints()).not.toContain("actual setters");
-    request.selectedSlot = 0;
-    request.scope = "optimization";
-    expect(hints()).not.toContain("actual setters");
-  });
-
-  it("does not transfer a teammate's conversion ability to an unrelated attack", () => {
-    const request = createRequest("pokemon");
-    const [selected, partner] = request.sets;
-    selected.moves[0] = { ...selected.moves[0], id: "round", category: "special" };
-    partner.ability = "Pixilate";
-    const hasCheck = () => createPokePilotPromptParts(request).locale.includes("transformed attack");
-    expect(hasCheck()).toBe(false);
-    partner.moves[0] = { ...selected.moves[0], id: "hypervoice" };
-    expect(hasCheck()).toBe(false);
-    partner.moves[0].id = "round";
-    expect(hasCheck()).toBe(true);
-  });
+describe("instructions are not roster-specific", () => {
+  it.each(["team", "pokemon", "recommendation", "optimization"] as const)(
+    "only changes data for different mechanics in %s", scope => {
+      const request = createRequest(scope);
+      const initial = createPokePilotPromptParts(request);
+      request.teamName = "private team label";
+      request.sets[0].ability = "Sand Stream";
+      request.sets[1].item = "Focus Sash";
+      request.sets[2].ability = "Illusion";
+      request.sets[3].ability = "Commander";
+      request.sets[4].moves = ["orderup", "ragefist", "earthquake"].map(id =>
+        ({ ...request.sets[4].moves[0], id, displayName: id }));
+      const changed = createPokePilotPromptParts(request);
+      expect(changed.data).not.toEqual(initial.data);
+      expect({ ...changed, data: "" }).toEqual({ ...initial, data: "" });
+      expect(changed.locale).not.toContain(request.teamName);
+    },
+  );
 });
 
 describe("model input sharing", () => {
@@ -393,17 +331,36 @@ describe("model input sharing", () => {
     expect(fallback.tactics.unconditionalSpeedOrder).toEqual(tactics.unconditionalSpeedOrder);
   });
 
-  it("flags new investment only when a general sample can change a zero allocation", () => {
+  it("provides the current and proposed allocation without telling the model what to conclude", () => {
     const request = createSampleRequest();
     const plan = request.optimization!;
-    const flagsZero = () => createPokePilotPromptParts(request).locale.includes("Current investment is zero");
     plan.mode = "general";
-    expect(flagsZero()).toBe(false);
+    const initial = createPokePilotPromptParts(request);
     plan.candidates[1].evs.attack = 32;
     plan.candidates[1].evTotal = 32;
-    expect(flagsZero()).toBe(true);
-    plan.currentBuild.evs.hp = 1;
-    expect(flagsZero()).toBe(false);
+    const proposed = createPokePilotPromptParts(request);
+    expect(proposed.locale).toBe(initial.locale);
+    expect(proposed.locale).not.toContain("Current investment is zero");
+    expect(proposed.data).not.toBe(initial.data);
+    expect(JSON.parse(proposed.data).optimization.currentBuild.evTotal).toBe(0);
+    expect(JSON.parse(proposed.data).optimization.candidates[1].evTotal).toBe(32);
+    expect(expandModelInput(proposed.data)).toMatchObject({ optimization: plan });
+    plan.currentBuild.evs.defense = 6;
+    expect(JSON.parse(createPokePilotPromptParts(request).data).optimization.currentBuild.evTotal).toBe(6);
+    Reflect.deleteProperty(plan.currentBuild.evs, "hp");
+    expect(JSON.parse(createPokePilotPromptParts(request).data).optimization.currentBuild).not.toHaveProperty("evTotal");
+  });
+
+  it("keeps candidate-only targets outside the roster even if an option shares a selected move", () => {
+    const request = createSampleRequest();
+    request.optimization!.moveMechanics = ["surf", "protect"].map(id => ({
+      id, displayName: id, category: "special", type: "water", power: null,
+    }));
+    const { text } = serializePokePilotModelRequest(request);
+    expect(JSON.parse(text).battleReference).toEqual({
+      movesByTarget: { self: ["protect"] }, optionMovesByTarget: { "all-adjacent": ["surf"] },
+    });
+    expect(expandModelInput(text)).toEqual(request);
   });
 
   it("keeps the spread, final stats and changes distinct on general set variants", () => {

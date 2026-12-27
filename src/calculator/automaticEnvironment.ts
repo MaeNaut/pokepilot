@@ -17,9 +17,9 @@ const weatherMoveIds = { sun: "sunnyday", rain: "raindance", sand: "sandstorm", 
 
 export function getAutomaticFieldReference(abilityId: string) {
   const weather = weatherAbilities[abilityId];
-  if (weather && weather !== "none") return { kind: "Weather", moveId: weatherMoveIds[weather] };
+  if (weather && weather !== "none") return { kind: "Weather" as const, weather, moveId: weatherMoveIds[weather] };
   const terrain = terrainAbilities[abilityId];
-  if (terrain && terrain !== "none") return { kind: "Terrain", moveId: `${terrain}terrain` };
+  if (terrain && terrain !== "none") return { kind: "Terrain" as const, moveId: `${terrain}terrain` };
   return null;
 }
 

@@ -438,43 +438,43 @@ describe("OpenAI Luna evaluation adapter", () => {
       },
     });
     expect(teamInstructions).toContain(
-      "Every proposed Singles lineup must contain exactly three Pokemon",
+      "Every complete Doubles plan has two active leads",
     );
     expect(teamInstructions).toContain(
       "inspect every unordered pair of filled sets",
     );
     expect(teamInstructions).toContain(
-      "Complete two mandatory cross-set passes before assigning the team an archetype",
+      "legal targets, effects on each side",
     );
     expect(teamInstructions).toContain(
-      "Group all filled sets by canonical selected move id",
+      "compare their available actions",
     );
     expect(teamInstructions).toContain(
-      "enumerate every ordered active pair",
+      "Compare the opportunity cost",
     );
     expect(teamInstructions).toContain(
-      "rank that transformed response rather than treating every owner as interchangeable",
+      "select the opening and its partners yourself",
     );
     expect(teamInstructions).toContain(
-      "changes a Pokemon's apparent identity or conceals its set",
+      "Distinguish effects on a battler, a slot, a side",
     );
     expect(teamInstructions).toContain(
-      "evaluate denial as the first interpretation",
+      "field and damage from an attack use different evidence",
     );
     expect(teamInstructions).toContain(
-      "Trick Room reverses move order within priority brackets",
+      "Use the supplied priority, effective Speed",
     );
     expect(teamInstructions).toContain(
-      "validityStatus is not valid must not appear in a recommended lineup",
+      "Account for validity restrictions",
     );
     expect(teamInstructions).toContain(
-      "silently simulate the opening turn",
+      "Verify that the relevant actors are present",
     );
     expect(teamInstructions).toContain(
-      "unless priority, effective Speed, and the field state",
+      "the field active when an action resolves",
     );
     expect(teamInstructions).toContain(
-      "Trick Room ordering applies only after Trick Room resolves",
+      "any earlier field changes have resolved",
     );
     expect(teamInstructions).toContain(
       "Return a top-level object with analysis and strategyAudit",
@@ -492,7 +492,7 @@ describe("OpenAI Luna evaluation adapter", () => {
       "Resistance is not immunity",
     );
     expect(teamInstructions).not.toMatch(
-      /Charm|Contrary|Staraptor|Zoroark|Gardevoir|Round/,
+      /Charm|Contrary|Staraptor|Zoroark|Gardevoir|Round|Lucario|Sandstorm|Surf|evaluate denial as the first interpretation/,
     );
   });
 
@@ -539,31 +539,31 @@ describe("OpenAI Luna evaluation adapter", () => {
       getPokePilotLocaleInstructions("ko"),
     );
     expect(getPokePilotScopeInstructions("pokemon")).toContain(
-      "resistance still takes damage",
+      "distinguish partial resistance from immunity",
     );
     expect(getPokePilotScopeInstructions("pokemon")).toContain(
       "Create exactly one recommendationEvidence entry per recommendation",
     );
     expect(getPokePilotScopeInstructions("pokemon")).toContain(
-      "compare every legal presented teammate on four points",
+      "ability with its exact trigger and state",
     );
     expect(getPokePilotScopeInstructions("pokemon")).toContain(
-      "Assign each candidate a concrete decision delta",
+      "name the relevant member",
     );
     expect(getPokePilotScopeInstructions("pokemon")).toContain(
-      "Either candidate may win when the supplied facts justify it",
+      "Compare alternatives on their evidence",
     );
     expect(getPokePilotScopeInstructions("pokemon")).toContain(
-      "needs to mention that runner-up only when the tradeoff is materially useful",
+      "Distinguish an initiator from the beneficiary",
     );
     expect(getPokePilotScopeInstructions("pokemon")).toContain(
-      "Never add a defensive fact merely to prove that a candidate exists",
+      "Never add a defensive fact simply to prove",
     );
     expect(getPokePilotScopeInstructions("pokemon")).toContain(
       "Each named cover partner must have a supplied current or projected-Mega resistance or immunity",
     );
     expect(getPokePilotScopeInstructions("pokemon")).toContain(
-      "request.typeLabels maps every canonical defensive type",
+      "Use request.typeLabels and the recipient's actual defensive profile",
     );
     expect(getPokePilotScopeInstructions("pokemon")).toContain(
       "scan the current defensiveProfile of every other supplied set",
@@ -596,10 +596,10 @@ describe("OpenAI Luna evaluation adapter", () => {
       "reconstruct the current team's central game plan",
     );
     expect(getPokePilotScopeInstructions("recommendation")).toContain(
-      "Complete three private passes",
+      "Compare each exchange with leaving the team unchanged",
     );
     expect(getPokePilotScopeInstructions("recommendation")).toContain(
-      "diagnostics.responsibilityCounts",
+      "Responsibility counts are evidence of ownership, not a score",
     );
     expect(getPokePilotScopeInstructions("recommendation")).toContain(
       "weak-to to weakTo",
@@ -619,10 +619,10 @@ describe("OpenAI Luna evaluation adapter", () => {
       "independent marginal statistics rather than one observed correlated set",
     );
     expect(optimizationInstructions).toContain(
-      "candidate array order as arbitrary rather than a ranking",
+      "candidate array is unranked",
     );
     expect(optimizationInstructions).toContain(
-      "current sample as a neutral baseline, not a preferred answer",
+      "Compare the current build and changed candidates on the same criteria",
     );
     expect(optimizationInstructions).toContain(
       "move changes only one move slot of currentBuild",
@@ -637,10 +637,10 @@ describe("OpenAI Luna evaluation adapter", () => {
       "compare every supplied sibling before selecting one",
     );
     expect(optimizationInstructions).toContain(
-      "audit the move and item changes as one inseparable proposal",
+      "assess the move and item as one proposal",
     );
     expect(optimizationInstructions).toContain(
-      "locks the holder into one move",
+      "Check the compatibility and opportunity cost",
     );
     expect(optimizationInstructions).toContain(
       "rather than from a manual move-role list",
@@ -660,12 +660,12 @@ describe("OpenAI Luna evaluation adapter", () => {
   it("omits simultaneous ally sequencing only from Singles Pokemon analysis", () => {
     const singles = getPokePilotScopeInstructions("pokemon", "singles");
     const doubles = getPokePilotScopeInstructions("pokemon", "doubles");
-    expect(singles).not.toContain("privately build an ordered partner table");
-    expect(singles).not.toContain("only the later responder receives it");
+    expect(singles).not.toContain("For Doubles, assess shared moves");
+    expect(singles).not.toContain("Distinguish an initiator from the beneficiary");
     expect(singles).toContain("A projected Mega effect applies only after activation");
     expect(singles).toContain("scan the current defensiveProfile of every other supplied set");
-    expect(doubles).toContain("privately build an ordered partner table");
-    expect(doubles).toContain("only the later responder receives it");
+    expect(doubles).toContain("For Doubles, assess shared moves");
+    expect(doubles).toContain("Distinguish an initiator from the beneficiary");
     expect(getPokePilotScopeInstructions("pokemon")).toBe(doubles);
   });
 

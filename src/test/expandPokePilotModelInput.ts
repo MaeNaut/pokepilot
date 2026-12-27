@@ -28,22 +28,31 @@ export function expandModelInput(text: string, stripModelEvidence = true): unkno
     currentTeam?: unknown;
     analysisTarget?: unknown;
     currentTeammates?: unknown;
+    battleReference?: unknown;
+    itemInventory?: unknown;
     recommendationCandidates: Array<{ fit: {
       teamThreatDefense?: Array<{ type: string }>;
       resistsTeamThreats?: string[];
     } }>;
-    optimization?: { candidates: Array<Record<string, unknown>> };
+    optimization?: { currentBuild?: { evTotal?: number }; candidates: Array<Record<string, unknown>> };
   };
   if (stripModelEvidence) {
     delete expanded.currentTeam;
     delete expanded.analysisTarget;
     delete expanded.currentTeammates;
-    for (const { fit } of expanded.recommendationCandidates) {
+    delete expanded.battleReference;
+    delete expanded.itemInventory;
+    for (const candidate of expanded.recommendationCandidates) {
+      const { fit } = candidate;
       if (!fit.teamThreatDefense) continue;
       fit.resistsTeamThreats = fit.teamThreatDefense.map(entry => entry.type);
       delete fit.teamThreatDefense;
     }
-    for (const candidate of expanded.optimization?.candidates ?? []) delete candidate.finalStatChanges;
+    if (expanded.optimization?.currentBuild) delete expanded.optimization.currentBuild.evTotal;
+    for (const candidate of expanded.optimization?.candidates ?? []) {
+      delete candidate.finalStatChanges;
+      delete candidate.megaFinalStats;
+    }
     for (const set of expanded.sets) {
       delete set.mechanics;
       if (set.megaEvolution && typeof set.megaEvolution === "object") {

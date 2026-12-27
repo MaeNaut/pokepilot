@@ -4,11 +4,13 @@ import {
   pokepilotCommonInstructions,
 } from "./pokepilotPrompts";
 
-describe("PokePilot matchup prompt", () => {
-  it("delegates type and point descriptions to the app while retaining tactical reasoning", () => {
-    expect(pokepilotCommonInstructions).toContain("The app renders defensive matchups");
-    expect(getPokePilotScopeInstructions("optimization")).toContain("Do not narrate allocations");
-    expect(getPokePilotScopeInstructions("matchup")).toContain("leave Stat Point changes to the app");
+describe("PokePilot analysis instructions", () => {
+  it("requires self-contained model prose, with no server-authored continuation", () => {
+    expect(pokepilotCommonInstructions).toContain("displays your analysis as written");
+    for (const scope of ["team", "pokemon", "recommendation", "optimization", "matchup"] as const) {
+      const instructions = getPokePilotScopeInstructions(scope);
+      expect(instructions).not.toMatch(/the app (?:writes|displays|renders)|leave .* to the app/i);
+    }
   });
 
   it("keeps candidate Mega conditions and evidence separate from the current state", () => {
@@ -35,26 +37,20 @@ describe("PokePilot matchup prompt", () => {
     expect(singles).not.toContain("every unordered pair");
     expect(singles).not.toContain("ordered active pair");
     expect(getPokePilotScopeInstructions("team", "doubles")).toContain("every unordered pair");
-    expect(pokepilotCommonInstructions).toContain("alternative users unless");
     expect(pokepilotCommonInstructions).toContain("never simultaneous active effects");
   });
-  it("checks public claims and preserves the effective Mega attack role", () => {
-    expect(pokepilotCommonInstructions).toContain("final literal-claim check on the public prose");
-    expect(pokepilotCommonInstructions).toContain("In Singles, never discuss friendly fire");
-    expect(pokepilotCommonInstructions).toContain("similar effects do not make different moves interchangeable");
-    expect(pokepilotCommonInstructions).toContain("conditional speed control");
-    expect(pokepilotCommonInstructions).toContain("An unused Attack boost does not invalidate");
-    expect(pokepilotCommonInstructions).toContain("opposing-room reversal");
-    expect(getPokePilotScopeInstructions("optimization")).toContain("sole ability-enhanced same-type attack");
-  });
-  it("requires allocation, internal-conflict and bounded-comparison checks", () => {
+
+  it("distinguishes raw reach, the battle format, field effects and attack immunity", () => {
+    expect(pokepilotCommonInstructions).toContain("final literal-claim check");
+    expect(pokepilotCommonInstructions).toContain("movesByTarget");
+    expect(pokepilotCommonInstructions).toContain("all-adjacent-foes");
+    expect(pokepilotCommonInstructions).toContain("Determine actual occupants from battleRules");
+    expect(pokepilotCommonInstructions).toContain("field and damage from an attack use different evidence");
     expect(pokepilotCommonInstructions).toContain("separate nature effects from Stat Point allocation");
-    expect(pokepilotCommonInstructions).toContain("item requires full HP");
-    expect(pokepilotCommonInstructions).toContain("explain the other's non-Mega role");
     expect(pokepilotCommonInstructions).toContain("Type resistance alone is not proof of a safe switch-in");
-    expect(pokepilotCommonInstructions).toContain("not globally optimal");
     expect(getPokePilotScopeInstructions("team")).toContain("separate selections with one Mega each");
   });
+
   it("requires bounded meta-threat and persistent-mechanics checks", () => {
     const instructions = getPokePilotScopeInstructions("matchup");
 
@@ -77,15 +73,15 @@ describe("PokePilot matchup prompt", () => {
     expect(instructions).toContain("mutually exclusive Mega projections");
   });
 
-  it("protects compatible supported Mega axes during replacement analysis", () => {
+  it("documents support links as evidence without imposing a replacement threshold", () => {
     const instructions = getPokePilotScopeInstructions("recommendation");
 
     expect(instructions).toContain("allySupportLinks");
     expect(instructions).toContain("currentSupportElements");
     expect(instructions).toContain("recipient compatibility");
-    expect(instructions).toContain("both a Mega option and a compatible ally-support link");
-    expect(instructions).toContain("Generic typing, usage, or a small role gain is not enough");
-    expect(instructions).toContain("damaging move of that exact category");
+    expect(instructions).toContain("evidence of ownership, not a score");
+    expect(instructions).not.toContain("treat that supported Mega axis as central");
+    expect(instructions).toContain("actual damaging moves");
   });
 
   it("keeps current and projected Mega numbers distinct", () => {

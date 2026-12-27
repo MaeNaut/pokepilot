@@ -35,10 +35,13 @@ export type StatBlock = Record<StatKey, number>;
 
 export const pokemonMoveTargets = [
   "self",
+  "self-and-allies",
   "adjacent-ally",
   "adjacent-ally-or-self",
   "adjacent-foe",
   "any-adjacent",
+  "random-foe",
+  "effect-defined",
   "all-adjacent",
   "all-adjacent-foes",
   "all",

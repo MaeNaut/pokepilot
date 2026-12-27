@@ -1,5 +1,312 @@
 # PokePilot Model Evaluation
 
+## v120 vs v121: five fresh paired rounds (December 27, 2026 UTC)
+
+**Release decision: retain v121 on Luna low and pause prompt changes.**
+The earlier 6/8 vs 3/8 result did not repeat. This selection preserves
+the evidence-only approach, not a proven quality or cost advantage.
+The evaluation itself did not change production. The single-run decisions
+below describe the experiments before this release decision.
+
+[80 blinded grades, reasons, usage, and hashes](evaluations/md-luna-low-v120-v121-repeat-2026-12-27.csv).
+Five new calls per version and case; the previous 16 responses do not
+count. Verified archived input, prompt, full SDK request and schema
+hashes for both versions before dispatch. Same model (`gpt-6-luna` low),
+default tier, 8,000 output limit, explicit 30-minute caching and evaluation
+namespace. Shuffled case order per round; each pair launched together,
+with 20 first launches per version. Evaluation credential only. 80/80
+completed without retries; all 80 public outputs were distinct and
+unchanged by display validation. All 153 cards survived.
+
+One reviewer scored original paragraphs and cards by case and random ID
+before joining version, usage, time or validator results. Familiar cases;
+the wording could hint at a version. F0 = explicit factual error, F1 =
+material ambiguity or unsupported condition, F2 = no concrete issue found.
+D0 = unusable, D1 = incomplete, D2 = a specific decision and tradeoff.
+Ready = F2 + D2, valid final audit, no lost cards. This is a strict review
+threshold, not an API success rate. Notes and tags identify salient issues,
+not every claim. No answer key or grading hint was added to either request.
+
+| Case (ready out of 5) | v120 | v121 |
+| --- | ---: | ---: |
+| Singles sand team | 3 | 1 |
+| Doubles replacement | 0 | 1 |
+| Singles addition | 4 | 4 |
+| Charizard optimization | 1 | 3 |
+| Salamence optimization | 4 | 4 |
+| Snow / Trick Room team | 0 | 2 |
+| Pelipper | 4 | 5 |
+| Hisuian Zoroark | 3 | 1 |
+| **Total** | **19/40** | **21/40** |
+
+By round: 3:3, 3:6, 4:4, 4:4, 5:4. Of the 40 pairs, 12 both passed,
+12 both failed, 7 only v120 passed and 9 only v121 passed. Paired exact
+McNemar two-sided p = 0.804; swapping the five results together within
+each case (256 sign flips) gives p = 0.813. The +5 percentage point
+difference has an exploratory 95% case bootstrap range of -15 to +25 pp
+(all 8^8 resamples of paired case totals). This is neither equivalence
+nor a general estimate beyond these eight cases.
+
+- Repeat disagreement: v120 28/80 and v121 32/80 unordered within-case
+  comparisons (5 choose 2 per case); pooled 37.5%. Across versions it was
+  78/200 = 39.0% (5 x 5 per case). These overlapping comparisons are
+  descriptive, not independent trials. Six and seven cases, respectively,
+  had both passes and failures.
+- Under a no-version-effect model drawing two results without replacement
+  from each case's ten ratings, the exact probability of a gap of at least
+  three passes in either direction in one eight-case round is 14.9%.
+  This contextualizes the previous gap, not the probability it was random.
+- Item discussion in the same open-slot case: both arms proposed
+  Skeledirge in all five answers. v120 correctly flagged its Leftovers
+  clash with Hippowdon once and omitted it four times. v121 addressed
+  it five times, four consistently and once contradicting itself. No
+  unsupported duplication of Assault Vest or Choice Specs recurred.
+  This is one roster, not five different item tests.
+- No direct random or conditional targeting discussion in 30 relevant
+  responses (Uproar selected; Outrage, Mirror Coat and Thrash optional).
+  No quality inference on that feature. Pelipper's Surf reach was
+  discussed correctly in 3/5 vs 2/5; the other five did not discuss reach.
+  The two weak areas across both versions were replacement decisions
+  (1/10) and snow-team sequencing and positioning (2/10).
+
+| Metric | v120 | v121 |
+| --- | ---: | ---: |
+| F0 / F1 / F2 | 11 / 8 / 21 | 10 / 8 / 22 |
+| D2 | 36 | 38 |
+| F2 and D2 before audit | 19 | 22 |
+| Responses with raw / final audit errors | 3 / 2 | 2 / 1 |
+| Ready requiring clean raw audit as well | 19 | 20 |
+| Allow F1, retain D2 and final checks | 25 | 29 |
+| Retained / supplied cards | 80/80 | 73/73 |
+| Input / output tokens | 821,125 / 50,162 | 835,285 / 49,825 |
+| Cache read / write tokens | 159,285 / 9,985 | 175,880 / 0 |
+| Total USD at project rates | 0.093107475 | 0.092611800 |
+| Total USD ignoring cache | 0.107193500 | 0.108441000 |
+| Median elapsed seconds | 10.10 | 9.45 |
+
+Combined estimated USD 0.185719275; largest settled spend plus outstanding
+worst-case reservations USD 0.207211895, below USD 0.25. Cache conditions
+differed; the small cost difference reverses without caching. Usage-based
+estimates, not an invoice. No change to public text, selected model, or
+prompt. Next use held-out cases where the choice actually hinges on item
+ownership, target selection, or simultaneous field positions; avoid
+inserting the desired answer or rewriting output.
+
+## v121: item provenance and target selection (December 27, 2026 UTC)
+
+**Decision: local experiment, not a general upgrade over v120.** The item
+claims improved on one matched shortlist. None of the relevant random
+or conditional moves was discussed. The overall ready count fell in
+this sample. Do not infer a causal change from eight single draws.
+
+[Inventory](../server/pokepilotBuildFacts.ts) lists normalized item IDs
+for current slots and separates each proposal's sample item, observed
+alternatives, mode and target slot. No duplicate verdict, preferred
+substitute or verdict-dependent hint is sent. Item legality at apply time
+remains separate. [Target facts](../server/pokepilotTurnFacts.ts) use
+the local M-D catalog's full descriptions and priorities for `randomNormal`
+and `scripted`. The mapper preserves the difference between a random foe,
+an effect-defined target and a freely selected adjacent target. Legacy
+tags can be refined without mutating the request. Current moves, options
+and opponent pools are separate; presence in a pool is not ownership.
+No output rewrite, response-schema change or model switch.
+
+### Paired Luna low evaluation
+
+[Scores, review notes and usage](evaluations/md-luna-low-v120-v121-2026-12-27.csv).
+Archived v120 vs eight new v121 calls, one per request without retries.
+Same request and output schema hashes, `gpt-6-luna` low, 8,000 output
+tokens maximum, standard tier with explicit 30-minute caching. Four
+scopes, four singles and four doubles, four English and four Korean,
+no matchup generation. Usage-based estimates at project rates, not invoices.
+
+| Metric | v120 | v121 |
+| --- | ---: | ---: |
+| Completed / attempted | 8/8 | 8/8 |
+| F2 and D2 before checking evidence links | 6/8 | 4/8 |
+| Ready (original and displayed) | 6/8 | 3/8 |
+| F0 / F1 / F2 | 1 / 1 / 6 | 1 / 3 / 4 |
+| Raw / final audit errors | 0 / 0 | 1 / 1 |
+| Cards retained | 15/15 | 15/15 |
+| Input / output tokens | 164,225 / 10,114 | 167,057 / 9,830 |
+| Cache read / write tokens | 23,869 / 9,985 | 25,031 / 10,145 |
+| Estimated USD, total | 0.019580915 | 0.019621535 |
+| Estimated USD, ignoring caching | 0.021479500 | 0.021620700 |
+| Median / mean seconds | 10.28 / 10.56 | 10.19 / 10.18 |
+
+Same rubric as below, prior ratings unchanged, one non-blind reviewer.
+F1 covers a material ambiguity or missing condition, not a proven error.
+Ready requires F2, D2, valid final audit and no dropped cards.
+
+- Both versions selected the same three additions. Only Skeledirge's
+  Leftovers overlapped Hippowdon. v121 explicitly cleared Primarina's
+  Assault Vest and Gholdengo's Choice Specs, avoiding v120's two false
+  positives. It still described Gholdengo as slow in prose and mid on
+  the card. These are three item checks within one response, not three
+  independent generations.
+- The other F1 cases were ambiguous attribution of Competitive's stat
+  drop and omitting quarter damage through protection for Mega Golurk.
+  Pelipper's Surf was the clear error: both sides can be in range, but
+  the supplied singles setup has no active ally. Zoroark's Speed was
+  correct; a second card naming Gardevoir lacked its own evidence link.
+- Uproar was selected. Outrage, Thrash and Mirror Coat were only options.
+  Neither silence nor input coverage demonstrates better model reasoning.
+  A separate 40-way input check covered the ten moves across both
+  formats and legacy/current tags, against the local reference.
+- Eight v121 public analyses matched their originals exactly. Offline
+  replay preserved 301 prior outputs (694 paragraphs, 634 cards) and
+  round-tripped 30 requests including 33 roster positions and 180
+  candidate samples. [Regression tests](../server/pokepilotGrounding.test.ts)
+  also cover conflicting tags and exact and meta opponent pools.
+
+## v120: source mechanics, model-written advice (December 27, 2026 UTC)
+
+**Decision: keep Luna low.** The matched sample improved, but the model
+still produced an incorrect item conflict and ambiguous role attribution.
+Do not treat an omitted claim as a confirmed mechanics fix.
+
+[Turn facts](../server/pokepilotTurnFacts.ts) index the battle catalog's
+target ranges separately for selected moves and options. Range is not the
+same as occupied positions, damage or safety. For relevant fields, supply
+the catalog description and link automatic sources to their slot and
+form. The model must connect exceptions to actual types, abilities and
+items. No case-specific answer, chosen partner or list of immune team
+members is supplied. Regenerate the local projection from the checked-in
+Champions catalog with
+`node scripts/generate-showdown-catalogs.mjs --reference-only`.
+
+The server no longer appends explanatory prose. It validates the response
+and checks actionable IDs; it does not replace a title or author an
+alternative plan. The UI preserves model order and wording. Existing
+legality checks, including the duplicate-item guard, remain separate.
+See the [grounding tests](../server/pokepilotGrounding.test.ts).
+
+### Matched Luna low evaluation
+
+[Per-case data](evaluations/md-luna-low-v119-v120-2026-12-27.csv) compare
+eight archived v119 generations with eight new v120 calls. Same M-D
+request objects and output schemas (checked by hash), four scopes, four
+singles and four doubles, four English and four Korean. No matchup calls.
+Both runs used `gpt-6-luna`, low effort, standard tier, explicit 30-minute
+caching and an 8,000-token output cap. One call per case, no retries.
+Usage-based costs at project rates are estimates, not invoices.
+
+| Metric | v119 | v120 |
+| --- | ---: | ---: |
+| Completed / attempted | 8/8 | 8/8 |
+| Original text ready | 3/8 | 6/8 |
+| Displayed text ready | 3/8 | 6/8 |
+| Audit errors before normalization | 1 | 0 |
+| Final quality warnings | 0 | 0 |
+| Cards retained | 15/15 | 15/15 |
+| Input / output tokens | 167,316 / 10,599 | 164,225 / 10,114 |
+| Cache read / write tokens | 27,138 / 14,918 | 23,869 / 9,985 |
+| Estimated USD, total | 0.01996163 | 0.01958092 |
+| Estimated USD, ignoring caching | 0.02203110 | 0.02147950 |
+| Median / mean seconds | 10.39 / 11.17 | 10.28 / 10.56 |
+
+The v119 scores and rubric below were retained. Ready requires F2, D2,
+a valid final audit and no dropped cards. One non-blind review of one
+sample per known request is not an accuracy estimate or an ablation.
+
+- Pelipper explicitly distinguished Surf hitting allies in doubles from
+  having no adjacent ally in singles. It omitted the rain refresh detail.
+- The sand plan correctly named Primarina and Meowscarada as exposed.
+  It did not expressly confirm Steel immunity or the Focus Sash condition.
+- Charizard acknowledged zero initial allocation. The new cards use
+  correct base stats but do not label the form; treating that omission
+  as material would lower the result to 5/8. Salamence distinguished
+  both forms. Zoroark explicitly stated 232 Speed after Choice Scarf.
+- The snow plans specified two complete lineups but did not revisit
+  Instruct timing. The replacement text still blurred who sets sand.
+- The addition text caught the real Leftovers collision but invented
+  Assault Vest and Choice Specs conflicts, contradicting its own cards.
+
+All eight new public analysis objects matched model output exactly.
+Separate offline replay preserved the original text and order of 293
+archived responses (676 paragraphs and 619 cards), including the eight
+v119 cases. Of those, 264 previously received deterministic notes. Replay
+checks preservation, not the quality of a new generation.
+
+Coverage check: 954 catalog entries have a normalized target, 19 field
+records include their source descriptions, and all ten automatic field
+abilities recognized by the calculator resolve to a reference. A missing
+`allies` category was added after generation; all eight submitted prompt
+hashes still match. These are coverage counts, not proof of all targeting
+semantics: the shared normalizer collapses `randomNormal` into
+`any-adjacent` and `scripted` into `field`. The index alone cannot establish
+who is chosen for those moves. Future changes to those categories need a
+new comparison; the current eight were not regenerated.
+
+## v119: evidence without rewriting advice (December 27, 2026 UTC)
+
+**Decision: keep Luna low and evaluate v119 locally.** Provide calculated
+facts, not a scripted conclusion. Do not count fewer audit warnings as proof
+that the prose is correct. No model, output cap, pricing or schema changes.
+
+The model receives item-adjusted Speed, turn-order assumptions, weather
+entry rules, candidate-specific Mega stats and item conflicts with unused
+usage options where available. The server displays validated selections
+from the model and appends factual notes on defenses, item conflicts and
+set changes. It does not choose a lead, select a substitute item, rewrite a
+sentence or replace a recommendation title. A duplicate item still blocks
+applying the conflicting sample. See [regression tests](../server/pokepilotGrounding.test.ts).
+
+### Paired Luna low evaluation
+
+[Per-case scores and token counts](evaluations/md-luna-low-v118-v119-2026-12-27.csv)
+compare eight archived v118 calls from December 26 UTC to eight new v119
+calls, once each, without retries. Same M-D requests and response schemas
+(verified by hash), model `gpt-6-luna`, low effort, 8,000-token output cap,
+standard tier and explicit 30-minute caching. Four scopes, both languages
+and formats; no matchup generation. Prices are estimates from recorded API
+usage and project rates, not invoices. Only the v119 calls were new.
+
+| Metric | v118 | v119 |
+| --- | ---: | ---: |
+| Completed / attempted | 8/8 | 8/8 |
+| Original text ready | 1/8 | 3/8 |
+| Displayed text ready | 2/8 | 3/8 |
+| Audit errors before normalization | 3 | 1 |
+| Final quality warnings | 3 | 0 |
+| Cards retained | 15/15 | 15/15 |
+| Input / output tokens | 164,933 / 10,291 | 167,316 / 10,599 |
+| Cache read / write tokens | 27,020 / 14,582 | 27,138 / 14,918 |
+| Estimated USD, total | 0.01957155 | 0.01996163 |
+| Estimated USD, ignoring caching | 0.02163880 | 0.02203110 |
+| Median / mean seconds | 7.83 / 9.03 | 10.39 / 11.17 |
+
+Scoring: F = no concrete factual issue spotted (2), unclear or unsupported
+condition (1), or clear error (0). D = specific decision with a tradeoff
+(2), incomplete (1), or unusable (0). Ready requires F2, D2, valid normalized
+audit and no dropped cards. Score the model text separately from what the
+server shows. The original v118 scores came from the earlier blind review;
+v119 was reviewed with the version known. One reviewer, one generation per
+case, different timing and concurrency. Not a statistical or latency claim.
+
+| Case | v119 assessment |
+| --- | --- |
+| Salamence | Pass. The original title and tradeoff now agree. v118 only passed after the code replaced its title. |
+| Snow team | Pass. Different lead, correct setup action cost. The prior-turn Blizzard example informs how we read the Instruct condition; a stricter same-turn reading would reduce the total to two. |
+| Hisuian Zoroark | Pass. Correct Scarf ordering, no fractional stat; the model did not quote the supplied 232. |
+| Excadrill replacement | Hold. Removing the Sand Rush partner does not remove Tyranitar's weather. The wording blurs that distinction. |
+| Addition | Hold. The app flags duplicate Leftovers but the advice leaves it unresolved. Normalization linked Sparkling Aria to Primarina's supplied moves without changing the text. |
+| Charizard Y | Hold. Both forms' stats are correct; the title suggests keeping an allocation that starts at zero. |
+| Sand team | Hold. Complete choices but wrongly assigns sand damage to Steel-type Lucario Mega Z. |
+| Pelipper | Hold. Rain timing is correct, but Surf targets all adjacent Pokemon, not just foes. |
+
+### Replay, not new generations
+
+Replayed 285 distinct saved, valid request/response pairs across 30 inputs
+against the frozen v118 renderer. All 658 original paragraphs stayed in
+order. All 604 card titles and reasons survived intact (55 titles had been
+replaced by v118); 180 reasons gained separate factual notes. Ordered IDs,
+priorities and audit diagnostics matched on every pair, including the same
+26 warnings. Results passed validation and repeated composition was stable.
+All 30 packed model inputs expanded back to the requests. Serialized prompt
+characters increased 0.89% in aggregate, not a billed-token measurement.
+Raw analysis records remain outside the repository.
+
 ## Luna low: structured inputs vs v116 with calculated copy (December 26, 2026)
 
 **Decision: keep v118 locally for evaluation.** Naming the subject and

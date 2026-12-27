@@ -97,10 +97,8 @@ it.each(cases)("preserves $locale $scope from review through display and history
     onApplyOptimizationCandidate: vi.fn(), onSaveOptimizationCandidate: vi.fn(),
   };
   await act(async () => { root.render(<LocalizationContext.Provider value={localization}><CopilotAnalysisResult {...props} /></LocalizationContext.Provider>); });
-  const localize = (text: string) => locale === "ko"
-    ? text.replace(/\b(\d+)\s+Stat Points?\b/gi, "노력치 $1").replace(/\bStat Points?\b/gi, "노력치") : text;
-  expect([...container.querySelectorAll(".copilot-narrative-copy p")].map(p => p.textContent)).toEqual(analysis.paragraphs.map(localize));
-  for (const card of analysis.recommendations) expect(container.textContent).toContain(localize(card.reason));
+  expect([...container.querySelectorAll(".copilot-narrative-copy p")].map(p => p.textContent)).toEqual(analysis.paragraphs);
+  for (const card of analysis.recommendations) expect(container.textContent).toContain(card.reason);
   expect(container.querySelector(".copilot-fallback-notice")).toBeNull();
   expect(container.textContent).not.toContain("grounding-incomplete");
   expect(container.querySelector(".copilot-execution")).not.toBeNull();

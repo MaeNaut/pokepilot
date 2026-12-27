@@ -83,6 +83,18 @@ it("keeps other candidate actions blocked while application is pending", async (
   expect(props.setScope).not.toHaveBeenCalled();
 });
 
+it("distinguishes a duplicate sample item without masking other legality failures", async () => {
+  const { hook, props } = await mount();
+  const apply = vi.mocked(props.onSelectRecommendedPokemon);
+  apply.mockResolvedValueOnce({ status: "blocked", reason: "invalid", issueCodes: ["duplicate-item"] });
+  await act(async () => { await hook.current.handleSelectCandidate("lucario"); });
+  expect(hook.current.candidateApplyFailure).toBe("duplicate-item");
+  apply.mockResolvedValueOnce({ status: "blocked", reason: "invalid", issueCodes: ["duplicate-item", "duplicate-species"] });
+  await act(async () => { await hook.current.handleSelectCandidate("lucario"); });
+  expect(hook.current.candidateApplyFailure).toBe("invalid");
+  expect(props.setScope).not.toHaveBeenCalled();
+});
+
 it("reports bench capacity and clears notices when the request changes", async () => {
   const props = options();
   vi.mocked(props.onSaveRecommendedPokemon).mockResolvedValue({ status: "blocked", reason: "bench-full", issueCodes: [] });

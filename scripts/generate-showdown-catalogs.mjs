@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseShowdownStaticExport } from "./lib/showdownStaticExport.mjs";
@@ -448,6 +448,30 @@ async function writeDataFile(filename, payload) {
   );
 }
 
+// The Worker and the local estimate share a small projection, not the full species/move database.
+async function writeBattleReference(moves) {
+  const targets = {};
+  const targetRules = {};
+  const fields = {};
+  for (const [id, move] of Object.entries(moves)) {
+    if (move.target) (targets[move.target] ??= []).push(id);
+    // These targets cannot be selected by position. Candidate text may be truncated.
+    if (move.target === "randomNormal" || move.target === "scripted") {
+      const { priority, desc } = move;
+      targetRules[id] = { priority, desc };
+    }
+    if (move.weather || move.terrain || move.pseudoWeather) {
+      const { name, weather, terrain, pseudoWeather, desc } = move;
+      fields[id] = { name, weather, terrain, pseudoWeather, desc };
+    }
+  }
+  await writeFile(
+    resolve(projectRoot, "server", "battleReference.generated.json"),
+    `${JSON.stringify({ targets, targetRules, fields })}\n`,
+    "utf8",
+  );
+}
+
 export async function generateShowdownCatalogs() {
   const [
     abilitySource,
@@ -501,6 +525,7 @@ export async function generateShowdownCatalogs() {
 
   await mkdir(outputDirectory, { recursive: true });
   await Promise.all([
+    writeBattleReference(moves),
     writeDataFile("showdown-battle-md.json", {
       species: battleSpecies,
       moves,
@@ -524,5 +549,10 @@ export async function generateShowdownCatalogs() {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  await generateShowdownCatalogs();
+  if (process.argv.includes("--reference-only")) {
+    const local = await readFile(resolve(outputDirectory, "showdown-battle-md.json"), "utf8");
+    await writeBattleReference(JSON.parse(local).moves);
+  } else {
+    await generateShowdownCatalogs();
+  }
 }

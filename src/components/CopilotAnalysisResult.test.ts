@@ -21,11 +21,14 @@ const localization: LocalizationContextValue = {
 };
 
 describe("CopilotAnalysisResult", () => {
-  it.each(["en", "ko"] as const)("localizes displayed units without changing stored output and places metrics last (%s)", (locale) => {
+  it.each(["en", "ko"] as const)("preserves original wording and recommendation order and places metrics last (%s)", (locale) => {
     const response = {
       version: 2 as const, source: "hosted" as const, scope: "team" as const,
       title: "Team analysis", paragraphs: ["The analysis body. 32 Stat Points, 1 Stat Point."],
-      recommendations: [{ id: "step", title: "Stat Points", reason: "2 Stat Points", priority: "high" as const }],
+      recommendations: [
+        { id: "step", title: "Stat Points", reason: "2 Stat Points", priority: "low" as const },
+        { id: "other", title: "Next decision", reason: "Some tradeoff.", priority: "high" as const },
+      ],
     };
     const html = renderToStaticMarkup(createElement(LocalizationContext.Provider, { value: {
       ...localization, locale,
@@ -49,9 +52,10 @@ describe("CopilotAnalysisResult", () => {
     expect(html).toContain("1,840");
     expect(html).not.toContain("$0.0018");
     expect(html).not.toContain("Input tokens");
-    expect(html).toContain(locale === "ko" ? "노력치 32, 노력치 1" : "32 Stat Points, 1 Stat Point");
-    expect(html).toContain(locale === "ko" ? "노력치 2" : "2 Stat Points");
-    if (locale === "ko") expect(html).not.toContain("Stat Point");
+    expect(html).toContain("32 Stat Points, 1 Stat Point");
+    expect(html).toContain("2 Stat Points");
+    expect(html).toContain("Next decision");
+    expect(html.indexOf("2 Stat Points")).toBeLessThan(html.indexOf("Next decision"));
     expect(response.paragraphs[0]).toBe("The analysis body. 32 Stat Points, 1 Stat Point.");
     expect(response.recommendations[0].reason).toBe("2 Stat Points");
   });

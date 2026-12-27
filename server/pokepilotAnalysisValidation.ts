@@ -12,7 +12,6 @@ import {
   validateCopilotStrategyAuditForRequest,
 } from "../src/utils/copilotStrategyAudit.js";
 import { isRecord } from "../src/utils/typeGuards.js";
-import { composePokePilotAnalysis } from "./pokepilotAnalysisCopy.js";
 
 function invalidAnalysis(message: string): Error & { code: "AI_INVALID_RESPONSE" } {
   return Object.assign(new Error(message), { code: "AI_INVALID_RESPONSE" as const });
@@ -92,7 +91,7 @@ function inspectAudit(output: unknown, request: CopilotAnalysisRequest, analysis
   };
 }
 
-/** Strict structural/audit evaluation precedes the same rendering used for delivery. */
+/** Strict checks run on the original text. Never add or rewrite player-facing claims. */
 export function validateHostedCopilotAnalysis(output: unknown, request: CopilotAnalysisRequest): CopilotModelOutput {
   const validation = validateCopilotGroundedModelOutput(output);
   if (!validation.success || validation.data.analysis.scope !== request.scope) {
@@ -102,7 +101,7 @@ export function validateHostedCopilotAnalysis(output: unknown, request: CopilotA
   validateRecommendationIds(analysis, request);
   const audit = inspectAudit(output, request, analysis);
   if (audit.auditErrors.length) throw invalidAnalysis("Hosted analysis returned an invalid response.");
-  return composePokePilotAnalysis(analysis, request);
+  return analysis;
 }
 
 export type ReviewedHostedCopilotAnalysis = {
@@ -125,7 +124,7 @@ export function reviewHostedCopilotAnalysis(output: unknown, request: CopilotAna
   if (recovered.adjusted) warnings.add("recommendations-adjusted");
   if (audit.auditErrors.length) warnings.add("grounding-incomplete");
   return {
-    analysis: composePokePilotAnalysis(recovered.analysis, request),
+    analysis: recovered.analysis,
     qualityWarnings: [...warnings],
     diagnostics: {
       ...audit,

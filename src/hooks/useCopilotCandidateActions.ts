@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { CopilotAnalysisRequest, CopilotAnalysisScope, CopilotSetOptimizationCandidateSnapshot } from "../utils/copilotContracts";
-import type { RecommendedPokemonApplyResult, RecommendedPokemonSaveResult } from "../utils/recommendedPokemonApplication";
+import type { RecommendedPokemonApplyFailureReason, RecommendedPokemonApplyResult, RecommendedPokemonSaveResult } from "../utils/recommendedPokemonApplication";
+
+export type CandidateApplyFailureReason = RecommendedPokemonApplyFailureReason | "duplicate-item";
 
 export type CopilotCandidateCallbacks = {
   onSelectRecommendedPokemon: (
@@ -41,9 +43,7 @@ export function useCopilotCandidateActions({
   const [selectingCandidateId, setSelectingCandidateId] = useState<string | null>(
     null,
   );
-  const [candidateApplyFailure, setCandidateApplyFailure] = useState<
-    Extract<RecommendedPokemonApplyResult, { status: "blocked" }>["reason"] | null
-  >(null);
+  const [candidateApplyFailure, setCandidateApplyFailure] = useState<CandidateApplyFailureReason | null>(null);
   const [savingCandidateId, setSavingCandidateId] = useState<string | null>(null);
   const [candidateSaveStatus, setCandidateSaveStatus] = useState<
     "saved" | "bench-full" | null
@@ -91,7 +91,9 @@ export function useCopilotCandidateActions({
       );
 
       if (result.status === "blocked") {
-        setCandidateApplyFailure(result.reason);
+        const itemOnly = result.reason === "invalid" && result.issueCodes.length > 0 &&
+          result.issueCodes.every(code => code === "duplicate-item");
+        setCandidateApplyFailure(itemOnly ? "duplicate-item" : result.reason);
         return;
       }
 

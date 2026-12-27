@@ -308,11 +308,12 @@ function normalizeAbilities(value: unknown) {
 
 const moveTargets: Record<string, PokemonMoveTarget> = {
   self: "self",
+  allies: "self-and-allies",
   adjacentAlly: "adjacent-ally",
   adjacentAllyOrSelf: "adjacent-ally-or-self",
   adjacentFoe: "adjacent-foe",
   normal: "any-adjacent",
-  randomNormal: "any-adjacent",
+  randomNormal: "random-foe",
   any: "any-adjacent",
   allAdjacent: "all-adjacent",
   allAdjacentFoes: "all-adjacent-foes",
@@ -321,7 +322,7 @@ const moveTargets: Record<string, PokemonMoveTarget> = {
   allyTeam: "ally-side",
   foeSide: "foe-side",
   foeTeam: "foe-side",
-  scripted: "field",
+  scripted: "effect-defined",
 };
 
 const moveStatStages: Record<string, PokemonMoveStatChange["stat"]> = {
@@ -334,7 +335,7 @@ const moveStatStages: Record<string, PokemonMoveStatChange["stat"]> = {
   evasion: "evasion",
 };
 
-function normalizeMoveTarget(target: unknown): PokemonMoveTarget | undefined {
+export function normalizeMoveTarget(target: unknown): PokemonMoveTarget | undefined {
   return typeof target === "string" ? moveTargets[target] ?? "unknown" : undefined;
 }
 
