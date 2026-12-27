@@ -70,29 +70,27 @@ async function mount(chatGPT?: ChatGPTConnection) {
   await render();
   const button = (selector: string) => container.querySelector<HTMLButtonElement>(selector)!;
   const click = (selector: string) => act(async () => { button(selector).click(); });
-  const change = (index: number, value: string) => act(async () => {
-    const field = container.querySelectorAll("select")[index];
-    field.value = value;
-    field.dispatchEvent(new Event("change", { bubbles: true }));
-  });
-  return { props, render, container, button, click, change, save };
+  return { props, render, container, button, click, save };
 }
 
-const plan = ".copilot-route button:last-child";
-const free = ".copilot-route button:first-child";
+const toggle = ".copilot-footer .copilot-plan-toggle";
+const picker = ".copilot-footer .copilot-reasoning-trigger";
+const modelB = ".copilot-reasoning-menu button.copilot-model-option:last-child";
+const effort = ".copilot-efforts button";
 const open = ".copilot-analyze-button";
 const confirm = ".copilot-analyze-confirmation-actions button:last-child";
 
 it("keeps free analysis as the only choice without a usable same-account grant", async () => {
   const app = await mount();
-  expect(app.button(plan)).toBeNull();
+  expect(app.button(toggle)).toBeNull();
   for (const connection of [
     { accountId: "a", status: "identity-only" } as const,
     { ...grant(), accountId: "b" }, { ...grant(), models: [] },
   ]) {
     app.props.chatGPT = connection;
     await app.render();
-    expect(app.button(plan)).toBeNull();
+    expect(app.button(toggle)).toBeNull();
+    expect(app.button(picker)).toBeNull();
   }
   await app.click(open);
   expect(app.container.textContent).toContain("Luna low");
@@ -102,11 +100,18 @@ it("keeps free analysis as the only choice without a usable same-account grant",
 it("confirms the selected pair, stores plan provenance, and reopens without changing billing", async () => {
   const connection = grant();
   const app = await mount(connection);
-  expect(app.button(free).getAttribute("aria-pressed")).toBe("true");
-  await app.click(plan);
-  await app.change(0, "example-b");
-  expect(app.container.querySelectorAll("select")[1].value).toBe("medium");
-  await app.change(1, "high");
+  expect(app.button(toggle).getAttribute("aria-pressed")).toBe("false");
+  await app.click(toggle);
+  await app.click(picker);
+  expect(app.container.querySelectorAll(effort)).toHaveLength(1);
+  await app.click(modelB);
+  expect(app.container.querySelectorAll(effort)).toHaveLength(2);
+  expect(app.button(effort).textContent).toBe("medium");
+  expect(app.button(effort).getAttribute("aria-pressed")).toBe("true");
+  await app.click(effort + ":last-child");
+  expect(app.button(picker).textContent).toBe("Example B high");
+  expect(app.button(picker).getAttribute("aria-expanded")).toBe("false");
+  expect(document.activeElement).toBe(app.button(picker));
   await app.click(open);
   const confirmation = app.container.querySelector('[role="dialog"]')!;
   expect(confirmation.textContent).toContain("ChatGPT · Example B · high");
@@ -126,22 +131,64 @@ it("confirms the selected pair, stores plan provenance, and reopens without chan
     execution: { durationMs: 30, totalTokens: 77 },
   });
   expect(JSON.stringify(stored)).not.toMatch(/privateField|estimatedCostUsd|signal|accountId/);
-  await app.click(free);
+  await app.click(toggle);
+  expect(app.container.querySelector(".copilot-footer")?.textContent).toContain("GPT 6 Luna low");
   expect(app.container.textContent).not.toContain("Plan result");
   await app.click(".copilot-history-button");
-  expect(document.querySelector(".copilot-history-meta")?.textContent).toContain("ChatGPT · example-b · high");
+  expect(document.querySelector(".copilot-history-meta")?.textContent).toContain("ChatGPT · Example B · high");
   await act(async () => { document.querySelector<HTMLButtonElement>(".copilot-history-list button")!.click(); });
   expect(app.container.textContent).toContain("Plan result");
-  expect(app.button(free).getAttribute("aria-pressed")).toBe("true");
+  expect(app.button(toggle).getAttribute("aria-pressed")).toBe("false");
   await app.click(open);
   expect(app.button(confirm).disabled).toBe(true);
   expect(connection.analyze).toHaveBeenCalledOnce();
 });
 
+it("previews locked models without opting in, restores focus on Escape, and dismisses outside", async () => {
+  const connection = grant();
+  const app = await mount(connection);
+  await app.click(picker);
+  expect(app.button(modelB).disabled).toBe(true);
+  await app.click(modelB);
+  expect(app.button(toggle).getAttribute("aria-pressed")).toBe("false");
+  expect(app.button(picker).textContent).toBe("GPT 6 Luna low");
+  await act(async () => {
+    app.button(picker).dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  });
+  expect(app.button(picker).getAttribute("aria-expanded")).toBe("false");
+  expect(document.activeElement).toBe(app.button(picker));
+  await app.click(toggle);
+  await app.click(picker);
+  await act(async () => { document.body.dispatchEvent(new Event("pointerdown", { bubbles: true })); });
+  expect(app.button(picker).getAttribute("aria-expanded")).toBe("false");
+  expect(connection.analyze).not.toHaveBeenCalled();
+  expect(readAnalysisQuota).not.toHaveBeenCalled();
+});
+
+it("restores the last plan pair only on an explicit toggle within the same grant", async () => {
+  const app = await mount(grant());
+  await app.click(toggle);
+  await app.click(picker);
+  await app.click(modelB);
+  await app.click(effort + ":last-child");
+  await app.click(toggle);
+  expect(app.button(picker).textContent).toBe("GPT 6 Luna low");
+  await app.click(toggle);
+  expect(app.button(picker).textContent).toBe("Example B high");
+  await app.click(toggle);
+  app.props.chatGPT = grant();
+  await app.render();
+  expect(app.button(toggle).getAttribute("aria-pressed")).toBe("false");
+  await app.click(toggle);
+  expect(app.button(picker).textContent).toBe("Example A low");
+  expect(readAnalysisQuota).not.toHaveBeenCalled();
+});
+
 it("shows the plan limit without consuming a free analysis or retrying", async () => {
   const analyze = vi.fn(async () => ({ ok: false as const, reason: "limited" as const }));
-  const app = await mount({ ...grant(), analyze });
-  await app.click(plan);
+  const controller = new AbortController();
+  const app = await mount({ ...grant(controller.signal), analyze });
+  await app.click(toggle);
   await app.click(open);
   await app.click(confirm);
   expect(analyze).toHaveBeenCalledOnce();
@@ -150,12 +197,36 @@ it("shows the plan limit without consuming a free analysis or retrying", async (
   expect(app.container.querySelector(".is-error button")).toBeNull();
   expect(readAnalysisQuota).not.toHaveBeenCalled();
   expect(writeAccountCopilotHistory).not.toHaveBeenCalled();
+  await act(async () => { controller.abort(); });
+  expect(app.container.textContent).toContain("copilot.planChanged");
+  expect(app.container.textContent).not.toContain("ChatGPT usage limit");
+  expect(app.button(open).disabled).toBe(true);
+  expect(app.button(picker).disabled).toBe(true);
+  expect(app.button(toggle).getAttribute("aria-pressed")).toBe("true");
+});
+
+it("closes the picker if the chosen pair disappears and requires explicit recovery", async () => {
+  const connection = grant();
+  const app = await mount(connection);
+  await app.click(toggle);
+  await app.click(picker);
+  expect(app.button(modelB)).not.toBeNull();
+  app.props.chatGPT = { ...connection, models: [connection.models[1]] };
+  await app.render();
+  expect(app.button(modelB)).toBeNull();
+  expect(app.button(open).disabled).toBe(true);
+  expect(app.button(picker).textContent).toBe("copilot.reselectPlan");
+  await app.click(picker);
+  expect(app.button(picker).textContent).toBe("Example B medium");
+  expect(app.button(open).disabled).toBe(false);
+  expect(connection.analyze).not.toHaveBeenCalled();
+  expect(readAnalysisQuota).not.toHaveBeenCalled();
 });
 
 it("invalidates confirmation on grant replacement and blocks further dispatch until reselected", async () => {
   const first = grant(), next = grant();
   const app = await mount(first);
-  await app.click(plan);
+  await app.click(toggle);
   await app.click(open);
   expect(app.button(confirm)).not.toBeNull();
   app.props.chatGPT = next;
@@ -163,7 +234,7 @@ it("invalidates confirmation on grant replacement and blocks further dispatch un
   expect(app.button(confirm)).toBeNull();
   expect(app.button(open).disabled).toBe(true);
   expect(app.container.textContent).toContain("copilot.planChanged");
-  await app.click(plan);
+  await app.click(picker);
   expect(app.button(open).disabled).toBe(false);
   expect(first.analyze).not.toHaveBeenCalled();
   expect(next.analyze).not.toHaveBeenCalled();
@@ -172,17 +243,17 @@ it("invalidates confirmation on grant replacement and blocks further dispatch un
 it("discards the previous account's selection and pending confirmation on account changes", async () => {
   const connection = grant();
   const app = await mount(connection);
-  await app.click(plan);
+  await app.click(toggle);
   await app.click(open);
   expect(app.button(confirm)).not.toBeNull();
   const initial = app.props.account;
   app.props.account = { ...initial, user: { ...initial.user!, id: "b" } };
   await app.render();
   expect(app.button(confirm)).toBeNull();
-  expect(app.button(plan)).toBeNull();
+  expect(app.button(toggle)).toBeNull();
   app.props.account = initial;
   await app.render();
-  expect(app.button(free).getAttribute("aria-pressed")).toBe("true");
+  expect(app.button(toggle).getAttribute("aria-pressed")).toBe("false");
   expect(connection.analyze).not.toHaveBeenCalled();
   expect(readAnalysisQuota).not.toHaveBeenCalled();
 });
@@ -193,10 +264,12 @@ it("stops a pending submission on revocation while saving without switching to f
   const app = await mount(connection);
   const pending = deferred<{ teamId: string; isCurrent: () => boolean }>();
   app.save.mockReturnValueOnce(pending.promise);
-  await app.click(plan);
+  await app.click(toggle);
   await app.click(open);
   await app.click(confirm);
   expect(app.save).toHaveBeenCalledOnce();
+  expect(app.button(toggle).disabled).toBe(true);
+  expect(app.button(picker).disabled).toBe(true);
   await act(async () => {
     controller.abort();
     pending.resolve({ teamId: "saved", isCurrent: () => true });
@@ -204,7 +277,7 @@ it("stops a pending submission on revocation while saving without switching to f
   expect(connection.analyze).not.toHaveBeenCalled();
   expect(readAnalysisQuota).not.toHaveBeenCalled();
   expect(app.button(open).disabled).toBe(true);
-  await app.click(free);
+  await app.click(toggle);
   await app.click(open);
   expect(readAnalysisQuota).toHaveBeenCalledOnce();
   expect(app.button(confirm).disabled).toBe(true);

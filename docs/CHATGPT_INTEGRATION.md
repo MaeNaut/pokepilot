@@ -1,9 +1,33 @@
 # Sign in with ChatGPT: integration boundary
 
 **Preparation only.** No OpenAI client registration, login button, callback, token
-storage, or live plan transport is enabled. The app does not supply a connection
+storage, or live plan transport is enabled. The regular app does not supply a connection
 to `CopilotPanel`. A query string, a saved preference or a history entry cannot
 turn this on. Do not deploy this branch as a working sign-in integration.
+
+## Local UI preview
+
+Run `npm run dev:chatgpt` and open [the loopback preview](http://127.0.0.1:5197/).
+Open the PokePilot drawer on narrow screens. Its footer has the ChatGPT toggle
+in the center and a model and reasoning picker on the right. Free analysis is
+fixed to GPT 6 Luna low. The locked rows preview the plan catalog; they cannot
+switch the source. Turn on ChatGPT to select a model, then choose an effort.
+Switching back to ChatGPT restores the last valid pair for the same account
+and grant only. Neither the toggle nor the picker runs an analysis.
+
+The strip above the panel simulates success, a usage limit, expiry or an
+identity-only grant. For the limit scenario submit an analysis; for expiry
+switch the scenario after selecting the plan. To restore access, choose success
+and explicitly reselect ChatGPT in the lower right. Reload to reset the five
+mock free attempts. Stop the foreground server with Ctrl+C.
+
+This entry runs without the normal API plugin or environment files. Account,
+team and history API responses are simulated in the browser; the site's usual
+local caches are isolated to this origin. Both paths replay the archived
+Kabamanda M-C examples by language and scope, regardless of team edits, model
+or effort. The catalog and usage numbers do not indicate availability or
+actual charges. Normal public assets and external links, including the link to
+ChatGPT usage settings, are not mocked. Do not enter personal data.
 
 ## What is ready
 
@@ -15,7 +39,9 @@ turn this on. Do not deploy this branch as a working sign-in integration.
   for the signed-in PokePilot account. **Identity is not plan permission.** Only
   a ready grant with a usable model/effort pair enables the alternative. The app
   does not infer the model catalog from OpenAI API access or subscription names.
-  The model IDs in tests are fictitious.
+  The model IDs in tests and the local preview are fictitious. Versioned labels
+  come from the catalog, not a guessed latest version. History uses the matching
+  label if available and otherwise keeps the original ID.
 - The user selects the source, model and reasoning effort and confirms a single
   analysis. A change of account, selection or grant invalidates confirmation.
   A lost grant, limit or invalid result never triggers an operator-funded retry.
@@ -87,12 +113,18 @@ turn this on. Do not deploy this branch as a working sign-in integration.
 ## Offline verification
 
 Run `npm run test:run -- src/utils/copilotPlanAnalysis.test.ts src/components/CopilotPlanFlow.test.tsx src/components/CopilotValidationFlow.test.tsx src/utils/copilotHistory.test.ts worker/analysisRouting.test.ts`.
-The mock grant is defined in the tests only. No API credentials or live calls
-are needed. Also run `npm run lint`, `npm run test:run` and
+Mock grants are confined to the tests and dedicated local preview. No API
+credentials are needed. Also run `npm run lint`, `npm run test:run` and
 `npm run build:cloudflare` (local build only).
 
-Branch verification (2026-12-27): lint and local build passed, as did 1,611
+Branch verification (2026-12-27): lint and local build passed, as did 1,614
 tests in 177 files. Eight existing Korean/English results across four analysis
 scopes were replayed through both paths, including history reload and candidate
 actions. These are offline contract checks, not evidence of partner approval,
 model availability, end-to-end OAuth or actual ChatGPT usage accounting.
+
+The local preview was also checked at 320, 390 and 1536 CSS pixels wide,
+including the footer toggle, locked models, effort selection, Escape, and
+confirmation. Earlier checks covered replay, limit and expiry states. The mock
+allowance went from 5 to 4 on a free analysis and stayed at 4 on plan replay.
+The regular Cloudflare build contained no preview account or catalog markers.

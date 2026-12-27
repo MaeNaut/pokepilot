@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "dev:chatgpt": "tsx scripts/chatgpt-preview.ts",
     "dev:ai": "vite --mode ai-test",
     "dev:ai:fresh": "vite --mode ai-fresh",
     "data:locales": "node scripts/generate-pokeapi-locales.mjs",
@@ -31,6 +32,7 @@
     "check": "npm run lint && npm run test:run && npm run build"
   },
   "dependencies": {
+    "@fortawesome/free-brands-svg-icons": "7.3.0",
     "@fortawesome/free-solid-svg-icons": "^7.3.0",
     "@fortawesome/react-fontawesome": "^3.4.0",
     "@smogon/calc": "file:vendor/smogon-calc-0.12.0-md.1b27e83.1.tgz",

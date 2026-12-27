@@ -41,7 +41,7 @@ import { useCopilotRequestPreparation } from "../hooks/useCopilotRequestPreparat
 import { useCopilotCandidateActions, type CopilotCandidateCallbacks } from "../hooks/useCopilotCandidateActions";
 import { useCopilotAnalysisSession } from "../hooks/useCopilotAnalysisSession";
 import { useCopilotRoute } from "../hooks/useCopilotRoute";
-import { siteAnalysisRoute, type ChatGPTConnection } from "../utils/copilotAnalysisRoute";
+import { planModelLabel, siteAnalysisRoute, type ChatGPTConnection } from "../utils/copilotAnalysisRoute";
 import { ChatGPTUsageLink, CopilotRouteControl } from "./CopilotRouteControl";
 import { CopilotAnalysisResult } from "./CopilotAnalysisResult";
 import { CopilotHistoryControl } from "./CopilotHistoryControl";
@@ -438,6 +438,7 @@ export function CopilotPanel({
         <div className="copilot-header-actions">
           <CopilotHistoryControl
             entries={visibleTeamHistory}
+            models={routing.models}
             activeEntryId={analysisState.historyEntryId}
             onSelect={handleSelectHistory}
             onClear={handleClearHistory}
@@ -464,13 +465,12 @@ export function CopilotPanel({
         </div>
       </header>
 
-      <CopilotRouteControl
-        route={route}
-        models={routing.models}
-        choose={routing.choose}
-        blocked={blocked}
-        disabled={isAnalysisBusy || isAnalysisStarting || isEstimatePreparing}
-      />
+      {route.funding === "chatgpt" ? (
+        <div className="copilot-plan-status">
+          <span role="status">{t(blocked ? "copilot.planChanged" : "copilot.planActive")}</span>
+          <ChatGPTUsageLink />
+        </div>
+      ) : null}
       <div
         className="copilot-scope-tabs"
         role="tablist"
@@ -562,7 +562,7 @@ export function CopilotPanel({
                 : t("copilot.requirement.pokemonDescription")}
             </span>
           </div>
-        ) : analysisState.status === "error" ? (
+        ) : analysisState.status === "error" && !blocked ? (
           <div className="copilot-empty-state is-error">
             <FontAwesomeIcon icon={faTriangleExclamation} aria-hidden="true" />
             <strong>{t("copilot.unavailable")}</strong>
@@ -582,7 +582,7 @@ export function CopilotPanel({
           {response.source === "chatgpt" || route.funding === "chatgpt" ? (
             <p className="copilot-result-source">
               {[response.source === "chatgpt" ? "ChatGPT" : t("copilot.savedAnalysis"),
-                viewedEntry?.modelId, viewedEntry?.reasoningEffort].filter(Boolean).join(" · ")}
+                planModelLabel(routing.models, viewedEntry?.modelId), viewedEntry?.reasoningEffort].filter(Boolean).join(" · ")}
             </p>
           ) : null}
           <CopilotAnalysisResult
@@ -646,7 +646,10 @@ export function CopilotPanel({
           <FontAwesomeIcon icon={faFileLines} aria-hidden="true" />
           {exampleLabel}
         </a>
-        <span>GPT 6 Luna low</span>
+        <CopilotRouteControl
+          routing={routing}
+          disabled={isAnalysisBusy || isAnalysisStarting || isEstimatePreparing}
+        />
       </footer>
       </div>
 

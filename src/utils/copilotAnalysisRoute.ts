@@ -3,6 +3,7 @@ import type { CopilotAnalysisRequest } from "./copilotContracts";
 export const siteAnalysisRoute = {
   funding: "site", modelId: "gpt-6-luna", reasoningEffort: "low",
 } as const;
+export const siteModelLabel = "GPT 6 Luna";
 
 const efforts = ["none", "minimal", "low", "medium", "high", "xhigh"] as const;
 export type ReasoningEffort = typeof efforts[number];
@@ -18,6 +19,10 @@ export type ChatGPTModel = {
   label: string;
   efforts: readonly ReasoningEffort[];
 };
+
+export function planModelLabel(models: readonly ChatGPTModel[], id: string | undefined) {
+  return models.find(model => model.id === id)?.label || id || "";
+}
 
 export type PlanFailure = "identity-only" | "expired" | "limited" | "unsupported" | "failed";
 

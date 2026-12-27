@@ -1,0 +1,40 @@
+.copilot-drawer:has(> .preview-toolbar) {
+  display: flex;
+  flex-direction: column;
+}
+
+.copilot-drawer .preview-toolbar + .copilot-panel {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
+
+.preview-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 7px 16px;
+  background: var(--copilot-accent-surface);
+  color: var(--copilot-accent-text);
+  border: 1px solid var(--copilot-border);
+  font-size: 0.78rem;
+  font-weight: var(--font-medium);
+}
+
+.preview-toolbar svg {
+  color: var(--copilot-accent);
+  margin-right: 4px;
+}
+
+:root .copilot-drawer .preview-toolbar select {
+  width: auto;
+  max-width: 100%;
+  padding: 4px 6px;
+  border: 1px solid var(--copilot-border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--copilot-text);
+  background: var(--copilot-surface);
+  font: inherit;
+}

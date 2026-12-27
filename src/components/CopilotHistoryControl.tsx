@@ -8,6 +8,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { useLocalization } from "../i18n/useLocalization";
 import type { CopilotHistoryEntry } from "../utils/copilotHistory";
+import { planModelLabel, type ChatGPTModel } from "../utils/copilotAnalysisRoute";
 
 type HistoryMenuPosition = {
   top: number;
@@ -18,6 +19,7 @@ type HistoryMenuPosition = {
 
 type CopilotHistoryControlProps = {
   entries: CopilotHistoryEntry[];
+  models?: readonly ChatGPTModel[];
   activeEntryId?: string;
   onSelect: (entry: CopilotHistoryEntry) => void;
   onClear: () => void;
@@ -52,6 +54,7 @@ function getHistoryMenuPosition(anchor: HTMLElement): HistoryMenuPosition {
 
 export function CopilotHistoryControl({
   entries,
+  models = [],
   activeEntryId,
   onSelect,
   onClear,
@@ -228,7 +231,7 @@ export function CopilotHistoryControl({
                           {dateFormatter.format(new Date(entry.createdAt))}
                         </time>
                         {entry.response.source === "chatgpt" ? (
-                          <> · ChatGPT · {entry.modelId} · {entry.reasoningEffort}</>
+                          <> · ChatGPT · {planModelLabel(models, entry.modelId)} · {entry.reasoningEffort}</>
                         ) : null}
                       </span>
                       <strong>{entry.response.title}</strong>

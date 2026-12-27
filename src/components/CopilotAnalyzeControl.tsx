@@ -6,7 +6,7 @@ import { useLocalization } from "../i18n/useLocalization";
 import type { CopilotAnalysisRequest, CopilotAnalysisScope } from "../utils/copilotContracts";
 import { readAnalysisQuota, type AnalysisQuota } from "../api/analysisQuota";
 import { estimateCopilotSeconds } from "../utils/copilotEstimate";
-import { siteAnalysisRoute, type AnalysisRoute } from "../utils/copilotAnalysisRoute";
+import { siteAnalysisRoute, siteModelLabel, type AnalysisRoute } from "../utils/copilotAnalysisRoute";
 
 type Props = {
   scope: CopilotAnalysisScope;
@@ -145,7 +145,7 @@ export function CopilotAnalyzeControl({
             {t("copilot.confirmAnalysis")}
           </strong>
           <span className="copilot-analyze-confirmation-model">
-            {onPlan ? `ChatGPT · ${modelLabel || route.modelId} · ${route.reasoningEffort}` : "Luna low"}
+            {onPlan ? `ChatGPT · ${modelLabel || route.modelId} · ${route.reasoningEffort}` : `${siteModelLabel} ${route.reasoningEffort}`}
           </span>
           {battleContext ? <small>{battleContext}</small> : null}
           {onPlan ? <p>{t("copilot.planNotice")}</p> : seconds

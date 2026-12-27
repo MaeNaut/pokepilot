@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import {
-  checkPlanAccess, isAnalysisModelId, isReasoningEffort, siteAnalysisRoute,
+  checkPlanAccess, isAnalysisModelId, isReasoningEffort, planModelLabel, siteAnalysisRoute, siteModelLabel,
   type ChatGPTChoice, type ChatGPTConnection,
 } from "../utils/copilotAnalysisRoute";
 
-type PlanSelection = { accountId: string; signal: AbortSignal; choice: ChatGPTChoice };
+type PlanSelection = { accountId: string; signal: AbortSignal; choice: ChatGPTChoice; active: boolean };
 
 export function useCopilotRoute(accountId: string | null, connection?: ChatGPTConnection) {
   const [selection, setSelection] = useState<PlanSelection | null>(null);
@@ -23,21 +23,31 @@ export function useCopilotRoute(accountId: string | null, connection?: ChatGPTCo
   });
 
   // Never silently transfer a user's selection to a replacement grant or to site billing.
-  const selected = selection?.accountId === accountId ? selection : null;
+  const saved = selection?.accountId === accountId ? selection : null;
+  const selected = saved?.active ? saved : null;
   const route = selected?.choice ?? siteAnalysisRoute;
-  const blocked = Boolean(selected && (selected.signal !== signal || revoked ||
-    typeof checkPlanAccess(accountId, grant, selected.choice) === "string"));
+  const canRestore = saved && saved.signal === signal && !revoked &&
+    typeof checkPlanAccess(accountId, grant, saved.choice) !== "string";
+  const blocked = Boolean(selected && !canRestore);
 
   function choose(choice: ChatGPTChoice | null) {
-    if (!choice) setSelection(null);
+    if (!choice) setSelection(saved && { ...saved, active: false });
     else if (accountId && grant && typeof checkPlanAccess(accountId, grant, choice) !== "string") {
-      setSelection({ accountId, signal: grant.signal, choice });
+      setSelection({ accountId, signal: grant.signal, choice, active: true });
     }
   }
 
+  function enablePlan() {
+    const first = models[0];
+    if (!first) return;
+    choose(canRestore ? saved.choice : {
+      funding: "chatgpt", modelId: first.id, reasoningEffort: first.efforts[0],
+    });
+  }
+
   return {
-    route, blocked, choose, models,
+    route, blocked, choose, enablePlan, models,
     grant: selected && !blocked ? grant : undefined,
-    modelLabel: models.find(model => model.id === route.modelId)?.label || route.modelId,
+    modelLabel: selected ? planModelLabel(models, route.modelId) : siteModelLabel,
   };
 }
