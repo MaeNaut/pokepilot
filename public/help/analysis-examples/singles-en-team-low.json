@@ -1,0 +1,135 @@
+{
+  "id": "singles-en-team-low",
+  "generatedAt": "2026-12-27T19:47:32.909Z",
+  "model": "gpt-6-luna",
+  "reasoningEffort": "low",
+  "promptVersion": 121,
+  "regulation": "M-D",
+  "battleFormat": "singles",
+  "locale": "en",
+  "teamSize": 6,
+  "inputSummary": {
+    "sets": [
+      {
+        "slotIndex": 0,
+        "pokemonId": "golisopod",
+        "nature": "Adamant",
+        "evs": {
+          "hp": 32,
+          "attack": 32,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 2,
+          "speed": 0
+        }
+      },
+      {
+        "slotIndex": 1,
+        "pokemonId": "garchomp",
+        "nature": "Jolly",
+        "evs": {
+          "hp": 2,
+          "attack": 32,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      },
+      {
+        "slotIndex": 2,
+        "pokemonId": "primarina",
+        "nature": "Modest",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        }
+      },
+      {
+        "slotIndex": 3,
+        "pokemonId": "meowscarada",
+        "nature": "Jolly",
+        "evs": {
+          "hp": 2,
+          "attack": 32,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      },
+      {
+        "slotIndex": 4,
+        "pokemonId": "latios",
+        "nature": "Timid",
+        "evs": {
+          "hp": 2,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 32,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      },
+      {
+        "slotIndex": 5,
+        "pokemonId": "heatran",
+        "nature": "Modest",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 32,
+          "specialDefense": 0,
+          "speed": 2
+        }
+      }
+    ],
+    "selectedSlot": 0
+  },
+  "inputHash": "82068e036095e4275c1c1b8831f0524cb6eaf06b7bc2384953f864239d8c140c",
+  "execution": {
+    "durationMs": 12047,
+    "totalTokens": 15123,
+    "estimatedCostUsd": 0.00191754
+  },
+  "response": {
+    "version": 2,
+    "scope": "team",
+    "title": "Mega Golisopod Offense",
+    "paragraphs": [
+      "Lead Garchomp with Golisopod and Primarina in reserve when you want Stealth Rock to make later switches costly and Golisopod to close with priority. Garchomp can use Dragon Tail to force a switch, while Rock Tomb can lower Speed; bring Golisopod in when it can use First Impression on its first turn in the field, or save Sucker Punch for an opponent choosing an eligible attack. Activate Golisopod Mega for its projected Tough Claws and Attack of 222, which boosts its contact moves, but remember that its projected Bug/Steel typing has a 4× Fire weakness.",
+      "Use Primarina as the special attacker and pivot in that trio: its Special Attack is 176, and Flip Turn can bring in a teammate after it hits. Its Water/Fairy typing is immune to Dragon, but it is weak to Electric, Grass, and Poison, so choose entries carefully. Against teams where Heatran's resistances and Taunt matter more, a plausible alternative trio is Golisopod, Meowscarada, and Heatran; Meowscarada's Choice Scarf gives it a supplied Speed of 288, while Heatran offers Taunt and an immunity to Fire through Flash Fire. That alternative gives up Garchomp's Stealth Rock and Primarina's Dragon immunity.",
+      "The endgame depends on keeping Golisopod's priority options available and using the rest of the trio to create an opening, not on a guaranteed safe switch or knockout. First Impression is restricted to Golisopod's first turn on the field, while Sucker Punch can fail if its target does not choose an eligible attack or acts first. Mega Golisopod's Leech Life can recover half the HP it removes, giving it a way to regain health when it can attack successfully."
+    ],
+    "recommendations": [
+      {
+        "id": "rocks-pivot",
+        "title": "Start with Garchomp when entry damage will matter.",
+        "reason": "Stealth Rock damages opposing Pokemon as they switch in, and Dragon Tail can force a target to switch if its effect applies. This opening costs you immediate pressure from a faster lead, so use it when establishing the hazard and disrupting position outweighs attacking at once.",
+        "priority": "high"
+      },
+      {
+        "id": "mega-close",
+        "title": "Reserve Mega Golisopod for a priority-led finish.",
+        "reason": "Its projected Tough Claws boosts its selected contact moves, while First Impression is limited to its first turn on the field and Sucker Punch has a conditional success requirement. The projected form gains Bug/Steel typing and greater displayed Attack, but becomes 4× weak to Fire.",
+        "priority": "medium"
+      },
+      {
+        "id": "heatran-branch",
+        "title": "Bring Heatran over Primarina when Taunt and its resistances are more useful.",
+        "reason": "Heatran supplies Taunt and, through Flash Fire, immunity to Fire-type moves; Meowscarada adds a supplied held-item Speed of 288. In exchange, this trio loses Primarina's Dragon immunity and Garchomp's Stealth Rock and forced-switch option.",
+        "priority": "medium"
+      }
+    ],
+    "source": "hosted",
+    "recommendationCandidates": [],
+    "optimizationCandidates": []
+  },
+  "currentItem": null,
+  "qualityWarnings": []
+}

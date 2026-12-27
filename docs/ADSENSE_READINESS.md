@@ -14,27 +14,16 @@ public evidence of the site's value. Existing help is useful documentation, but
 the lack of a directly accessible worked example was a plausible weakness, not
 a confirmed explanation from Google.
 
-## Changes prepared locally
+## Current public examples
 
-- Added `/help/kabamanda-ko.html` and `/help/kabamanda-en.html`, now titled
-  **PokePilot analysis examples**. Real recorded Pokemon/team/replacement/sample
-  results precede a Luna low/medium comparison. Screenshots replay the app's result
-  component, with accessible static transcripts and single-call measurements.
-- The six builds, authored selection notes and calculator checks remain in an
-  expandable appendix, clearly separate from AI output. Source adjustments and
-  model limitations are disclosed; do not claim a tournament win or highest win rate.
-- Added links from help and the app's guest prompts. Reading the article
-  does not require credentials, replace a user's team, or make an OpenAI call.
-- Added the example to the sitemap. A genuine
-  JavaScript-disabled fallback on the app links to complete static articles.
-  No crawler-only content, hidden keyword text, or main-page guide replacement.
-- Tests validate the downloadable team's M-C legality, investments, items,
-  article links, and published damage against the app's bundled calculation data.
-
-The example is deliberately fixed to the reviewed M-C snapshot. Recheck it when
-regulation or calculator mechanics change. Daily usage refreshes must not silently
-rewrite the article or imply new verification. Damage checks are not independent
-in-game validation or an AI quality benchmark.
+- The [M-D edition](PUBLIC_ANALYSIS_EXAMPLES.md) has separate singles and
+  doubles pages in Korean and English, each with four real Luna low results,
+  team downloads, source credits and accessible static transcripts.
+- Help, guest prompts, the sitemap and the no-script fallback point to the
+  current examples. Reading them does not require sign-in or make an AI call.
+- Keep authored guidance distinct from model output. Recheck the snapshots
+  when the regulation or mechanics change. Earlier dated verification below
+  describes the site at that time, not the status of this edition.
 
 ## Before requesting another review
 
@@ -172,5 +161,5 @@ screens, blocked analysis, and navigation controls must not become ad-only views
 - [AdSense content and user experience](https://support.google.com/adsense/answer/10015918)
 - [AdSense Program policies](https://support.google.com/adsense/answer/48182)
 - [Google Search JavaScript SEO basics](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics)
-- [M-C example in Korean](https://pokepilot.app/help/kabamanda-ko.html)
-- [M-C example in English](https://pokepilot.app/help/kabamanda-en.html)
+- M-D singles: [Korean](https://pokepilot.app/help/singles-ko.html), [English](https://pokepilot.app/help/singles-en.html)
+- M-D doubles: [Korean](https://pokepilot.app/help/doubles-ko.html), [English](https://pokepilot.app/help/doubles-en.html)

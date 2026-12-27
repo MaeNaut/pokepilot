@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>메가갑주무사 대면 | M-D 싱글 분석 예시 | PokePilot</title>
+  <meta name="description" content="M-D 싱글에서 한카리아스의 스텔스록과 갑주무사의 선공기를 연결하는 법. 3마리 선출, 빈자리 후보와 누리레느의 노력치 조정을 실제 GPT 6 Luna 분석으로 비교합니다.">
+  <link rel="canonical" href="https://pokepilot.app/help/singles-ko.html">
+  <link rel="alternate" hreflang="ko" href="https://pokepilot.app/help/singles-ko.html">
+  <link rel="alternate" hreflang="en" href="https://pokepilot.app/help/singles-en.html">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/help/help.css">
+  <link rel="stylesheet" href="/help/team-example.css">
+  <script src="/help/help.js" defer=""></script>
+  <script src="/help/analysis-images.js" defer=""></script>
+</head>
+<body data-help-page="singles">
+  <a class="skip" href="#content">본문 바로가기</a>
+  <header><a href="/"><img src="/favicon.svg" width="22" height="22" alt=""> PokePilot</a></header>
+  <div class="layout">
+    <aside><details open=""><summary>목차</summary><nav aria-label="분석 예시 목차"><ol>
+      <li><a href="#overview">기본 선출과 파티</a></li>
+      <li><a href="#pokemon">갑주무사가 나오는 첫 턴</a></li>
+      <li><a href="#team">세 마리를 고르는 기준</a></li>
+      <li><a href="#recommendation">히드런 자리를 비운다면</a></li>
+      <li><a href="#optimization">누리레느의 방어를 화력으로 바꿀까?</a></li>
+      <li><a href="#use">팀 불러오기</a></li>
+    </ol></nav></details></aside>
+    <main id="content">
+      <div class="example-links">
+        <a href="/help/ko.html">도움말</a>
+        <nav aria-label="배틀 형식"><a href="/help/singles-ko.html" aria-current="page">싱글</a><a href="/help/doubles-ko.html">더블</a></nav>
+      </div>
+      <h1>메가갑주무사 대면</h1>
+      <p class="article-meta">M-D 싱글 분석 예시 · GPT 6 Luna low · <time datetime="2026-12-27">2026-12-27</time></p>
+      <p class="intro">갑주무사의 만나자마자는 언제까지 아껴야 할까요? 한카리아스의 스텔스록으로 상대가 교체할 때마다 체력을 깎고, 갑주무사가 나오는 첫 턴에 마무리하는 ‘메갑주 대면’ 파티입니다.</p>
+      <section id="overview">
+        <h2>1. 기본 선출과 파티</h2>
+        <p>처음에는 <strong>한카리아스 선봉, 갑주무사와 누리레느 후발</strong>로 연습해 보세요. 한카리아스가 스텔스록을 깔면 상대가 교체할 때마다 피해가 쌓입니다. 곧바로 쓰러질 위험이 있다면 스텔스록보다 암석봉인으로 상대 스피드를 낮추는 쪽이 나을 수 있습니다.</p>
+        <figure class="example-team-figure">
+            <a href="/help/analysis-examples/singles-ko-team-input.png" data-analysis-image="" target="_blank" rel="noopener noreferrer" aria-label="크게 보기: 갑주무사, 한카리아스, 누리레느, 마스카나, 라티오스, 히드런"><img src="/help/analysis-examples/singles-ko-team-input.png" alt="갑주무사, 한카리아스, 누리레느, 마스카나, 라티오스, 히드런" fetchpriority="high" decoding="async" width="1920" height="1080"></a>
+            <figcaption>6마리 원본입니다. 빈자리 추천에서만 히드런을 제외했습니다.</figcaption>
+          </figure>
+        <p class="sample-actions"><a href="/help/singles-team.txt" download="">완성 파티 6마리 내려받기</a></p>
+        <p class="example-team-source"><strong>파티 출처</strong> · <a href="https://championsbattledata.com/" target="_blank" rel="noopener noreferrer">Champions Battle Data</a>의 12월 M-D 싱글 동료 통계를 바탕으로 PokePilot이 구성한 예시입니다. 특정 대회 참가자의 파티를 복원한 것은 아닙니다.</p>
+        <p class="article-meta">언어별로 실제 실행한 결과 중 일부를 골랐습니다. 설명은 편집한 해설이며, 이미지 속 답변은 원문입니다. 같은 입력이라도 답이 달라지거나 틀릴 수 있습니다.</p>
+      </section>
+      <section id="pokemon">
+        <h2>2. 갑주무사가 나오는 첫 턴</h2>
+        <div class="analysis-showcase">
+          <div class="analysis-showcase-copy" data-source="singles-ko-pokemon-low">
+            <p><strong>만나자마자</strong>는 선봉 전용 기술이 아닙니다. 교체로 나온 뒤에도 처음 행동하는 턴에 쓸 수 있습니다. 반면 <strong>기습</strong>은 상대가 공격하지 않으면 실패합니다. 상대가 교체할 것 같다면 흡혈이나 아이언헤드도 비교해 보세요.</p>
+            <p>메가진화하면 벌레·물에서 벌레·강철로 바뀝니다. 단단한발톱으로 네 접촉기가 강해지는 대신 불꽃 기술에 4배 피해를 받습니다.</p>
+          </div>
+          <figure class="analysis-figure">
+            <a href="/help/analysis-examples/singles-ko-pokemon-low.png" data-analysis-image="" target="_blank" rel="noopener noreferrer" aria-label="크게 보기: 만나자마자와 기습의 조건, 메가진화 전후의 약점" aria-details="pokemon-accessible-result"><img src="/help/analysis-examples/singles-ko-pokemon-low.png" alt="만나자마자와 기습의 조건, 메가진화 전후의 약점" loading="lazy" decoding="async" width="1040" height="1808"></a>
+            <figcaption>포켓몬 · GPT 6 Luna low · 실제 분석 결과</figcaption>
+          </figure>
+        <div class="analysis-accessible-text" id="pokemon-accessible-result" data-source="singles-ko-pokemon-low"><h4>갑주무사</h4><p>갑주무사는 고집 성격에 공격 노력치 32, HP 노력치 32, 특방 노력치 2를 배분해 공격 194와 HP 182를 확보한 물리 공격수입니다. 현재 특성 위기회피는 HP가 절반을 넘는 상태에서 피해를 받아 절반 이하가 되면 아군으로 교체시키므로, 체력 구간에 따라 의도치 않게 전장을 이탈할 수 있습니다. 첫 등장 턴에만 선택할 수 있는 만나자마자와 상대가 공격기를 선택해야 성립하는 기습을 구분해 사용하고, 흡혈은 준 피해의 절반만큼 회복하는 지속전 수단으로 삼는 편이 좋습니다.</p><p>갑주무사나이트로 메가진화하면 메가갑주무사의 공격은 222, 방어는 195, 특방은 142가 되고, 벌레·강철 타입과 단단한발톱을 얻습니다. 단단한발톱은 접촉기 위력을 1.3배로 높이므로 네 기술과 모두 맞물리지만, 메가진화 뒤에도 스피드는 60이며 불꽃에 4배 약점을 갖습니다. 따라서 메가진화는 공격과 내구를 함께 올리는 선택인 동시에 불꽃 기술을 특히 경계해야 하는 선택입니다.</p><h4>접촉기 압박이 필요한 대면에서 메가진화를 선택하는 편이 좋습니다.</h4><p>만나자마자, 기습, 흡혈, 아이언헤드가 모두 접촉기이므로 메가진화 뒤에는 단단한발톱의 위력 상승을 네 기술에 적용할 수 있습니다. 다만 메가갑주무사는 불꽃에 4배 약점이며, 현재 위기회피의 교체 효과는 메가진화 뒤에는 적용되지 않으므로 체력 관리와 메가진화 시점을 함께 고려해야 합니다.</p><h4>전기 기술이 부담스러운 대면에서는 한카리아스와 함께 편성하는 편이 좋습니다.</h4><p>현재 갑주무사는 전기에 약하지만 한카리아스는 전기에 면역이므로, 전기 공격을 의식한 선택지로 활용할 수 있습니다. 다만 한카리아스가 실제로 공격을 받아낼 수 있는지는 상대의 기술과 현재 체력에 달려 있으며, 타입 관계만으로 안전한 교체라고 단정할 수 없습니다.</p><p>소요 시간: 7.4s · 총 토큰: 15,297</p></div></div>
+      </section>
+      <section id="team">
+        <h2>3. 세 마리를 고르는 기준</h2>
+        <div class="analysis-showcase">
+          <div class="analysis-showcase-copy" data-source="singles-ko-team-low">
+            <p>이 응답은 한카리아스로 시작해 <strong>갑주무사와 히드런</strong>을 남기는 조합을 제안합니다. 스텔스록을 깐 뒤 드래곤테일로 교체를 유도하세요. 상대가 불꽃 기술로 메가갑주무사를 노리면 타오르는불꽃 히드런이 선택지입니다.</p>
+            <p>처음부터 얼음 기술이 부담스럽다면 마스카나·누리레느·갑주무사를 고를 수 있습니다. 스텔스록은 포기하지만 유턴과 퀵턴으로 유리한 대면을 만들 수 있습니다.</p>
+          </div>
+          <figure class="analysis-figure">
+            <a href="/help/analysis-examples/singles-ko-team-low.png" data-analysis-image="" target="_blank" rel="noopener noreferrer" aria-label="크게 보기: 한카리아스와 마스카나 선봉별 선출 제안" aria-details="team-accessible-result"><img src="/help/analysis-examples/singles-ko-team-low.png" alt="한카리아스와 마스카나 선봉별 선출 제안" loading="lazy" decoding="async" width="1040" height="1820"></a>
+            <figcaption>팀 · GPT 6 Luna low · 실제 분석 결과</figcaption>
+          </figure>
+        <div class="analysis-accessible-text" id="team-accessible-result" data-source="singles-ko-team-low"><h4>메가갑주무사 대면</h4><p>중심 구성은 한카리아스 선봉으로 스텔스록을 깔고, 상대 교체를 압박하며 메가갑주무사와 히드런이 마무리 기회를 잡게 하는 세 마리입니다. 한카리아스의 드래곤테일은 상대를 강제로 교체시켜 바위 함정 피해를 누적시키는 전환점이고, 메가갑주무사는 공격 32 노력치와 고집 성격에 더해 메가진화 후 공격 실능치가 222가 되어 만나자마자·기습으로 약해진 상대를 정리할 수 있습니다. 단단한발톱은 접촉기 위력을 높이므로 이 네 공격 모두에 적용되지만, 메가진화 전에는 위기회피가 체력 조건에 따라 갑주무사를 강제로 교체시킵니다.</p><p>상대가 초반부터 압박해 한카리아스가 함정을 설치하기 어렵거나, 빠른 교체 압박이 더 필요하면 마스카나를 선봉으로 두고 누리레느와 갑주무사를 뒤에 두는 선택지도 있습니다. 유턴과 퀵턴으로 공격 후 교체해 적절한 대면을 만들 수 있으며, 마스카나는 구애스카프 때문에 첫 행동 후 같은 기술만 선택할 수 있다는 대가가 있습니다. 이 선택지에서도 메가진화는 갑주무사 한 마리만 가능하며, 마스카나의 변환자재는 교대 후 첫 기술에만 발동합니다.</p><h4>한카리아스를 선봉으로 두는 구성이 좋습니다.</h4><p>스텔스록으로 상대 교체에 누적 피해를 주고 드래곤테일로 교체를 유도하면, 뒤의 메가갑주무사와 히드런이 정리할 상대를 만들기 쉽습니다. 얼음 공격에는 한카리아스가 약하므로 그 압박이 예상되면 함정 설치를 고집하지 않는 편이 낫습니다.</p><h4>빠른 교체 압박에는 마스카나 선봉 선택이 좋습니다.</h4><p>유턴으로 공격 뒤 갑주무사나 누리레느를 내보내는 전환이 필요할 때 유용하지만, 구애스카프의 기술 고정 때문에 상대의 교체에 따라 행동이 제한될 수 있습니다. 이 구성은 한카리아스의 스텔스록과 드래곤테일을 포기하므로 교체 피해 누적은 줄어듭니다.</p><p>소요 시간: 9.7s · 총 토큰: 15,451</p></div></div>
+      </section>
+      <section id="recommendation">
+        <h2>4. 히드런 자리를 비운다면</h2>
+        <div class="analysis-showcase">
+          <div class="analysis-showcase-copy" data-source="singles-ko-recommendation-low">
+            <p>6번 히드런을 빼고 다시 물었습니다. 불꽃과 강철이 모두 얼음·페어리에 저항하는 <strong>히드런</strong>은 두 타입 공격을 각각 ¼배로 받습니다. <strong>두드리짱</strong>을 고르면 앙코르로 상대가 방금 쓴 기술을 반복하게 할 수 있습니다.</p>
+            <p><strong>타부자고</strong>를 고를 때는 도구도 확인하세요. 라티오스가 구애안경을 이미 쓰기 때문에 같은 도구를 들릴 수 없습니다. 이 조합에서는 히드런을 뺐으므로 풍선은 비어 있습니다.</p>
+            <p class="sample-actions"><a href="/help/singles-five-team.txt" download="">히드런 제외 · 5마리 입력 내려받기</a></p>
+          </div>
+          <figure class="analysis-figure">
+            <a href="/help/analysis-examples/singles-ko-recommendation-low.png" data-analysis-image="" target="_blank" rel="noopener noreferrer" aria-label="크게 보기: 히드런, 두드리짱, 타부자고의 역할과 도구 비교" aria-details="recommendation-accessible-result"><img src="/help/analysis-examples/singles-ko-recommendation-low.png" alt="히드런, 두드리짱, 타부자고의 역할과 도구 비교" loading="lazy" decoding="async" width="1040" height="2500"></a>
+            <figcaption>추천 · GPT 6 Luna low · 실제 분석 결과</figcaption>
+          </figure>
+        <div class="analysis-accessible-text" id="recommendation-accessible-result" data-source="singles-ko-recommendation-low"><h4>메가갑주무사 대면</h4><p>현재 구성은 갑주무사나이트를 활용하는 메가갑주무사와 한카리아스의 스텔스록, 그리고 물리·특수 공격을 섞은 압박이 중심입니다. 빈자리는 얼음·페어리 압박을 덜어 주는 강철 타입 보완과, 이미 있는 공격 역할을 반복하지 않는 보조 기능을 우선해 살펴보는 편이 좋습니다.</p><p>추가 후보 중 히드런은 얼음·페어리 저항과 보조 공격을, 두드리짱은 앙코르를 통한 행동 제한을 제공하는 선택지입니다. 타부자고는 특수 공격을 보태지만, 대표 도구인 구애안경은 라티오스가 이미 보유하므로 실제 채용 시 풍선 같은 별도 도구를 고려해야 합니다. 세 후보 모두 갑주무사나이트를 요구하지 않아 메가 선택은 메가갑주무사에 남길 수 있습니다.</p><h4>히드런을 보태는 선택이 좋습니다.</h4><p>대지의힘과 마그마스톰을 갖춘 특수 공격 선택지이며, 얼음과 페어리 공격을 타입상 반감해 한카리아스와 드래곤 타입 동료들이 받는 압박을 덜어 줍니다. 다만 물·격투·땅 약점이 새로 생기고, 이미 특수 공격수인 누리레느와 라티오스가 있어 공격 역할의 차별성은 제한됩니다. 풍선은 현재 보유자가 없지만, 그라운드 약점을 덮는 동안에만 이점이 유지됩니다.</p><h4>두드리짱으로 앙코르 선택지를 더하는 편이 좋습니다.</h4><p>앙코르로 상대의 직전 기술 반복을 강제할 수 있어, 스텔스록과 교체 압박을 활용하는 현재 구성에 행동 제한을 보탭니다. 강철·페어리 타입은 얼음·페어리 공격을 반감하고 드래곤 공격에는 면역이지만, 불꽃·땅 약점은 감수해야 하며 물리 공격수 역할도 기존 갑주무사·한카리아스·마스카나와 겹칩니다.</p><h4>타부자고는 풍선 채용을 전제로 고려하는 편이 좋습니다.</h4><p>섀도볼과 골드러시를 통한 특수 공격 선택지를 추가하고, 타입상 얼음·페어리 공격을 반감하며 독 공격에는 면역입니다. 다만 불꽃·땅·고스트·악 약점이 있고 특수 공격수 역할이 누리레느·라티오스와 중복됩니다. 대표 도구인 구애안경은 라티오스의 구애안경과 아이템 중복이므로 함께 쓸 수 없어, 풍선을 선택하면 땅 공격 면역을 얻는 대신 구애안경의 특수공격 강화는 포기해야 합니다.</p><p>소요 시간: 11.7s · 총 토큰: 35,692</p></div></div>
+      </section>
+      <section id="optimization">
+        <h2>5. 누리레느의 방어를 화력으로 바꿀까?</h2>
+        <div class="analysis-showcase">
+          <div class="analysis-showcase-copy" data-source="singles-ko-optimization-low">
+            <p>조심 성격과 돌격조끼를 유지하고 방어 노력치 20을 <strong>특수공격에 18, 스피드에 2</strong>로 옮기면 특수공격은 176에서 195, 스피드는 80에서 82가 됩니다. 대신 방어가 114에서 94로 내려갑니다.</p>
+            <p>퀵턴으로 아군을 내보내기 전에 물리 공격을 자주 맞는다면 원래 배분을 먼저 써 보세요. 화력이 부족할 때만 특수공격 중심 배분으로 같은 상대를 다시 계산해 보면 차이가 분명해집니다.</p>
+          </div>
+          <figure class="analysis-figure">
+            <a href="/help/analysis-examples/singles-ko-optimization-low.png" data-analysis-image="" target="_blank" rel="noopener noreferrer" aria-label="크게 보기: 누리레느의 조심 성격과 노력치 배분 두 가지 비교" aria-details="optimization-accessible-result"><img src="/help/analysis-examples/singles-ko-optimization-low.png" alt="누리레느의 조심 성격과 노력치 배분 두 가지 비교" loading="lazy" decoding="async" width="1040" height="2720"></a>
+            <figcaption>샘플 · GPT 6 Luna low · 실제 분석 결과</figcaption>
+          </figure>
+        <div class="analysis-accessible-text" id="optimization-accessible-result" data-source="singles-ko-optimization-low"><h4>누리레느</h4><p>누리레느는 돌격조끼와 체력 노력치 32를 바탕으로 특수 공격을 유지하면서 물거품아리아·문포스로 공격하고, 아쿠아제트와 퀵턴으로 마무리와 교체 흐름까지 담당합니다. 현재 조심 성격의 특수공격 14·방어 20 노력치 배분은 이 균형을 유지하며, 제안된 조심 성격의 특수공격 중심 배분은 특수공격을 176에서 195로 높이고 스피드를 80에서 82로 올리는 대신 방어가 114에서 94로 내려갑니다.</p><p>폭넓은 운용을 중시한다면 현재 배분이 더 균형적이며, 특수 공격의 압박을 강화하고 방어 감소를 감수할 수 있다면 특수공격 중심 배분이 유효한 대안입니다. 냉정 성격 배분은 공격이 94로 오르지만 스피드는 72로 내려가고 특수공격도 176에 머무르므로, 특수 공격 중심 변경보다 얻는 이점이 분명하지 않습니다. 앙코르와 자뭉열매를 묶은 제안은 앙코르로 기술을 제한할 수 있지만 퀵턴을 잃고 돌격조끼의 특수방어 상승도 포기하므로, 현재의 공격·교체 역할을 보존하는 선택과는 목적이 다릅니다.</p><h4>특수공격 중심 배분을 선택하는 편이 좋습니다.</h4><p>조심 성격과 체력 노력치 32를 유지하면서 특수공격 노력치를 14에서 32로 늘리고 속도 노력치 2를 배분해, 최종 특수공격은 176에서 195로, 스피드는 80에서 82로 상승합니다. 대신 방어가 114에서 94로 낮아지므로 물리 공격을 버티는 균형보다 특수 공격의 압박을 우선할 때 선택할 만합니다.</p><p>조심 · 돌격조끼</p><p>노력치: HP 32, 공격 0, 방어 0, 특수공격 32, 특수방어 0, 스피드 2</p><h4>현재 배분을 유지하는 편이 좋습니다.</h4><p>특수공격 중심 배분보다 최종 방어가 20 높고, 문포스와 물거품아리아의 특수 공격 및 아쿠아제트와 퀵턴의 물리 기술을 모두 갖춘 현재 역할을 그대로 보존합니다. 더 높은 특수공격 수치보다 방어의 여유를 우선하거나 폭넓은 역할 균형을 원한다면 적합합니다.</p><p>조심 · 돌격조끼</p><p>노력치: HP 32, 공격 0, 방어 20, 특수공격 14, 특수방어 0, 스피드 0</p><p>소요 시간: 6.8s · 총 토큰: 21,902</p></div></div>
+      </section>
+      <section id="use">
+        <h2>6. 팀 불러오기</h2>
+        <p>PokePilot 팀 메뉴의 <strong>예시팀</strong>에서 <strong>메가갑주무사 대면</strong>을 선택하면 6마리를 불러옵니다. 빈자리 추천만 따라 해 보려면 히드런 자리를 비우거나 5마리 파일을 쇼다운에서 가져오세요.</p>
+        <p>예시 열람과 팀 편집에는 로그인이 필요 없습니다. 새 분석은 Google 로그인 후 하루 최대 5회 무료로 이용할 수 있습니다.</p>
+        <div class="sample-actions"><a href="/">PokePilot 열기</a><a href="/help/doubles-ko.html">더블 예시: 레지드래고 스팸</a></div>
+        <p class="article-meta">배틀 데이터·이미지 출처: <a href="https://championsbattledata.com/api_guide" target="_blank" rel="noopener noreferrer">Champions Battle Data</a> · <a href="https://pokeapi.co/" target="_blank" rel="noopener noreferrer">PokéAPI</a> · <a href="https://play.pokemonshowdown.com/" target="_blank" rel="noopener noreferrer">Pokémon Showdown</a>. PokePilot은 비공식 팬 도구입니다.</p>
+      </section>
+    </main>
+  </div>
+  <footer>PokePilot · <a href="/help/ko.html">도움말</a> · <a href="/privacy.html">개인정보처리방침</a></footer>
+</body></html>

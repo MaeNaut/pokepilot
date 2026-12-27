@@ -41,7 +41,11 @@ for (const loc of sitemap.window.document.querySelectorAll("loc")) {
   page.window.close();
 }
 sitemap.window.close();
-for (const path of ["/__missing__", "/help/__missing__.html", "/assets/__missing__.js"]) {
+for (const path of [
+  "/__missing__", "/help/__missing__.html", "/assets/__missing__.js",
+  "/help/kabamanda-team.txt", "/help/kabamanda-five-team.txt",
+  "/help/analysis-examples/ko-team-low.json", "/help/analysis-examples/en-team-input.png",
+]) {
   const body = await (await get(path, 404)).text();
   assert.match(body, /Page not found/);
   assert.doesNotMatch(body, /id="root"/);
@@ -50,7 +54,16 @@ const api = await get("/api/__missing__", 404);
 assert.match(api.headers.get("content-type"), /application\/json/);
 await get("/robots.txt");
 await get("/ads.txt");
-await get("/help/kabamanda-team.txt");
+for (const format of ["singles", "doubles"]) {
+  await get(`/help/${format}-team.txt`);
+  await get(`/help/${format}-five-team.txt`);
+}
+for (const locale of ["ko", "en"]) {
+  for (const suffix of ["", "/", ".html"]) {
+    const response = await get(`/help/kabamanda-${locale}${suffix}`, 301);
+    assert.equal(new URL(response.headers.get("location"), origin).pathname, `/help/singles-${locale}.html`);
+  }
+}
 if (checkCanonicalHosts) {
   // These redirects are zone settings, not Worker asset-routing rules.
   for (const host of ["http://pokepilot.app", "http://www.pokepilot.app", "https://www.pokepilot.app"]) {

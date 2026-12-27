@@ -174,7 +174,10 @@ it("offers guests a public example without starting analysis", async () => {
   await app.render();
   const link = app.container.querySelector<HTMLAnchorElement>('.copilot-login-gate .copilot-example-link');
   expect(link).not.toBeNull();
-  expect(link?.getAttribute("href")).toBe("/help/kabamanda-en.html#pokemon");
+  expect(link?.getAttribute("href")).toBe("/help/singles-en.html#pokemon");
+  app.props.battleFormat = "doubles";
+  await app.render();
+  expect(link?.getAttribute("href")).toBe("/help/doubles-en.html#pokemon");
   expect(link?.target).toBe("_blank");
   expect(link?.closest("[inert]")).toBeNull();
   expect(link?.textContent).toBe("See PokePilot analysis examples");
@@ -197,7 +200,11 @@ it.each([
 ] as const)("opens the matching public example for %s", async (scope, section) => {
   const app = await mount(scope);
   expect(app.container.querySelector(".copilot-footer-example")?.getAttribute("href"))
-    .toBe(`/help/kabamanda-en.html#${section}`);
+    .toBe(`/help/singles-en.html#${section}`);
+  app.props.battleFormat = "doubles";
+  await app.render();
+  expect(app.container.querySelector(".copilot-footer-example")?.getAttribute("href"))
+    .toBe(`/help/doubles-en.html#${section}`);
 });
 
 it("shows regulation and battle format before starting a paid analysis", async () => {

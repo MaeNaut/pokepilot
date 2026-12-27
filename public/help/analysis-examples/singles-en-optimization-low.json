@@ -1,0 +1,1934 @@
+{
+  "id": "singles-en-optimization-low",
+  "generatedAt": "2026-12-27T19:49:40.254Z",
+  "model": "gpt-6-luna",
+  "reasoningEffort": "low",
+  "promptVersion": 121,
+  "regulation": "M-D",
+  "battleFormat": "singles",
+  "locale": "en",
+  "teamSize": 6,
+  "inputSummary": {
+    "sets": [
+      {
+        "slotIndex": 0,
+        "pokemonId": "golisopod",
+        "nature": "Adamant",
+        "evs": {
+          "hp": 32,
+          "attack": 32,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 2,
+          "speed": 0
+        }
+      },
+      {
+        "slotIndex": 1,
+        "pokemonId": "garchomp",
+        "nature": "Jolly",
+        "evs": {
+          "hp": 2,
+          "attack": 32,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      },
+      {
+        "slotIndex": 2,
+        "pokemonId": "primarina",
+        "nature": "Modest",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        }
+      },
+      {
+        "slotIndex": 3,
+        "pokemonId": "meowscarada",
+        "nature": "Jolly",
+        "evs": {
+          "hp": 2,
+          "attack": 32,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      },
+      {
+        "slotIndex": 4,
+        "pokemonId": "latios",
+        "nature": "Timid",
+        "evs": {
+          "hp": 2,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 32,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      },
+      {
+        "slotIndex": 5,
+        "pokemonId": "heatran",
+        "nature": "Modest",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 32,
+          "specialDefense": 0,
+          "speed": 2
+        }
+      }
+    ],
+    "selectedSlot": 2
+  },
+  "inputHash": "0e0848115fffdd62f413293366f3ab8a7645722d5fab040f3bbf4c152ca20685",
+  "execution": {
+    "durationMs": 5096,
+    "totalTokens": 21026,
+    "estimatedCostUsd": 0.00199437
+  },
+  "response": {
+    "version": 2,
+    "scope": "optimization",
+    "title": "Primarina",
+    "paragraphs": [
+      "Keep Primarina’s current Modest spread and Assault Vest if you want its balanced special offense, Aqua Jet priority, and Flip Turn pivoting together. Its 32 HP and 20 Defense points yield 187 HP and 114 Defense, while 14 Special Attack points produce 176 Special Attack; Assault Vest boosts its Special Defense but requires it to select damaging moves, which all four current moves satisfy.",
+      "The supplied 32 HP / 32 Special Attack spread keeps the same moves and item, raising Special Attack from 176 to 195 and Speed from 80 to 82 while lowering Defense from 114 to 94. That is a direct offensive-for-physical-bulk exchange, not an all-around upgrade. Sitrus Berry instead offers a one-time quarter-HP recovery at half HP or less, but gives up Assault Vest’s Special Defense boost. The shortlist has no alternative invested spread that preserves the current defensive allocation while increasing Special Attack."
+    ],
+    "recommendations": [
+      {
+        "id": "set-current",
+        "title": "Keep the current balanced spread.",
+        "reason": "This retains the strongest supplied Defense allocation among the Modest spreads while preserving Moonblast, Sparkling Aria, Aqua Jet, and Flip Turn. Assault Vest also boosts Special Defense, though it does not allow non-damaging moves.",
+        "priority": "high"
+      },
+      {
+        "id": "usage-spread-2",
+        "title": "Trade Defense for more Special Attack.",
+        "reason": "This candidate keeps the current item and all four moves while raising Special Attack to 195 and Speed to 82. It costs 20 Defense points and lowers final Defense to 94, so choose it when that physical-bulk loss is acceptable; the shortlist offers no invested spread that avoids this tradeoff while increasing Special Attack.",
+        "priority": "medium"
+      },
+      {
+        "id": "usage-item-2",
+        "title": "Choose Sitrus Berry for one-time recovery.",
+        "reason": "Sitrus Berry restores one quarter of maximum HP once when Primarina reaches half HP or less. Compared with the current Assault Vest, it gives up the 1.5× Special Defense effect, so this is a recovery-for-special-bulk exchange rather than a free improvement.",
+        "priority": "medium"
+      }
+    ],
+    "source": "hosted",
+    "recommendationCandidates": [],
+    "optimizationCandidates": [
+      {
+        "id": "set-current",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "Modest",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "assaultvest",
+        "itemDisplayName": "Assault Vest",
+        "itemChanged": false,
+        "moveIds": [
+          "moonblast",
+          "sparklingaria",
+          "aquajet",
+          "flipturn"
+        ],
+        "moveChanges": [],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "current",
+          "variant": "current",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-move-energyball-1",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "Modest",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "assaultvest",
+        "itemDisplayName": "Assault Vest",
+        "itemChanged": false,
+        "moveIds": [
+          "moonblast",
+          "energyball",
+          "aquajet",
+          "flipturn"
+        ],
+        "moveChanges": [
+          {
+            "slotIndex": 1,
+            "currentMoveId": "sparklingaria",
+            "currentMoveDisplayName": "Sparkling Aria",
+            "optimizedMoveId": "energyball",
+            "optimizedMoveDisplayName": "Energy Ball",
+            "sameTypeAndCategory": false
+          }
+        ],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "move",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 5,
+          "usagePercent": 17.5,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-move-energyball-0",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "Modest",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "assaultvest",
+        "itemDisplayName": "Assault Vest",
+        "itemChanged": false,
+        "moveIds": [
+          "energyball",
+          "sparklingaria",
+          "aquajet",
+          "flipturn"
+        ],
+        "moveChanges": [
+          {
+            "slotIndex": 0,
+            "currentMoveId": "moonblast",
+            "currentMoveDisplayName": "Moonblast",
+            "optimizedMoveId": "energyball",
+            "optimizedMoveDisplayName": "Energy Ball",
+            "sameTypeAndCategory": false
+          }
+        ],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "move",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 5,
+          "usagePercent": 17.5,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-move-energyball-3",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "Modest",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "assaultvest",
+        "itemDisplayName": "Assault Vest",
+        "itemChanged": false,
+        "moveIds": [
+          "moonblast",
+          "sparklingaria",
+          "aquajet",
+          "energyball"
+        ],
+        "moveChanges": [
+          {
+            "slotIndex": 3,
+            "currentMoveId": "flipturn",
+            "currentMoveDisplayName": "Flip Turn",
+            "optimizedMoveId": "energyball",
+            "optimizedMoveDisplayName": "Energy Ball",
+            "sameTypeAndCategory": false
+          }
+        ],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "move",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 5,
+          "usagePercent": 17.5,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-move-energyball-2",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "Modest",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "assaultvest",
+        "itemDisplayName": "Assault Vest",
+        "itemChanged": false,
+        "moveIds": [
+          "moonblast",
+          "sparklingaria",
+          "energyball",
+          "flipturn"
+        ],
+        "moveChanges": [
+          {
+            "slotIndex": 2,
+            "currentMoveId": "aquajet",
+            "currentMoveDisplayName": "Aqua Jet",
+            "optimizedMoveId": "energyball",
+            "optimizedMoveDisplayName": "Energy Ball",
+            "sameTypeAndCategory": false
+          }
+        ],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "move",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 5,
+          "usagePercent": 17.5,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-loadout-encore-3-sitrusberry",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "Modest",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "sitrusberry",
+        "itemDisplayName": "Sitrus Berry",
+        "itemChanged": true,
+        "moveIds": [
+          "moonblast",
+          "sparklingaria",
+          "aquajet",
+          "encore"
+        ],
+        "moveChanges": [
+          {
+            "slotIndex": 3,
+            "currentMoveId": "flipturn",
+            "currentMoveDisplayName": "Flip Turn",
+            "optimizedMoveId": "encore",
+            "optimizedMoveDisplayName": "Encore",
+            "sameTypeAndCategory": false
+          }
+        ],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "loadout",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 6,
+          "usagePercent": 15.4,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-loadout-encore-2-sitrusberry",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "Modest",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "sitrusberry",
+        "itemDisplayName": "Sitrus Berry",
+        "itemChanged": true,
+        "moveIds": [
+          "moonblast",
+          "sparklingaria",
+          "encore",
+          "flipturn"
+        ],
+        "moveChanges": [
+          {
+            "slotIndex": 2,
+            "currentMoveId": "aquajet",
+            "currentMoveDisplayName": "Aqua Jet",
+            "optimizedMoveId": "encore",
+            "optimizedMoveDisplayName": "Encore",
+            "sameTypeAndCategory": false
+          }
+        ],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "loadout",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 6,
+          "usagePercent": 15.4,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-loadout-encore-1-sitrusberry",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "Modest",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "sitrusberry",
+        "itemDisplayName": "Sitrus Berry",
+        "itemChanged": true,
+        "moveIds": [
+          "moonblast",
+          "encore",
+          "aquajet",
+          "flipturn"
+        ],
+        "moveChanges": [
+          {
+            "slotIndex": 1,
+            "currentMoveId": "sparklingaria",
+            "currentMoveDisplayName": "Sparkling Aria",
+            "optimizedMoveId": "encore",
+            "optimizedMoveDisplayName": "Encore",
+            "sameTypeAndCategory": false
+          }
+        ],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "loadout",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 6,
+          "usagePercent": 15.4,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-loadout-encore-0-sitrusberry",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "Modest",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "sitrusberry",
+        "itemDisplayName": "Sitrus Berry",
+        "itemChanged": true,
+        "moveIds": [
+          "encore",
+          "sparklingaria",
+          "aquajet",
+          "flipturn"
+        ],
+        "moveChanges": [
+          {
+            "slotIndex": 0,
+            "currentMoveId": "moonblast",
+            "currentMoveDisplayName": "Moonblast",
+            "optimizedMoveId": "encore",
+            "optimizedMoveDisplayName": "Encore",
+            "sameTypeAndCategory": false
+          }
+        ],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "loadout",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 6,
+          "usagePercent": 15.4,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-item-2",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "Modest",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "sitrusberry",
+        "itemDisplayName": "Sitrus Berry",
+        "itemChanged": true,
+        "moveIds": [
+          "moonblast",
+          "sparklingaria",
+          "aquajet",
+          "flipturn"
+        ],
+        "moveChanges": [],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "item",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 2,
+          "usagePercent": 16.8,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-spread-2",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp",
+          "specialAttack"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "Modest",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 32,
+          "specialDefense": 0,
+          "speed": 2
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 94,
+          "specialAttack": 195,
+          "specialDefense": 136,
+          "speed": 82
+        },
+        "itemId": "assaultvest",
+        "itemDisplayName": "Assault Vest",
+        "itemChanged": false,
+        "moveIds": [
+          "moonblast",
+          "sparklingaria",
+          "aquajet",
+          "flipturn"
+        ],
+        "moveChanges": [],
+        "changedStatPoints": 40,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": -20,
+          "specialAttack": 18,
+          "specialDefense": 0,
+          "speed": 2
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "spread",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 2,
+          "usagePercent": 4.2,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-move-encore-3",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "Modest",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "assaultvest",
+        "itemDisplayName": "Assault Vest",
+        "itemChanged": false,
+        "moveIds": [
+          "moonblast",
+          "sparklingaria",
+          "aquajet",
+          "encore"
+        ],
+        "moveChanges": [
+          {
+            "slotIndex": 3,
+            "currentMoveId": "flipturn",
+            "currentMoveDisplayName": "Flip Turn",
+            "optimizedMoveId": "encore",
+            "optimizedMoveDisplayName": "Encore",
+            "sameTypeAndCategory": false
+          }
+        ],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "move",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 6,
+          "usagePercent": 15.4,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-move-calmmind-3",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "Modest",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "assaultvest",
+        "itemDisplayName": "Assault Vest",
+        "itemChanged": false,
+        "moveIds": [
+          "moonblast",
+          "sparklingaria",
+          "aquajet",
+          "calmmind"
+        ],
+        "moveChanges": [
+          {
+            "slotIndex": 3,
+            "currentMoveId": "flipturn",
+            "currentMoveDisplayName": "Flip Turn",
+            "optimizedMoveId": "calmmind",
+            "optimizedMoveDisplayName": "Calm Mind",
+            "sameTypeAndCategory": false
+          }
+        ],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "move",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 7,
+          "usagePercent": 11.1,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-move-psychicnoise-1",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "Modest",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "assaultvest",
+        "itemDisplayName": "Assault Vest",
+        "itemChanged": false,
+        "moveIds": [
+          "moonblast",
+          "psychicnoise",
+          "aquajet",
+          "flipturn"
+        ],
+        "moveChanges": [
+          {
+            "slotIndex": 1,
+            "currentMoveId": "sparklingaria",
+            "currentMoveDisplayName": "Sparkling Aria",
+            "optimizedMoveId": "psychicnoise",
+            "optimizedMoveDisplayName": "Psychic Noise",
+            "sameTypeAndCategory": false
+          }
+        ],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "move",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 8,
+          "usagePercent": 8.8,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-move-icebeam-1",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "Modest",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "assaultvest",
+        "itemDisplayName": "Assault Vest",
+        "itemChanged": false,
+        "moveIds": [
+          "moonblast",
+          "icebeam",
+          "aquajet",
+          "flipturn"
+        ],
+        "moveChanges": [
+          {
+            "slotIndex": 1,
+            "currentMoveId": "sparklingaria",
+            "currentMoveDisplayName": "Sparkling Aria",
+            "optimizedMoveId": "icebeam",
+            "optimizedMoveDisplayName": "Ice Beam",
+            "sameTypeAndCategory": false
+          }
+        ],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "move",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 9,
+          "usagePercent": 7.1,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-move-surf-1",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "Modest",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "assaultvest",
+        "itemDisplayName": "Assault Vest",
+        "itemChanged": false,
+        "moveIds": [
+          "moonblast",
+          "surf",
+          "aquajet",
+          "flipturn"
+        ],
+        "moveChanges": [
+          {
+            "slotIndex": 1,
+            "currentMoveId": "sparklingaria",
+            "currentMoveDisplayName": "Sparkling Aria",
+            "optimizedMoveId": "surf",
+            "optimizedMoveDisplayName": "Surf",
+            "sameTypeAndCategory": true
+          }
+        ],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "move",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 10,
+          "usagePercent": 4.4,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-spread-1-quiet",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "quiet",
+        "natureDisplayName": "Quiet",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 94,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 72
+        },
+        "itemId": "assaultvest",
+        "itemDisplayName": "Assault Vest",
+        "itemChanged": false,
+        "moveIds": [
+          "moonblast",
+          "sparklingaria",
+          "aquajet",
+          "flipturn"
+        ],
+        "moveChanges": [],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "spread",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 1,
+          "usagePercent": 15,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-item-4",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "Modest",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "leftovers",
+        "itemDisplayName": "Leftovers",
+        "itemChanged": true,
+        "moveIds": [
+          "moonblast",
+          "sparklingaria",
+          "aquajet",
+          "flipturn"
+        ],
+        "moveChanges": [],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "item",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 4,
+          "usagePercent": 6.5,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-spread-1-bold",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "bold",
+        "natureDisplayName": "Bold",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 125,
+          "specialAttack": 160,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "assaultvest",
+        "itemDisplayName": "Assault Vest",
+        "itemChanged": false,
+        "moveIds": [
+          "moonblast",
+          "sparklingaria",
+          "aquajet",
+          "flipturn"
+        ],
+        "moveChanges": [],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "spread",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 1,
+          "usagePercent": 15,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [
+            "specialAttack"
+          ],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-loadout-calmmind-3-sitrusberry",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "Modest",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "sitrusberry",
+        "itemDisplayName": "Sitrus Berry",
+        "itemChanged": true,
+        "moveIds": [
+          "moonblast",
+          "sparklingaria",
+          "aquajet",
+          "calmmind"
+        ],
+        "moveChanges": [
+          {
+            "slotIndex": 3,
+            "currentMoveId": "flipturn",
+            "currentMoveDisplayName": "Flip Turn",
+            "optimizedMoveId": "calmmind",
+            "optimizedMoveDisplayName": "Calm Mind",
+            "sameTypeAndCategory": false
+          }
+        ],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "loadout",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 7,
+          "usagePercent": 11.1,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-spread-2-quiet",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp",
+          "specialAttack"
+        ],
+        "natureId": "quiet",
+        "natureDisplayName": "Quiet",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 32,
+          "specialDefense": 0,
+          "speed": 2
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 94,
+          "defense": 94,
+          "specialAttack": 195,
+          "specialDefense": 136,
+          "speed": 73
+        },
+        "itemId": "assaultvest",
+        "itemDisplayName": "Assault Vest",
+        "itemChanged": false,
+        "moveIds": [
+          "moonblast",
+          "sparklingaria",
+          "aquajet",
+          "flipturn"
+        ],
+        "moveChanges": [],
+        "changedStatPoints": 40,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": -20,
+          "specialAttack": 18,
+          "specialDefense": 0,
+          "speed": 2
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "spread",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 2,
+          "usagePercent": 4.2,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-move-encore-2",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "Modest",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "assaultvest",
+        "itemDisplayName": "Assault Vest",
+        "itemChanged": false,
+        "moveIds": [
+          "moonblast",
+          "sparklingaria",
+          "encore",
+          "flipturn"
+        ],
+        "moveChanges": [
+          {
+            "slotIndex": 2,
+            "currentMoveId": "aquajet",
+            "currentMoveDisplayName": "Aqua Jet",
+            "optimizedMoveId": "encore",
+            "optimizedMoveDisplayName": "Encore",
+            "sameTypeAndCategory": false
+          }
+        ],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "move",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 6,
+          "usagePercent": 15.4,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-loadout-calmmind-2-sitrusberry",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "Modest",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "sitrusberry",
+        "itemDisplayName": "Sitrus Berry",
+        "itemChanged": true,
+        "moveIds": [
+          "moonblast",
+          "sparklingaria",
+          "calmmind",
+          "flipturn"
+        ],
+        "moveChanges": [
+          {
+            "slotIndex": 2,
+            "currentMoveId": "aquajet",
+            "currentMoveDisplayName": "Aqua Jet",
+            "optimizedMoveId": "calmmind",
+            "optimizedMoveDisplayName": "Calm Mind",
+            "sameTypeAndCategory": false
+          }
+        ],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "loadout",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 7,
+          "usagePercent": 11.1,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-spread-2-bold",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp",
+          "specialAttack"
+        ],
+        "natureId": "bold",
+        "natureDisplayName": "Bold",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 32,
+          "specialDefense": 0,
+          "speed": 2
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 103,
+          "specialAttack": 178,
+          "specialDefense": 136,
+          "speed": 82
+        },
+        "itemId": "assaultvest",
+        "itemDisplayName": "Assault Vest",
+        "itemChanged": false,
+        "moveIds": [
+          "moonblast",
+          "sparklingaria",
+          "aquajet",
+          "flipturn"
+        ],
+        "moveChanges": [],
+        "changedStatPoints": 40,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": -20,
+          "specialAttack": 18,
+          "specialDefense": 0,
+          "speed": 2
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "spread",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 2,
+          "usagePercent": 4.2,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      }
+    ]
+  },
+  "currentItem": "Assault Vest",
+  "qualityWarnings": []
+}

@@ -685,6 +685,10 @@ button {
   cursor: pointer;
 }
 
+.team-preset-row + .team-preset-row {
+  margin-top: 6px;
+}
+
 .team-presets .team-preset-row:disabled {
   cursor: default;
   opacity: 0.5;

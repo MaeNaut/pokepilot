@@ -143,9 +143,9 @@ function App() {
   const { battleFormat, setBattleFormat } = useBattleFormat();
   const { appMode, setAppMode } = useAppMode();
   const [analysisPreference, setAnalysisPreference] = useState(DEFAULT_ANALYSIS_PREFERENCE);
-  const [tutorialCompleted, setTutorialCompleted] = useState(
-    getWorkspaceTutorialCompleted,
-  );
+  const [tutorialCompleted, setTutorialCompleted] = useState(getWorkspaceTutorialCompleted);
+  // Dismissing the tutorial while the index loads is still part of the first visit.
+  const tutorialCompletedAtEntry = useRef(tutorialCompleted);
   useAccountPreferencesSync({
     analysis: analysisPreference,
     setAnalysis: setAnalysisPreference,
@@ -338,7 +338,10 @@ function App() {
         clearTeamPresetSelection();
         return false;
       }
-      const id = getInitialTeamPresetId(TEAM_PRESETS[0].id);
+      const initial = TEAM_PRESETS.find((entry) => entry.battleFormat === battleFormat) ?? TEAM_PRESETS[0];
+      const id = getInitialTeamPresetId(
+        initial.id, TEAM_PRESETS.map((entry) => entry.id), tutorialCompletedAtEntry.current,
+      );
       const preset = TEAM_PRESETS.find((entry) => entry.id === id);
       return preset ? loadTeamPreset(preset, signal) : false;
     },
@@ -1551,7 +1554,15 @@ function App() {
               )}
               <section className="team-presets" aria-label={t("team.examples")}>
                 <h3>{t("team.examples")}</h3>
-                {TEAM_PRESETS.map((preset) => <TeamPresetRow key={preset.id} preset={preset} onSelect={requestLoadTeamPreset} disabled={indexStatus !== "ready"} />)}
+                {TEAM_PRESETS.map((preset) => (
+                  <TeamPresetRow
+                    key={preset.id}
+                    preset={preset}
+                    pokemonIndex={pokemonIndex}
+                    indexStatus={indexStatus}
+                    onSelect={requestLoadTeamPreset}
+                  />
+                ))}
               </section>
             </div>
           ) : null}

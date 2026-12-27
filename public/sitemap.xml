@@ -13,10 +13,16 @@
     <loc>https://pokepilot.app/help/en.html</loc>
   </url>
   <url>
-    <loc>https://pokepilot.app/help/kabamanda-ko.html</loc>
+    <loc>https://pokepilot.app/help/singles-ko.html</loc>
   </url>
   <url>
-    <loc>https://pokepilot.app/help/kabamanda-en.html</loc>
+    <loc>https://pokepilot.app/help/singles-en.html</loc>
+  </url>
+  <url>
+    <loc>https://pokepilot.app/help/doubles-ko.html</loc>
+  </url>
+  <url>
+    <loc>https://pokepilot.app/help/doubles-en.html</loc>
   </url>
   <url>
     <loc>https://pokepilot.app/help/hippowdon-ko.html</loc>

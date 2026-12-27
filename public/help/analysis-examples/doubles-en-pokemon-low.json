@@ -1,0 +1,128 @@
+{
+  "id": "doubles-en-pokemon-low",
+  "generatedAt": "2026-12-27T19:48:31.096Z",
+  "model": "gpt-6-luna",
+  "reasoningEffort": "low",
+  "promptVersion": 121,
+  "regulation": "M-D",
+  "battleFormat": "doubles",
+  "locale": "en",
+  "teamSize": 6,
+  "inputSummary": {
+    "sets": [
+      {
+        "slotIndex": 0,
+        "pokemonId": "regidrago",
+        "nature": "Timid",
+        "evs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 2,
+          "specialAttack": 32,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      },
+      {
+        "slotIndex": 1,
+        "pokemonId": "whimsicott",
+        "nature": "Timid",
+        "evs": {
+          "hp": 2,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 32,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      },
+      {
+        "slotIndex": 2,
+        "pokemonId": "charizard",
+        "nature": "Modest",
+        "evs": {
+          "hp": 2,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 32,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      },
+      {
+        "slotIndex": 3,
+        "pokemonId": "rillaboom",
+        "nature": "Adamant",
+        "evs": {
+          "hp": 32,
+          "attack": 32,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 2
+        }
+      },
+      {
+        "slotIndex": 4,
+        "pokemonId": "sneasler",
+        "nature": "Adamant",
+        "evs": {
+          "hp": 2,
+          "attack": 32,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      },
+      {
+        "slotIndex": 5,
+        "pokemonId": "gholdengo",
+        "nature": "Modest",
+        "evs": {
+          "hp": 2,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 32,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      }
+    ],
+    "selectedSlot": 0
+  },
+  "inputHash": "1df44c89ddadf2206ddb1fa82729a186b8a6599cfe0e416b737ffdb77638822c",
+  "execution": {
+    "durationMs": 6826,
+    "totalTokens": 14288,
+    "estimatedCostUsd": 0.00148526
+  },
+  "response": {
+    "version": 2,
+    "scope": "pokemon",
+    "title": "Regidrago",
+    "paragraphs": [
+      "Regidrago is a Life Orb special attacker built to make Dragon Energy hit hard while it remains near full HP; its power falls with its current HP, and Life Orb also costs HP after attacks. Whimsicott can set Tailwind for four turns, doubling the side’s Speed and giving Regidrago a way to act sooner, but Tailwind is a side effect rather than a Regidrago move. Its 32 Stat Points in Special Attack and 32 in Speed are separate from its Timid nature; its displayed stats are 152 Special Attack and 145 Speed.",
+      "Dragon’s Maw boosts Regidrago’s Dragon-type attacks, supporting Dragon Energy and Draco Meteor, while Earth Power provides a non-Dragon special attack. Protect offers a way to preserve HP or wait out a turn, but using attacks repeatedly with Life Orb works against Dragon Energy’s HP-based power. Regidrago is weak to Ice, Dragon, and Fairy: Gholdengo resists Ice, Whimsicott is immune to Dragon, and Gholdengo resists Fairy. Those are type-level answers, not guarantees of safe switches."
+    ],
+    "recommendations": [
+      {
+        "id": "tailwind-plan",
+        "title": "Use Whimsicott’s Tailwind to support Regidrago’s attack window.",
+        "reason": "When you want to accelerate the team, Whimsicott can establish Tailwind while Regidrago threatens both opposing slots with Dragon Energy. The four-turn side effect can help Regidrago move sooner, but using that turn for Tailwind means Whimsicott is not attacking then.",
+        "priority": "medium"
+      },
+      {
+        "id": "dragon-cover",
+        "title": "Keep Whimsicott available against Dragon-type pressure.",
+        "reason": "Whimsicott’s Grass/Fairy typing makes it immune to Dragon-type attacks, giving it a specific defensive answer to Regidrago’s Dragon weakness. This is a type-based matchup benefit, not proof that every switch is safe.",
+        "priority": "medium"
+      }
+    ],
+    "source": "hosted",
+    "recommendationCandidates": [],
+    "optimizationCandidates": []
+  },
+  "currentItem": null,
+  "qualityWarnings": []
+}

@@ -14,10 +14,21 @@
 /help/api-key-ko /help/ko.html 301
 /help/api-key-ko/ /help/ko.html 301
 /help/api-key-ko.html /help/ko.html 301
-/help/kabamanda-en /help/kabamanda-en.html 301
-/help/kabamanda-en/ /help/kabamanda-en.html 301
-/help/kabamanda-ko /help/kabamanda-ko.html 301
-/help/kabamanda-ko/ /help/kabamanda-ko.html 301
+/help/singles-ko /help/singles-ko.html 301
+/help/singles-ko/ /help/singles-ko.html 301
+/help/singles-en /help/singles-en.html 301
+/help/singles-en/ /help/singles-en.html 301
+/help/doubles-ko /help/doubles-ko.html 301
+/help/doubles-ko/ /help/doubles-ko.html 301
+/help/doubles-en /help/doubles-en.html 301
+/help/doubles-en/ /help/doubles-en.html 301
+# Retired team articles now point to the current Singles example.
+/help/kabamanda-ko /help/singles-ko.html 301
+/help/kabamanda-ko/ /help/singles-ko.html 301
+/help/kabamanda-ko.html /help/singles-ko.html 301
+/help/kabamanda-en /help/singles-en.html 301
+/help/kabamanda-en/ /help/singles-en.html 301
+/help/kabamanda-en.html /help/singles-en.html 301
 /help/hippowdon-en /help/hippowdon-en.html 301
 /help/hippowdon-en/ /help/hippowdon-en.html 301
 /help/hippowdon-ko /help/hippowdon-ko.html 301

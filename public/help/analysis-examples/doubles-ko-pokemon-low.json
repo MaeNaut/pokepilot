@@ -1,0 +1,122 @@
+{
+  "id": "doubles-ko-pokemon-low",
+  "generatedAt": "2026-12-27T19:47:54.627Z",
+  "model": "gpt-6-luna",
+  "reasoningEffort": "low",
+  "promptVersion": 121,
+  "regulation": "M-D",
+  "battleFormat": "doubles",
+  "locale": "ko",
+  "teamSize": 6,
+  "inputSummary": {
+    "sets": [
+      {
+        "slotIndex": 0,
+        "pokemonId": "regidrago",
+        "nature": "Timid",
+        "evs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 2,
+          "specialAttack": 32,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      },
+      {
+        "slotIndex": 1,
+        "pokemonId": "whimsicott",
+        "nature": "Timid",
+        "evs": {
+          "hp": 2,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 32,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      },
+      {
+        "slotIndex": 2,
+        "pokemonId": "charizard",
+        "nature": "Modest",
+        "evs": {
+          "hp": 2,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 32,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      },
+      {
+        "slotIndex": 3,
+        "pokemonId": "rillaboom",
+        "nature": "Adamant",
+        "evs": {
+          "hp": 32,
+          "attack": 32,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 2
+        }
+      },
+      {
+        "slotIndex": 4,
+        "pokemonId": "sneasler",
+        "nature": "Adamant",
+        "evs": {
+          "hp": 2,
+          "attack": 32,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      },
+      {
+        "slotIndex": 5,
+        "pokemonId": "gholdengo",
+        "nature": "Modest",
+        "evs": {
+          "hp": 2,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 32,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      }
+    ],
+    "selectedSlot": 0
+  },
+  "inputHash": "70a178699420f047d75c3313bda18ef49dd51e360643491a3f3c56c4da6fb1f2",
+  "execution": {
+    "durationMs": 6053,
+    "totalTokens": 14584,
+    "estimatedCostUsd": 0.0015660149999999998
+  },
+  "response": {
+    "version": 2,
+    "scope": "pokemon",
+    "title": "레지드래고",
+    "paragraphs": [
+      "레지드래고는 생명의구슬과 용의턱으로 드래곤에너지의 압박을 극대화하는 특수 공격수입니다. 드래곤에너지는 현재 HP가 높을수록 위력이 커지므로, 생명의구슬 공격 후 체력이 깎이면 다음 공격의 위력도 낮아질 수 있습니다. 얼음·드래곤·페어리 공격에는 약점이 있지만, 타부자고는 얼음·드래곤·페어리 기술을 각각 반감하므로 이 타입을 상대할 때 함께 편성할 만합니다.",
+      "겁쟁이 성격에 스피드 노력치 32를 투자해 최종 스피드는 145이고, 특수공격 노력치도 32입니다. 엘풍은 순풍으로 자신과 아군의 스피드를 4턴 동안 두 배로 높일 수 있으며, 현재 스피드 184라 레지드래고보다 먼저 움직일 수 있습니다. 레지드래고의 용성군은 사용 후 특수공격이 크게 낮아지므로, 높은 체력에서 드래곤에너지로 압박을 이어갈지 용성군으로 단일 대상을 노릴지 선택하는 운영이 중요합니다."
+    ],
+    "recommendations": [
+      {
+        "id": "tailwind-pressure",
+        "title": "엘풍의 순풍 아래 드래곤에너지 압박을 이어가는 편이 좋습니다.",
+        "reason": "엘풍은 레지드래고보다 빠르므로 순풍을 먼저 전개해 레지드래고의 행동 순서를 앞당길 수 있습니다. 다만 생명의구슬 반동과 피해로 레지드래고의 체력이 내려가면 드래곤에너지 위력도 함께 줄어드니, 체력을 보존할 수 있는 상황에서 이 선택이 특히 유리합니다.",
+        "priority": "high"
+      }
+    ],
+    "source": "hosted",
+    "recommendationCandidates": [],
+    "optimizationCandidates": []
+  },
+  "currentItem": null,
+  "qualityWarnings": []
+}

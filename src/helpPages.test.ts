@@ -93,11 +93,13 @@ it("offers public navigation to JavaScript-disabled visitors without replacing t
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   expect(html).toContain('<div id="root"></div>');
   const fallback = html.match(/<noscript>([\s\S]*?)<\/noscript>/)?.[1];
-  expect(fallback).toContain("/help/kabamanda-ko.html");
-  expect(fallback).toContain("/help/kabamanda-en.html");
+  for (const format of ["singles", "doubles"]) {
+    expect(fallback).toContain(`/help/${format}-ko.html`);
+    expect(fallback).toContain(`/help/${format}-en.html`);
+  }
 });
 
-describe.each(["kabamanda", "hippowdon"])("%s article preferences", (page) => {
+describe.each(["singles", "doubles", "hippowdon"])("%s article preferences", (page) => {
   it("preserves the initial hash and the currently read section when changing language", () => {
     const dom = new JSDOM(readFileSync(new URL(`help/${page}-ko.html`, publicRoot), "utf8"), {
       url: `https://pokepilot.app/help/${page}-ko.html#overview`, runScripts: "outside-only", pretendToBeVisual: true,

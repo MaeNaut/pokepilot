@@ -24,18 +24,20 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-const cases = (["ko", "en"] as const).flatMap(locale =>
-  (["pokemon", "team", "recommendation", "optimization"] as const).map(scope => ({ locale, scope })),
+const cases = (["singles", "doubles"] as const).flatMap(battleFormat =>
+  (["ko", "en"] as const).flatMap(locale =>
+    (["pokemon", "team", "recommendation", "optimization"] as const).map(scope => ({ battleFormat, locale, scope })),
+  ),
 );
 
-it.each(cases)("preserves $locale $scope from review through display and history reload", async ({ locale, scope }) => {
-  const example = JSON.parse(readFileSync(`public/help/analysis-examples/${locale}-${scope}-low.json`, "utf8")) as {
+it.each(cases)("preserves $battleFormat $locale $scope through display and history reload", async ({ battleFormat, locale, scope }) => {
+  const example = JSON.parse(readFileSync(`public/help/analysis-examples/${battleFormat}-${locale}-${scope}-low.json`, "utf8")) as {
     response: CopilotAnalysisResponse; execution: CopilotExecutionInfo;
   };
   const { source: _source, recommendationCandidates = [], optimizationCandidates = [], ...analysis } = example.response;
   expect(_source).toBe("hosted");
   const request = {
-    scope, locale, selectedSlot: 0, teamName: "Validation QA", battleFormat: "singles", sets: [],
+    scope, locale, selectedSlot: 0, teamName: "Validation QA", battleFormat, sets: [],
     recommendationCandidates, optimization: { candidates: optimizationCandidates },
   } as unknown as CopilotAnalysisRequest;
   const raw = structuredClone(analysis);
@@ -54,7 +56,7 @@ it.each(cases)("preserves $locale $scope from review through display and history
   const mountSession = async () => {
     const hook = await renderHook(() => useCopilotAnalysisSession({
       accountId: null, savedTeamId: "validator-qa", request, locale,
-      battleFormat: "singles", failedMessage: "Failed",
+      battleFormat, failedMessage: "Failed",
     }), undefined);
     cleanups.push(hook.unmount);
     return hook;

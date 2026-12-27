@@ -3,6 +3,9 @@ import { act, type ComponentProps, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import App from "./App";
+import battle from "../public/data/showdown-battle-md.json";
+import { createPokemonIndex } from "./api/pokemonIndex";
+import { normalizeShowdownSnapshot } from "./api/showdownData";
 import type { TeamBuilder } from "./components/TeamBuilder";
 import type { CopilotPanel } from "./components/CopilotPanel";
 import type { NewTeamControl } from "./components/NewTeamControl";
@@ -28,7 +31,7 @@ const state = vi.hoisted(() => ({
   restoreOptions: null as unknown as Parameters<typeof useTeamWorkspaceRestore>[0],
   t: (key: string) => key,
   data: {
-    pokemonIndex: [], itemIndex: [], abilityIndex: [], showdownLegality: null,
+    pokemonIndex: [] as ReturnType<typeof createPokemonIndex>, itemIndex: [], abilityIndex: [], showdownLegality: null,
     pokemonIndexStatus: "ready", itemIndexStatus: "ready", showdownLegalityStatus: "ready",
   },
 }));
@@ -65,7 +68,6 @@ vi.mock("./i18n/useLocalization", () => ({ useLocalization: () => ({
   locale: "en", t: state.t, gameName: (_kind: string, id: string) => id,
 }) }));
 vi.mock("./theme/useTheme", () => ({ useTheme: () => ({ themePreference: "light" }) }));
-vi.mock("./battleFormat/useBattleFormat", () => ({ useBattleFormat: () => ({ battleFormat: "singles", setBattleFormat: () => {} }) }));
 vi.mock("./appMode/useAppMode", () => ({ useAppMode: () => ({ appMode: "builder" }) }));
 vi.mock("./utils/pokemonSelection", async (original) => ({
   ...await original<typeof import("./utils/pokemonSelection")>(), resolvePokemonChoice: vi.fn(),
@@ -88,6 +90,7 @@ beforeEach(() => {
   state.accountId = "a";
   state.accountStatus = null;
   state.data.pokemonIndexStatus = "ready";
+  state.data.pokemonIndex = [];
   state.savedTeams = [];
   state.save.mockReset().mockImplementation(async (snapshot, id) => {
     const saved = { ...snapshot, id: id ?? "new-team", version: 1, createdAt: "2026-10-01", updatedAt: "2026-10-01" };
@@ -120,8 +123,8 @@ async function mount() {
   return { render, container };
 }
 
-function presetSnapshot() {
-  return { members: TEAM_PRESETS[0].pokemon.map((pokemon) => ({
+function presetSnapshot(preset = TEAM_PRESETS[0]) {
+  return { members: preset.pokemon.map((pokemon) => ({
     id: pokemon.pokemonId, name: pokemon.name, types: ["normal"] as const,
     roles: [], source: "local" as const,
   })).map((member) => ({ ...member, types: [...member.types] })), buildState: createEmptyBuildState() };
@@ -163,15 +166,44 @@ it("opens a first-visit example without storing or assigning a saved-team identi
   expect(localStorage.getItem("pokepilot.lastActiveTeam.v1")).toBeNull();
 });
 
-it("loads a public example from the list and saves analysis under a new private identity", async () => {
-  vi.mocked(buildImportedShowdownSnapshot).mockResolvedValue(presetSnapshot());
+it("uses Champions icons for both preset rows before falling back to older sprites", async () => {
+  state.data.pokemonIndexStatus = "loading";
   const app = await mount();
   await act(async () => { app.container.querySelector<HTMLButtonElement>('[aria-label="team.manage"]')!.click(); });
-  await act(async () => { app.container.querySelector<HTMLButtonElement>(".team-preset-row")!.click(); });
+  const members = TEAM_PRESETS.flatMap(preset => preset.pokemon);
+  expect(app.container.querySelectorAll(".team-preset-row .saved-team-preview-slot")).toHaveLength(members.length);
+  expect(app.container.querySelector(".team-preset-row img")).toBeNull();
+
+  const { speciesById } = normalizeShowdownSnapshot(battle.species, {});
+  state.data.pokemonIndex = createPokemonIndex(speciesById);
+  state.data.pokemonIndexStatus = "ready";
+  await app.render();
+  const images = app.container.querySelectorAll<HTMLImageElement>(".team-preset-row img");
+  expect(images).toHaveLength(members.length);
+  members.forEach(({ pokemonId }, i) => {
+    expect(images[i].src).toContain(`/generation-ix/champions/icons/${speciesById[pokemonId].num}.png`);
+  });
+  await act(async () => { images[0].dispatchEvent(new Event("error")); });
+  expect(images[0].src).toContain("/scarlet-violet/icons/768.png");
+  await act(async () => { images[0].dispatchEvent(new Event("error")); });
+  expect(images[0].src).toContain("/gen5/golisopod.png");
+});
+
+it.each(TEAM_PRESETS)("loads and saves the $battleFormat example as a new private team", async preset => {
+  vi.mocked(buildImportedShowdownSnapshot).mockResolvedValue(presetSnapshot(preset));
+  const app = await mount();
+  await act(async () => { app.container.querySelector<HTMLButtonElement>('[aria-label="team.manage"]')!.click(); });
+  const rows = app.container.querySelectorAll<HTMLButtonElement>(".team-preset-row");
+  expect(rows).toHaveLength(TEAM_PRESETS.length);
+  const row = Array.from(rows).find(button => button.textContent?.includes(preset.nameKey))!;
+  expect(row.querySelector("small")?.textContent).toBe(`battleFormat.${preset.battleFormat}`);
+  await act(async () => { row.click(); });
+  expect(state.copilot.battleFormat).toBe(preset.battleFormat);
+  expect(state.builder.team[0]?.id).toBe(preset.pokemon[0].pokemonId);
   expect(state.copilot.savedTeamId).toBeNull();
   expect(state.save).not.toHaveBeenCalled();
   await act(async () => { await state.copilot.onSaveTeamForAnalysis(); });
-  expect(state.save).toHaveBeenCalledWith(expect.objectContaining({ name: "team.kabamandaExample", battleFormat: "singles" }), null);
+  expect(state.save).toHaveBeenCalledWith(expect.objectContaining({ name: preset.nameKey, battleFormat: preset.battleFormat }), null);
   expect(state.copilot.savedTeamId).toBe("new-team");
   expect(localStorage.getItem("pokepilot.active-team-preset.v1")).toBeNull();
 });

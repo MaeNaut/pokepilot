@@ -1,0 +1,128 @@
+{
+  "id": "singles-en-pokemon-low",
+  "generatedAt": "2026-12-27T19:47:20.858Z",
+  "model": "gpt-6-luna",
+  "reasoningEffort": "low",
+  "promptVersion": 121,
+  "regulation": "M-D",
+  "battleFormat": "singles",
+  "locale": "en",
+  "teamSize": 6,
+  "inputSummary": {
+    "sets": [
+      {
+        "slotIndex": 0,
+        "pokemonId": "golisopod",
+        "nature": "Adamant",
+        "evs": {
+          "hp": 32,
+          "attack": 32,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 2,
+          "speed": 0
+        }
+      },
+      {
+        "slotIndex": 1,
+        "pokemonId": "garchomp",
+        "nature": "Jolly",
+        "evs": {
+          "hp": 2,
+          "attack": 32,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      },
+      {
+        "slotIndex": 2,
+        "pokemonId": "primarina",
+        "nature": "Modest",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        }
+      },
+      {
+        "slotIndex": 3,
+        "pokemonId": "meowscarada",
+        "nature": "Jolly",
+        "evs": {
+          "hp": 2,
+          "attack": 32,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      },
+      {
+        "slotIndex": 4,
+        "pokemonId": "latios",
+        "nature": "Timid",
+        "evs": {
+          "hp": 2,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 32,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      },
+      {
+        "slotIndex": 5,
+        "pokemonId": "heatran",
+        "nature": "Modest",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 32,
+          "specialDefense": 0,
+          "speed": 2
+        }
+      }
+    ],
+    "selectedSlot": 0
+  },
+  "inputHash": "93a4741057978d244c170b9178ddfedf2a901c882e68db664be39fdeed832870",
+  "execution": {
+    "durationMs": 7347,
+    "totalTokens": 14595,
+    "estimatedCostUsd": 0.0015306000000000002
+  },
+  "response": {
+    "version": 2,
+    "scope": "pokemon",
+    "title": "Golisopod",
+    "paragraphs": [
+      "Golisopod is a physical attacker built to take an early hit and threaten back with priority, with Mega Evolution changing its defensive profile and boosting its contact moves. First Impression is available only on Golisopod’s first turn on the field; after that, Sucker Punch has priority but fails if its target does not choose a qualifying attack or moves before Golisopod. Its 32 Attack Stat Points and 194 Attack support that role, while 32 HP and 2 Special Defense Stat Points contribute to its 182 HP and 112 Special Defense. Adamant is the nature, not a substitute for those actual investments.",
+      "Before Mega Evolution, Emergency Exit can switch Golisopod out when damage takes it from above half HP to half or less. After activating Golisopite, Golisopod Mega instead has Tough Claws, which boosts the power of its contact moves; its projected Attack and Defense are 222 and 195, and its Speed remains 60. The change is a real defensive trade: current Golisopod is weak to Electric, Flying, and Rock, while Golisopod Mega is four-times weak to Fire and immune to Poison through its typing. Garchomp can provide an Electric-type immunity with its current typing, but that is type coverage, not proof of a safe switch-in."
+    ],
+    "recommendations": [
+      {
+        "id": "mega-contact",
+        "title": "Activate Mega Evolution when contact pressure is worth the defensive shift.",
+        "reason": "Golisopite enables Golisopod Mega, whose Tough Claws boosts all four selected contact moves. This rewards committing to attacks, but trades the current form’s weaknesses for a four-times Fire weakness; Emergency Exit applies only before Mega Evolution.",
+        "priority": "high"
+      },
+      {
+        "id": "electric-branch",
+        "title": "Use Garchomp’s Electric immunity as a matchup branch.",
+        "reason": "Golisopod is weak to Electric, and Garchomp’s current Dragon/Ground typing is immune to Electric-type attacks. Consider that branch when an Electric attack is a concern; the supplied data does not establish that switching into a particular attack is safe.",
+        "priority": "medium"
+      }
+    ],
+    "source": "hosted",
+    "recommendationCandidates": [],
+    "optimizationCandidates": []
+  },
+  "currentItem": null,
+  "qualityWarnings": []
+}

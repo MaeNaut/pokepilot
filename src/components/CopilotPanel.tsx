@@ -262,7 +262,7 @@ export function CopilotPanel({
   const isAccountGateLocked = account.enabled && account.status === "guest";
   const gateTitle = t("account.loginRequired");
   const exampleSection = scope === "matchup" ? "team" : scope;
-  const exampleHref = `/help/kabamanda-${locale}.html#${exampleSection}`;
+  const exampleHref = `/help/${battleFormat}-${locale}.html#${exampleSection}`;
   const exampleLabel = locale === "ko" ? "분석 예시" : "Analysis examples";
   const battleContext = `${t("toolbar.regulation")} · ${t(battleFormat === "singles" ? "battleFormat.singles" : "battleFormat.doubles")}`;
   const scopeRequirement = getCopilotScopeRequirement({

@@ -1,0 +1,4278 @@
+{
+  "id": "singles-en-recommendation-low",
+  "generatedAt": "2026-12-27T19:47:42.662Z",
+  "model": "gpt-6-luna",
+  "reasoningEffort": "low",
+  "promptVersion": 121,
+  "regulation": "M-D",
+  "battleFormat": "singles",
+  "locale": "en",
+  "teamSize": 5,
+  "inputSummary": {
+    "sets": [
+      {
+        "slotIndex": 0,
+        "pokemonId": "golisopod",
+        "nature": "Adamant",
+        "evs": {
+          "hp": 32,
+          "attack": 32,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 2,
+          "speed": 0
+        }
+      },
+      {
+        "slotIndex": 1,
+        "pokemonId": "garchomp",
+        "nature": "Jolly",
+        "evs": {
+          "hp": 2,
+          "attack": 32,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      },
+      {
+        "slotIndex": 2,
+        "pokemonId": "primarina",
+        "nature": "Modest",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        }
+      },
+      {
+        "slotIndex": 3,
+        "pokemonId": "meowscarada",
+        "nature": "Jolly",
+        "evs": {
+          "hp": 2,
+          "attack": 32,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      },
+      {
+        "slotIndex": 4,
+        "pokemonId": "latios",
+        "nature": "Timid",
+        "evs": {
+          "hp": 2,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 32,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      }
+    ],
+    "selectedSlot": 5
+  },
+  "inputHash": "ea9ee192699d927bc9811e7c7713a0b275bf867881d8e4fb00305d4c6f7c4d8c",
+  "execution": {
+    "durationMs": 9748,
+    "totalTokens": 34464,
+    "estimatedCostUsd": 0.0035942900000000004
+  },
+  "response": {
+    "version": 2,
+    "scope": "recommendation",
+    "title": "Mega Golisopod Offense",
+    "paragraphs": [
+      "For the open slot, I would prioritize an addition that gives this singles roster more type-based answers to Ice and Fairy without displacing its Stealth Rock and pivoting plan. Heatran, Tinkaton, and Gholdengo each have supplied team-threat resistances to both types, but those resistances are not guarantees of safe switch-ins; the best fit depends on whether you value Heatran’s broad special pressure, Tinkaton’s disruption, or Gholdengo’s Ghost-type offense."
+    ],
+    "recommendations": [
+      {
+        "id": "heatran",
+        "title": "Add Heatran for broad defensive coverage.",
+        "reason": "Flash Fire and Earth Power give Heatran a concrete special-attacking option, while its supplied team-threat profile resists Ice and Fairy and is immune to Poison. The tradeoff is that Heatran itself is weak to Water, Fighting, and Ground, so it adds no blanket answer to those attacks.",
+        "priority": "medium"
+      },
+      {
+        "id": "tinkaton",
+        "title": "Add Tinkaton for disruption and Dragon coverage.",
+        "reason": "Mold Breaker, Encore, and Play Rough give Tinkaton a distinct disruptive option alongside direct Fairy-type offense; its supplied team-threat profile resists Ice and Fairy and is immune to Dragon. It also brings the action-denial responsibility, but its Fire and Ground weaknesses are important costs, and the supplied profile does not make it a general defensive fix.",
+        "priority": "medium"
+      },
+      {
+        "id": "gholdengo",
+        "title": "Add Gholdengo for Ghost-type offense.",
+        "reason": "Good as Gold and Make It Rain support a special-attacking role, while its supplied team-threat profile resists Ice and Fairy and is immune to Poison. Its own Ground, Ghost, and Dark weaknesses are the tradeoff, and it overlaps the roster’s existing special-attacking role rather than adding a distinct support responsibility.",
+        "priority": "low"
+      }
+    ],
+    "source": "hosted",
+    "recommendationCandidates": [
+      {
+        "pokemonId": "heatran",
+        "displayName": "Heatran",
+        "target": {
+          "mode": "addition",
+          "slotIndex": 5,
+          "currentPokemonId": null,
+          "currentDisplayName": null,
+          "currentRoleIds": [],
+          "currentSetterConceptIds": [],
+          "currentAceConceptIds": [],
+          "currentResponsibilityIds": [],
+          "currentSupportElements": [],
+          "megaOptionPokemonId": null,
+          "allySupportLinks": []
+        },
+        "types": [
+          "fire",
+          "steel"
+        ],
+        "typeDisplayNames": [
+          "Fire",
+          "Steel"
+        ],
+        "abilities": [
+          {
+            "id": "flashfire",
+            "displayName": "Flash Fire",
+            "effect": "This Pokemon is immune to Fire-type moves. The first time it is hit by a Fire-type move, its offensive stat is multiplied by 1.5 while using a Fire-type attack as long as it remains active and has this Ability. If this Pokemon is frozen, it cannot be defrosted by Fire-type attacks."
+          },
+          {
+            "id": "flamebody",
+            "displayName": "Flame Body",
+            "effect": "30% chance a Pokemon making contact with this Pokemon will be burned."
+          }
+        ],
+        "baseStats": {
+          "hp": 91,
+          "attack": 90,
+          "defense": 106,
+          "specialAttack": 130,
+          "specialDefense": 106,
+          "speed": 77
+        },
+        "speedTier": "mid",
+        "requiresMegaStone": false,
+        "usageRank": 5,
+        "commonSet": {
+          "ability": "Flash Fire",
+          "item": "Air Balloon",
+          "nature": "modest",
+          "moves": [
+            {
+              "id": "earthpower",
+              "displayName": "Earth Power",
+              "type": "ground",
+              "category": "Special",
+              "power": 90,
+              "effect": "Has a 10% chance to lower the target's Special Defense by 1 stage."
+            },
+            {
+              "id": "flashcannon",
+              "displayName": "Flash Cannon",
+              "type": "steel",
+              "category": "Special",
+              "power": 80,
+              "effect": "Has a 10% chance to lower the target's Special Defense by 1 stage."
+            },
+            {
+              "id": "stealthrock",
+              "displayName": "Stealth Rock",
+              "type": "rock",
+              "category": "Status",
+              "power": null,
+              "effect": "Sets up a hazard on the opposing side of the field, damaging each opposing Pokemon that switches in. Fails if the effect is already active on the opposing side. Foes lose 1/32, 1/16, 1/8, 1/4, or 1/2 of their maximum HP, rounded down, based on their weakness to the Rock type; 0.25×, 0.5×, neutral, 2×, or 4×, respectively. Can be removed from the opposing side if any Pokemon uses Tidy Up, or if any opposing Pokemon uses Mortal Spin, Rapid Spin, or Defog successfully, or is hit by Defog."
+            },
+            {
+              "id": "magmastorm",
+              "displayName": "Magma Storm",
+              "type": "fire",
+              "category": "Special",
+              "power": 100,
+              "effect": "Prevents the target from switching for four or five turns (seven turns if the user is holding Grip Claw). Causes damage to the target equal to 1/8 of its maximum HP (1/6 if the user is holding Binding Band), rounded down, at the end of each turn during effect. The target can still switch out if it is holding Shed Shell or uses Baton Pass, Flip Turn, Parting Shot, Shed Tail, Teleport, U-turn, or Volt Switch. The effect ends if either the user or the target leaves the field, or if the target us..."
+            }
+          ]
+        },
+        "responsibilityIds": [],
+        "fit": {
+          "weakTo": [
+            "water",
+            "fighting",
+            "ground"
+          ],
+          "resistsTeamThreats": [
+            "ice",
+            "poison",
+            "flying",
+            "bug",
+            "dragon",
+            "fairy"
+          ],
+          "amplifiesTeamThreats": [],
+          "addsUnansweredWeaknesses": [],
+          "coversTypes": [
+            "normal"
+          ],
+          "roleContributions": [
+            "supporter"
+          ],
+          "roleRedundancies": [
+            "special-attacker"
+          ],
+          "conceptSynergies": [],
+          "conflicts": []
+        },
+        "megaEvolution": null,
+        "usageOptions": {
+          "sourcePokemonId": "heatran",
+          "sourceMonth": "2026-12",
+          "sourceDate": "2026-12-27",
+          "season": "M9",
+          "alternativeMoves": [
+            {
+              "id": "taunt",
+              "displayName": "Taunt",
+              "type": "dark",
+              "category": "Status",
+              "power": null,
+              "usagePercent": 10.2,
+              "effect": "Prevents the target from using non-damaging moves for its next three turns. Pokemon with the Oblivious Ability or protected by the Aroma Veil Ability are immune."
+            }
+          ],
+          "items": [],
+          "natures": [],
+          "statPointSpreads": []
+        }
+      },
+      {
+        "pokemonId": "gholdengo",
+        "displayName": "Gholdengo",
+        "target": {
+          "mode": "addition",
+          "slotIndex": 5,
+          "currentPokemonId": null,
+          "currentDisplayName": null,
+          "currentRoleIds": [],
+          "currentSetterConceptIds": [],
+          "currentAceConceptIds": [],
+          "currentResponsibilityIds": [],
+          "currentSupportElements": [],
+          "megaOptionPokemonId": null,
+          "allySupportLinks": []
+        },
+        "types": [
+          "steel",
+          "ghost"
+        ],
+        "typeDisplayNames": [
+          "Steel",
+          "Ghost"
+        ],
+        "abilities": [
+          {
+            "id": "goodasgold",
+            "displayName": "Good as Gold",
+            "effect": "This Pokemon is immune to Status moves."
+          }
+        ],
+        "baseStats": {
+          "hp": 87,
+          "attack": 60,
+          "defense": 95,
+          "specialAttack": 133,
+          "specialDefense": 91,
+          "speed": 84
+        },
+        "speedTier": "mid",
+        "requiresMegaStone": false,
+        "usageRank": 20,
+        "commonSet": {
+          "ability": "Good as Gold",
+          "item": "Choice Specs",
+          "nature": "modest",
+          "moves": [
+            {
+              "id": "shadowball",
+              "displayName": "Shadow Ball",
+              "type": "ghost",
+              "category": "Special",
+              "power": 80,
+              "effect": "Has a 20% chance to lower the target's Special Defense by 1 stage."
+            },
+            {
+              "id": "makeitrain",
+              "displayName": "Make It Rain",
+              "type": "steel",
+              "category": "Special",
+              "power": 120,
+              "effect": "Lowers the user's Special Attack by 2 stages."
+            },
+            {
+              "id": "thunderbolt",
+              "displayName": "Thunderbolt",
+              "type": "electric",
+              "category": "Special",
+              "power": 90,
+              "effect": "Has a 10% chance to paralyze the target."
+            },
+            {
+              "id": "trick",
+              "displayName": "Trick",
+              "type": "psychic",
+              "category": "Status",
+              "power": null,
+              "effect": "The user swaps its held item with the target's held item. Fails if both the user and the target have no held item, or if the user is trying to give or take a Mega Stone to or from the species that can Mega Evolve with it. The target is immune to this move if it has the Sticky Hold Ability."
+            }
+          ]
+        },
+        "responsibilityIds": [],
+        "fit": {
+          "weakTo": [
+            "fire",
+            "ground",
+            "ghost",
+            "dark"
+          ],
+          "resistsTeamThreats": [
+            "ice",
+            "poison",
+            "flying",
+            "bug",
+            "dragon",
+            "fairy"
+          ],
+          "amplifiesTeamThreats": [],
+          "addsUnansweredWeaknesses": [],
+          "coversTypes": [
+            "normal"
+          ],
+          "roleContributions": [],
+          "roleRedundancies": [
+            "special-attacker"
+          ],
+          "conceptSynergies": [],
+          "conflicts": []
+        },
+        "megaEvolution": null,
+        "usageOptions": {
+          "sourcePokemonId": "gholdengo",
+          "sourceMonth": "2026-12",
+          "sourceDate": "2026-12-27",
+          "season": "M9",
+          "alternativeMoves": [
+            {
+              "id": "focusblast",
+              "displayName": "Focus Blast",
+              "type": "fighting",
+              "category": "Special",
+              "power": 120,
+              "usagePercent": 8.6,
+              "effect": "Has a 10% chance to lower the target's Special Defense by 1 stage."
+            }
+          ],
+          "items": [
+            {
+              "id": "airballoon",
+              "displayName": "air-balloon",
+              "usagePercent": 16.4,
+              "effect": "Holder is immune to Ground-type attacks. Pops when holder is hit."
+            },
+            {
+              "id": "leftovers",
+              "displayName": "leftovers",
+              "usagePercent": 8.9,
+              "effect": "At the end of every turn, holder restores 1/16 of its max HP."
+            }
+          ],
+          "natures": [],
+          "statPointSpreads": []
+        }
+      },
+      {
+        "pokemonId": "tinkaton",
+        "displayName": "Tinkaton",
+        "target": {
+          "mode": "addition",
+          "slotIndex": 5,
+          "currentPokemonId": null,
+          "currentDisplayName": null,
+          "currentRoleIds": [],
+          "currentSetterConceptIds": [],
+          "currentAceConceptIds": [],
+          "currentResponsibilityIds": [],
+          "currentSupportElements": [],
+          "megaOptionPokemonId": null,
+          "allySupportLinks": []
+        },
+        "types": [
+          "fairy",
+          "steel"
+        ],
+        "typeDisplayNames": [
+          "Fairy",
+          "Steel"
+        ],
+        "abilities": [
+          {
+            "id": "moldbreaker",
+            "displayName": "Mold Breaker",
+            "effect": "This Pokemon's moves and their effects ignore certain Abilities of other Pokemon. The Abilities that can be negated are Armor Tail, Aroma Veil, Aura Break, Battle Armor, Big Pecks, Bulletproof, Clear Body, Contrary, Damp, Dazzling, Disguise, Dry Skin, Earth Eater, Filter, Flash Fire, Flower Gift, Flower Veil, Fluffy..."
+          },
+          {
+            "id": "owntempo",
+            "displayName": "Own Tempo",
+            "effect": "This Pokemon cannot be confused. Gaining this Ability while confused cures it. This Pokemon is immune to the effect of the Intimidate Ability."
+          },
+          {
+            "id": "pickpocket",
+            "displayName": "Pickpocket",
+            "effect": "If this Pokemon has no item and is hit by a contact move, it steals the attacker's item. This effect applies after all hits from a multi-hit move. This effect is prevented if the move had a secondary effect removed by the Sheer Force Ability."
+          }
+        ],
+        "baseStats": {
+          "hp": 85,
+          "attack": 75,
+          "defense": 77,
+          "specialAttack": 70,
+          "specialDefense": 105,
+          "speed": 94
+        },
+        "speedTier": "mid",
+        "requiresMegaStone": false,
+        "usageRank": 119,
+        "commonSet": {
+          "ability": "Mold Breaker",
+          "item": "Air Balloon",
+          "nature": "jolly",
+          "moves": [
+            {
+              "id": "gigatonhammer",
+              "displayName": "Gigaton Hammer",
+              "type": "steel",
+              "category": "Physical",
+              "power": 160,
+              "effect": "Cannot be selected the turn after it's used."
+            },
+            {
+              "id": "encore",
+              "displayName": "Encore",
+              "type": "normal",
+              "category": "Status",
+              "power": null,
+              "effect": "For its next 3 turns, the target is forced to repeat its last move used. If the affected move runs out of PP, the effect ends. Fails if the target is already under this effect, if it has not made a move, if the move has 0 PP, or if the move is Assist, Blazing Torque, Combat Torque, Copycat, Dynamax Cannon, Encore, Magical Torque, Me First, Metronome, Mimic, Mirror Move, Nature Power, Noxious Torque, Sketch, Sleep Talk, Struggle, Transform, or Wicked Torque."
+            },
+            {
+              "id": "stealthrock",
+              "displayName": "Stealth Rock",
+              "type": "rock",
+              "category": "Status",
+              "power": null,
+              "effect": "Sets up a hazard on the opposing side of the field, damaging each opposing Pokemon that switches in. Fails if the effect is already active on the opposing side. Foes lose 1/32, 1/16, 1/8, 1/4, or 1/2 of their maximum HP, rounded down, based on their weakness to the Rock type; 0.25×, 0.5×, neutral, 2×, or 4×, respectively. Can be removed from the opposing side if any Pokemon uses Tidy Up, or if any opposing Pokemon uses Mortal Spin, Rapid Spin, or Defog successfully, or is hit by Defog."
+            },
+            {
+              "id": "playrough",
+              "displayName": "Play Rough",
+              "type": "fairy",
+              "category": "Physical",
+              "power": 90,
+              "effect": "Has a 10% chance to lower the target's Attack by 1 stage."
+            }
+          ]
+        },
+        "responsibilityIds": [
+          "action-denial"
+        ],
+        "fit": {
+          "weakTo": [
+            "fire",
+            "ground"
+          ],
+          "resistsTeamThreats": [
+            "ice",
+            "poison",
+            "flying",
+            "bug",
+            "dragon",
+            "fairy"
+          ],
+          "amplifiesTeamThreats": [],
+          "addsUnansweredWeaknesses": [],
+          "coversTypes": [
+            "normal"
+          ],
+          "roleContributions": [
+            "supporter"
+          ],
+          "roleRedundancies": [
+            "physical-attacker"
+          ],
+          "conceptSynergies": [],
+          "conflicts": []
+        },
+        "megaEvolution": null,
+        "usageOptions": {
+          "sourcePokemonId": "tinkaton",
+          "sourceMonth": "2026-12",
+          "sourceDate": "2026-12-27",
+          "season": "M9",
+          "alternativeMoves": [
+            {
+              "id": "thunderwave",
+              "displayName": "Thunder Wave",
+              "type": "electric",
+              "category": "Status",
+              "power": null,
+              "usagePercent": 33.2,
+              "effect": "Paralyzes the target. This move does not ignore type immunity."
+            },
+            {
+              "id": "fakeout",
+              "displayName": "Fake Out",
+              "type": "normal",
+              "category": "Physical",
+              "power": 40,
+              "usagePercent": 9.1,
+              "effect": "Has a 100% chance to make the target flinch. This move cannot be selected unless it is the user's first turn on the field."
+            }
+          ],
+          "items": [],
+          "natures": [],
+          "statPointSpreads": []
+        }
+      },
+      {
+        "pokemonId": "mawile",
+        "displayName": "Mawile",
+        "target": {
+          "mode": "addition",
+          "slotIndex": 5,
+          "currentPokemonId": null,
+          "currentDisplayName": null,
+          "currentRoleIds": [],
+          "currentSetterConceptIds": [],
+          "currentAceConceptIds": [],
+          "currentResponsibilityIds": [],
+          "currentSupportElements": [],
+          "megaOptionPokemonId": null,
+          "allySupportLinks": []
+        },
+        "types": [
+          "steel",
+          "fairy"
+        ],
+        "typeDisplayNames": [
+          "Steel",
+          "Fairy"
+        ],
+        "abilities": [
+          {
+            "id": "intimidate",
+            "displayName": "Intimidate",
+            "effect": "On switch-in, this Pokemon lowers the Attack of opposing Pokemon by 1 stage. Pokemon with the Inner Focus, Oblivious, Own Tempo, or Scrappy Abilities and Pokemon behind a substitute are immune."
+          },
+          {
+            "id": "hypercutter",
+            "displayName": "Hyper Cutter",
+            "effect": "Prevents other Pokemon from lowering this Pokemon's Attack stat stage."
+          },
+          {
+            "id": "sheerforce",
+            "displayName": "Sheer Force",
+            "effect": "This Pokemon's attacks with secondary effects have their power multiplied by 1.3, but the secondary effects are removed. If a secondary effect was removed, it also removes the user's Life Orb recoil and Shell Bell recovery, and prevents the target's Anger Shell, Berserk, Color Change, Emergency Exit, Pickpocket, Wim..."
+          }
+        ],
+        "baseStats": {
+          "hp": 50,
+          "attack": 85,
+          "defense": 85,
+          "specialAttack": 55,
+          "specialDefense": 55,
+          "speed": 50
+        },
+        "speedTier": "very-slow",
+        "requiresMegaStone": false,
+        "usageRank": 34,
+        "commonSet": {
+          "ability": "Intimidate",
+          "item": "Mawilite",
+          "nature": "adamant",
+          "moves": [
+            {
+              "id": "playrough",
+              "displayName": "Play Rough",
+              "type": "fairy",
+              "category": "Physical",
+              "power": 90,
+              "effect": "Has a 10% chance to lower the target's Attack by 1 stage."
+            },
+            {
+              "id": "suckerpunch",
+              "displayName": "Sucker Punch",
+              "type": "dark",
+              "category": "Physical",
+              "power": 70,
+              "effect": "Fails if the target did not select a physical attack, special attack, or Me First for use this turn, or if the target moves before the user."
+            },
+            {
+              "id": "firefang",
+              "displayName": "Fire Fang",
+              "type": "fire",
+              "category": "Physical",
+              "power": 65,
+              "effect": "Has a 10% chance to burn the target and a 10% chance to make it flinch."
+            },
+            {
+              "id": "swordsdance",
+              "displayName": "Swords Dance",
+              "type": "normal",
+              "category": "Status",
+              "power": null,
+              "effect": "Raises the user's Attack by 2 stages."
+            }
+          ]
+        },
+        "responsibilityIds": [
+          "opponent-offense-control"
+        ],
+        "fit": {
+          "weakTo": [
+            "fire",
+            "ground"
+          ],
+          "resistsTeamThreats": [
+            "ice",
+            "poison",
+            "flying",
+            "bug",
+            "dragon",
+            "fairy"
+          ],
+          "amplifiesTeamThreats": [],
+          "addsUnansweredWeaknesses": [],
+          "coversTypes": [
+            "normal"
+          ],
+          "roleContributions": [],
+          "roleRedundancies": [
+            "physical-attacker"
+          ],
+          "conceptSynergies": [],
+          "conflicts": []
+        },
+        "megaEvolution": {
+          "pokemonId": "mawile-mega",
+          "displayName": "Mawile Mega",
+          "types": [
+            "steel",
+            "fairy"
+          ],
+          "typeDisplayNames": [
+            "Steel",
+            "Fairy"
+          ],
+          "ability": {
+            "id": "hugepower",
+            "displayName": "Huge Power",
+            "effect": "This Pokemon's Attack is doubled."
+          },
+          "baseStats": {
+            "hp": 50,
+            "attack": 105,
+            "defense": 125,
+            "specialAttack": 55,
+            "specialDefense": 95,
+            "speed": 50
+          }
+        },
+        "usageOptions": {
+          "sourcePokemonId": "mawile",
+          "sourceMonth": "2026-12",
+          "sourceDate": "2026-12-27",
+          "season": "M9",
+          "alternativeMoves": [
+            {
+              "id": "brickbreak",
+              "displayName": "Brick Break",
+              "type": "fighting",
+              "category": "Physical",
+              "power": 75,
+              "usagePercent": 7.9,
+              "effect": "If this attack does not miss, the effects of Reflect, Light Screen, and Aurora Veil end for the target's side of the field before damage is calculated."
+            }
+          ],
+          "items": [],
+          "natures": [],
+          "statPointSpreads": []
+        }
+      },
+      {
+        "pokemonId": "aegislash-shield",
+        "displayName": "Aegislash Shield",
+        "target": {
+          "mode": "addition",
+          "slotIndex": 5,
+          "currentPokemonId": null,
+          "currentDisplayName": null,
+          "currentRoleIds": [],
+          "currentSetterConceptIds": [],
+          "currentAceConceptIds": [],
+          "currentResponsibilityIds": [],
+          "currentSupportElements": [],
+          "megaOptionPokemonId": null,
+          "allySupportLinks": []
+        },
+        "types": [
+          "steel",
+          "ghost"
+        ],
+        "typeDisplayNames": [
+          "Steel",
+          "Ghost"
+        ],
+        "abilities": [
+          {
+            "id": "stancechange",
+            "displayName": "Stance Change",
+            "effect": "If this Pokemon is an Aegislash, it changes to Blade Forme before using an attacking move, and changes to Shield Forme before using King's Shield."
+          }
+        ],
+        "baseStats": {
+          "hp": 60,
+          "attack": 50,
+          "defense": 140,
+          "specialAttack": 50,
+          "specialDefense": 140,
+          "speed": 60
+        },
+        "speedTier": "slow",
+        "requiresMegaStone": false,
+        "usageRank": 28,
+        "commonSet": {
+          "ability": "Stance Change",
+          "item": "Weakness Policy",
+          "nature": "adamant",
+          "moves": [
+            {
+              "id": "shadowsneak",
+              "displayName": "Shadow Sneak",
+              "type": "ghost",
+              "category": "Physical",
+              "power": 40
+            },
+            {
+              "id": "poltergeist",
+              "displayName": "Poltergeist",
+              "type": "ghost",
+              "category": "Physical",
+              "power": 110,
+              "effect": "Fails if the target has no held item."
+            },
+            {
+              "id": "kingsshield",
+              "displayName": "King's Shield",
+              "type": "steel",
+              "category": "Status",
+              "power": null,
+              "effect": "The user is protected from most attacks made by other Pokemon during this turn, and Pokemon trying to make contact with the user have their Attack lowered by 1 stage. Non-damaging moves go through this protection. This move has a 1/X chance of being successful, where X starts at 1 and triples each time this move is successfully used. Fails if the user moves last this turn."
+            },
+            {
+              "id": "sacredsword",
+              "displayName": "Sacred Sword",
+              "type": "fighting",
+              "category": "Physical",
+              "power": 90,
+              "effect": "Ignores the target's stat stage changes, including evasiveness."
+            }
+          ]
+        },
+        "responsibilityIds": [],
+        "fit": {
+          "weakTo": [
+            "fire",
+            "ground",
+            "ghost",
+            "dark"
+          ],
+          "resistsTeamThreats": [
+            "ice",
+            "poison",
+            "flying",
+            "bug",
+            "dragon",
+            "fairy"
+          ],
+          "amplifiesTeamThreats": [],
+          "addsUnansweredWeaknesses": [],
+          "coversTypes": [
+            "normal"
+          ],
+          "roleContributions": [],
+          "roleRedundancies": [
+            "physical-attacker",
+            "special-attacker"
+          ],
+          "conceptSynergies": [],
+          "conflicts": []
+        },
+        "megaEvolution": null
+      },
+      {
+        "pokemonId": "empoleon",
+        "displayName": "Empoleon",
+        "target": {
+          "mode": "addition",
+          "slotIndex": 5,
+          "currentPokemonId": null,
+          "currentDisplayName": null,
+          "currentRoleIds": [],
+          "currentSetterConceptIds": [],
+          "currentAceConceptIds": [],
+          "currentResponsibilityIds": [],
+          "currentSupportElements": [],
+          "megaOptionPokemonId": null,
+          "allySupportLinks": []
+        },
+        "types": [
+          "water",
+          "steel"
+        ],
+        "typeDisplayNames": [
+          "Water",
+          "Steel"
+        ],
+        "abilities": [
+          {
+            "id": "competitive",
+            "displayName": "Competitive",
+            "effect": "This Pokemon's Special Attack is raised by 2 stages for each of its stat stages that is lowered by an opposing Pokemon."
+          },
+          {
+            "id": "torrent",
+            "displayName": "Torrent",
+            "effect": "When this Pokemon has 1/3 or less of its maximum HP, rounded down, its offensive stat is multiplied by 1.5 while using a Water-type attack."
+          }
+        ],
+        "baseStats": {
+          "hp": 84,
+          "attack": 86,
+          "defense": 88,
+          "specialAttack": 111,
+          "specialDefense": 101,
+          "speed": 60
+        },
+        "speedTier": "slow",
+        "requiresMegaStone": false,
+        "usageRank": 69,
+        "commonSet": {
+          "ability": "Competitive",
+          "item": "Leftovers",
+          "nature": "sassy",
+          "moves": [
+            {
+              "id": "icebeam",
+              "displayName": "Ice Beam",
+              "type": "ice",
+              "category": "Special",
+              "power": 90,
+              "effect": "Has a 10% chance to freeze the target."
+            },
+            {
+              "id": "yawn",
+              "displayName": "Yawn",
+              "type": "normal",
+              "category": "Status",
+              "power": null,
+              "effect": "Causes the target to fall asleep at the end of the next turn. Fails when used if the target cannot fall asleep or if it already has a non-volatile status condition. At the end of the next turn, if the target is still active, does not have a non-volatile status condition, and can fall asleep, it falls asleep. If the target becomes affected, this effect cannot be prevented by Safeguard or a substitute, or by falling asleep and waking up during the effect."
+            },
+            {
+              "id": "flipturn",
+              "displayName": "Flip Turn",
+              "type": "water",
+              "category": "Physical",
+              "power": 60,
+              "effect": "If this move is successful and the user has not fainted, the user switches out even if it is trapped and is replaced immediately by a selected party member. The user does not switch out if there are no unfainted party members, or if the target switched out using an Eject Button or through the effect of the Emergency Exit or Wimp Out Abilities."
+            },
+            {
+              "id": "stealthrock",
+              "displayName": "Stealth Rock",
+              "type": "rock",
+              "category": "Status",
+              "power": null,
+              "effect": "Sets up a hazard on the opposing side of the field, damaging each opposing Pokemon that switches in. Fails if the effect is already active on the opposing side. Foes lose 1/32, 1/16, 1/8, 1/4, or 1/2 of their maximum HP, rounded down, based on their weakness to the Rock type; 0.25×, 0.5×, neutral, 2×, or 4×, respectively. Can be removed from the opposing side if any Pokemon uses Tidy Up, or if any opposing Pokemon uses Mortal Spin, Rapid Spin, or Defog successfully, or is hit by Defog."
+            }
+          ]
+        },
+        "responsibilityIds": [
+          "pivoting"
+        ],
+        "fit": {
+          "weakTo": [
+            "electric",
+            "fighting",
+            "ground"
+          ],
+          "resistsTeamThreats": [
+            "ice",
+            "poison",
+            "flying",
+            "bug",
+            "dragon",
+            "fairy"
+          ],
+          "amplifiesTeamThreats": [],
+          "addsUnansweredWeaknesses": [],
+          "coversTypes": [
+            "normal"
+          ],
+          "roleContributions": [],
+          "roleRedundancies": [
+            "special-attacker"
+          ],
+          "conceptSynergies": [],
+          "conflicts": []
+        },
+        "megaEvolution": null,
+        "usageOptions": {
+          "sourcePokemonId": "empoleon",
+          "sourceMonth": "2026-12",
+          "sourceDate": "2026-12-27",
+          "season": "M9",
+          "alternativeMoves": [
+            {
+              "id": "vacuumwave",
+              "displayName": "Vacuum Wave",
+              "type": "fighting",
+              "category": "Special",
+              "power": 40,
+              "usagePercent": 20.1
+            }
+          ],
+          "items": [],
+          "natures": [],
+          "statPointSpreads": []
+        }
+      },
+      {
+        "pokemonId": "corviknight",
+        "displayName": "Corviknight",
+        "target": {
+          "mode": "addition",
+          "slotIndex": 5,
+          "currentPokemonId": null,
+          "currentDisplayName": null,
+          "currentRoleIds": [],
+          "currentSetterConceptIds": [],
+          "currentAceConceptIds": [],
+          "currentResponsibilityIds": [],
+          "currentSupportElements": [],
+          "megaOptionPokemonId": null,
+          "allySupportLinks": []
+        },
+        "types": [
+          "flying",
+          "steel"
+        ],
+        "typeDisplayNames": [
+          "Flying",
+          "Steel"
+        ],
+        "abilities": [
+          {
+            "id": "pressure",
+            "displayName": "Pressure",
+            "effect": "If this Pokemon is the target of an opposing Pokemon's move, that move loses one additional PP. Imprison, Snatch, and Tera Blast also lose one additional PP when used by an opposing Pokemon, but Sticky Web does not."
+          },
+          {
+            "id": "mirrorarmor",
+            "displayName": "Mirror Armor",
+            "effect": "When one of this Pokemon's stat stages would be lowered by another Pokemon, that Pokemon's stat stage is lowered instead. This effect does not happen if this Pokemon's stat stage was already -6. If the other Pokemon has a substitute, neither Pokemon has its stat stage lowered."
+          },
+          {
+            "id": "unnerve",
+            "displayName": "Unnerve",
+            "effect": "While this Pokemon is active, it prevents opposing Pokemon from using their Berries. This Ability activates before hazards and other Abilities take effect."
+          }
+        ],
+        "baseStats": {
+          "hp": 98,
+          "attack": 87,
+          "defense": 105,
+          "specialAttack": 53,
+          "specialDefense": 85,
+          "speed": 67
+        },
+        "speedTier": "slow",
+        "requiresMegaStone": false,
+        "usageRank": 13,
+        "commonSet": {
+          "ability": "Pressure",
+          "item": "Rocky Helmet",
+          "nature": "impish",
+          "moves": [
+            {
+              "id": "roost",
+              "displayName": "Roost",
+              "type": "flying",
+              "category": "Status",
+              "power": null,
+              "effect": "The user restores 1/2 of its maximum HP, rounded half up. If the user is not Terastallized, until the end of the turn Flying-type users lose their Flying type and pure Flying-type users become Normal type. Does nothing if the user's HP is full."
+            },
+            {
+              "id": "uturn",
+              "displayName": "U-turn",
+              "type": "bug",
+              "category": "Physical",
+              "power": 70,
+              "effect": "If this move is successful and the user has not fainted, the user switches out even if it is trapped and is replaced immediately by a selected party member. The user does not switch out if there are no unfainted party members, or if the target switched out using an Eject Button or through the effect of the Emergency Exit or Wimp Out Abilities."
+            },
+            {
+              "id": "irondefense",
+              "displayName": "Iron Defense",
+              "type": "steel",
+              "category": "Status",
+              "power": null,
+              "effect": "Raises the user's Defense by 2 stages."
+            },
+            {
+              "id": "bodypress",
+              "displayName": "Body Press",
+              "type": "fighting",
+              "category": "Physical",
+              "power": 80,
+              "effect": "Damage is calculated using the user's Defense stat as its Attack, including stat stage changes. Other effects that modify the Attack stat are used as normal."
+            }
+          ]
+        },
+        "responsibilityIds": [
+          "pivoting"
+        ],
+        "fit": {
+          "weakTo": [
+            "fire",
+            "electric"
+          ],
+          "resistsTeamThreats": [
+            "poison",
+            "flying",
+            "bug",
+            "dragon",
+            "fairy"
+          ],
+          "amplifiesTeamThreats": [],
+          "addsUnansweredWeaknesses": [],
+          "coversTypes": [
+            "normal"
+          ],
+          "roleContributions": [],
+          "roleRedundancies": [
+            "physical-attacker"
+          ],
+          "conceptSynergies": [],
+          "conflicts": []
+        },
+        "megaEvolution": null,
+        "usageOptions": {
+          "sourcePokemonId": "corviknight",
+          "sourceMonth": "2026-12",
+          "sourceDate": "2026-12-27",
+          "season": "M9",
+          "alternativeMoves": [
+            {
+              "id": "taunt",
+              "displayName": "Taunt",
+              "type": "dark",
+              "category": "Status",
+              "power": null,
+              "usagePercent": 13,
+              "effect": "Prevents the target from using non-damaging moves for its next three turns. Pokemon with the Oblivious Ability or protected by the Aroma Veil Ability are immune."
+            }
+          ],
+          "items": [],
+          "natures": [],
+          "statPointSpreads": []
+        }
+      },
+      {
+        "pokemonId": "metagross",
+        "displayName": "Metagross",
+        "target": {
+          "mode": "addition",
+          "slotIndex": 5,
+          "currentPokemonId": null,
+          "currentDisplayName": null,
+          "currentRoleIds": [],
+          "currentSetterConceptIds": [],
+          "currentAceConceptIds": [],
+          "currentResponsibilityIds": [],
+          "currentSupportElements": [],
+          "megaOptionPokemonId": null,
+          "allySupportLinks": []
+        },
+        "types": [
+          "steel",
+          "psychic"
+        ],
+        "typeDisplayNames": [
+          "Steel",
+          "Psychic"
+        ],
+        "abilities": [
+          {
+            "id": "clearbody",
+            "displayName": "Clear Body",
+            "effect": "Prevents other Pokemon from lowering this Pokemon's stat stages."
+          },
+          {
+            "id": "lightmetal",
+            "displayName": "Light Metal",
+            "effect": "This Pokemon's weight is halved, rounded down to a tenth of a kilogram. This effect is calculated after the effect of Autotomize, and before the effect of Float Stone. A Pokemon's weight will not drop below 0.1 kg."
+          }
+        ],
+        "baseStats": {
+          "hp": 80,
+          "attack": 135,
+          "defense": 130,
+          "specialAttack": 95,
+          "specialDefense": 90,
+          "speed": 70
+        },
+        "speedTier": "slow",
+        "requiresMegaStone": false,
+        "usageRank": 19,
+        "commonSet": {
+          "ability": "Clear Body",
+          "item": "Metagrossite",
+          "nature": "adamant",
+          "moves": [
+            {
+              "id": "bulletpunch",
+              "displayName": "Bullet Punch",
+              "type": "steel",
+              "category": "Physical",
+              "power": 40
+            },
+            {
+              "id": "psychicfangs",
+              "displayName": "Psychic Fangs",
+              "type": "psychic",
+              "category": "Physical",
+              "power": 85,
+              "effect": "If this attack does not miss, the effects of Reflect, Light Screen, and Aurora Veil end for the target's side of the field before damage is calculated."
+            },
+            {
+              "id": "icepunch",
+              "displayName": "Ice Punch",
+              "type": "ice",
+              "category": "Physical",
+              "power": 75,
+              "effect": "Has a 10% chance to freeze the target."
+            },
+            {
+              "id": "earthquake",
+              "displayName": "Earthquake",
+              "type": "ground",
+              "category": "Physical",
+              "power": 100,
+              "effect": "Damage doubles if the target is using Dig."
+            }
+          ]
+        },
+        "responsibilityIds": [],
+        "fit": {
+          "weakTo": [
+            "fire",
+            "ground",
+            "ghost",
+            "dark"
+          ],
+          "resistsTeamThreats": [
+            "ice",
+            "poison",
+            "flying",
+            "dragon",
+            "fairy"
+          ],
+          "amplifiesTeamThreats": [],
+          "addsUnansweredWeaknesses": [],
+          "coversTypes": [
+            "normal"
+          ],
+          "roleContributions": [],
+          "roleRedundancies": [
+            "physical-attacker"
+          ],
+          "conceptSynergies": [],
+          "conflicts": []
+        },
+        "megaEvolution": {
+          "pokemonId": "metagross-mega",
+          "displayName": "Metagross Mega",
+          "types": [
+            "steel",
+            "psychic"
+          ],
+          "typeDisplayNames": [
+            "Steel",
+            "Psychic"
+          ],
+          "ability": {
+            "id": "toughclaws",
+            "displayName": "Tough Claws",
+            "effect": "This Pokemon's contact moves have their power multiplied by 1.3."
+          },
+          "baseStats": {
+            "hp": 80,
+            "attack": 145,
+            "defense": 150,
+            "specialAttack": 105,
+            "specialDefense": 110,
+            "speed": 110
+          }
+        },
+        "usageOptions": {
+          "sourcePokemonId": "metagross",
+          "sourceMonth": "2026-12",
+          "sourceDate": "2026-12-27",
+          "season": "M9",
+          "alternativeMoves": [
+            {
+              "id": "bodypress",
+              "displayName": "Body Press",
+              "type": "fighting",
+              "category": "Physical",
+              "power": 80,
+              "usagePercent": 24.9,
+              "effect": "Damage is calculated using the user's Defense stat as its Attack, including stat stage changes. Other effects that modify the Attack stat are used as normal."
+            }
+          ],
+          "items": [],
+          "natures": [],
+          "statPointSpreads": []
+        }
+      },
+      {
+        "pokemonId": "lucario",
+        "displayName": "Lucario",
+        "target": {
+          "mode": "addition",
+          "slotIndex": 5,
+          "currentPokemonId": null,
+          "currentDisplayName": null,
+          "currentRoleIds": [],
+          "currentSetterConceptIds": [],
+          "currentAceConceptIds": [],
+          "currentResponsibilityIds": [],
+          "currentSupportElements": [],
+          "megaOptionPokemonId": null,
+          "allySupportLinks": []
+        },
+        "types": [
+          "fighting",
+          "steel"
+        ],
+        "typeDisplayNames": [
+          "Fighting",
+          "Steel"
+        ],
+        "abilities": [
+          {
+            "id": "innerfocus",
+            "displayName": "Inner Focus",
+            "effect": "This Pokemon cannot be made to flinch. This Pokemon is immune to the effect of the Intimidate Ability."
+          },
+          {
+            "id": "justified",
+            "displayName": "Justified",
+            "effect": "This Pokemon's Attack is raised by 1 stage after it is damaged by a Dark-type move."
+          },
+          {
+            "id": "steadfast",
+            "displayName": "Steadfast",
+            "effect": "If this Pokemon flinches, its Speed is raised by 1 stage."
+          }
+        ],
+        "baseStats": {
+          "hp": 70,
+          "attack": 110,
+          "defense": 70,
+          "specialAttack": 115,
+          "specialDefense": 70,
+          "speed": 90
+        },
+        "speedTier": "mid",
+        "requiresMegaStone": false,
+        "usageRank": 14,
+        "commonSet": {
+          "ability": "Inner Focus",
+          "item": "Lucarionite Z",
+          "nature": "timid",
+          "moves": [
+            {
+              "id": "darkpulse",
+              "displayName": "Dark Pulse",
+              "type": "dark",
+              "category": "Special",
+              "power": 80,
+              "effect": "Has a 20% chance to make the target flinch."
+            },
+            {
+              "id": "aurasphere",
+              "displayName": "Aura Sphere",
+              "type": "fighting",
+              "category": "Special",
+              "power": 80,
+              "effect": "This move does not check accuracy."
+            },
+            {
+              "id": "nastyplot",
+              "displayName": "Nasty Plot",
+              "type": "dark",
+              "category": "Status",
+              "power": null,
+              "effect": "Raises the user's Special Attack by 2 stages."
+            },
+            {
+              "id": "flashcannon",
+              "displayName": "Flash Cannon",
+              "type": "steel",
+              "category": "Special",
+              "power": 80,
+              "effect": "Has a 10% chance to lower the target's Special Defense by 1 stage."
+            }
+          ]
+        },
+        "responsibilityIds": [],
+        "fit": {
+          "weakTo": [
+            "fire",
+            "fighting",
+            "ground"
+          ],
+          "resistsTeamThreats": [
+            "ice",
+            "poison",
+            "bug",
+            "dragon"
+          ],
+          "amplifiesTeamThreats": [],
+          "addsUnansweredWeaknesses": [],
+          "coversTypes": [
+            "normal"
+          ],
+          "roleContributions": [],
+          "roleRedundancies": [
+            "physical-attacker",
+            "special-attacker"
+          ],
+          "conceptSynergies": [],
+          "conflicts": []
+        },
+        "megaEvolution": {
+          "pokemonId": "lucario-mega-z",
+          "displayName": "Lucario Mega Z",
+          "types": [
+            "fighting",
+            "steel"
+          ],
+          "typeDisplayNames": [
+            "Fighting",
+            "Steel"
+          ],
+          "ability": {
+            "id": "auraguard",
+            "displayName": "Aura Guard",
+            "effect": "This Pokemon receives 1/2 damage from contact moves."
+          },
+          "baseStats": {
+            "hp": 70,
+            "attack": 100,
+            "defense": 70,
+            "specialAttack": 164,
+            "specialDefense": 70,
+            "speed": 151
+          }
+        }
+      },
+      {
+        "pokemonId": "gengar",
+        "displayName": "Gengar",
+        "target": {
+          "mode": "addition",
+          "slotIndex": 5,
+          "currentPokemonId": null,
+          "currentDisplayName": null,
+          "currentRoleIds": [],
+          "currentSetterConceptIds": [],
+          "currentAceConceptIds": [],
+          "currentResponsibilityIds": [],
+          "currentSupportElements": [],
+          "megaOptionPokemonId": null,
+          "allySupportLinks": []
+        },
+        "types": [
+          "ghost",
+          "poison"
+        ],
+        "typeDisplayNames": [
+          "Ghost",
+          "Poison"
+        ],
+        "abilities": [
+          {
+            "id": "cursedbody",
+            "displayName": "Cursed Body",
+            "effect": "If this Pokemon is hit by an attack, there is a 30% chance that move gets disabled unless one of the attacker's moves is already disabled."
+          }
+        ],
+        "baseStats": {
+          "hp": 60,
+          "attack": 65,
+          "defense": 60,
+          "specialAttack": 130,
+          "specialDefense": 75,
+          "speed": 110
+        },
+        "speedTier": "fast",
+        "requiresMegaStone": false,
+        "usageRank": 17,
+        "commonSet": {
+          "ability": "Cursed Body",
+          "item": "Gengarite",
+          "nature": "timid",
+          "moves": [
+            {
+              "id": "sludgewave",
+              "displayName": "Sludge Wave",
+              "type": "poison",
+              "category": "Special",
+              "power": 95,
+              "effect": "Has a 10% chance to poison the target."
+            },
+            {
+              "id": "shadowball",
+              "displayName": "Shadow Ball",
+              "type": "ghost",
+              "category": "Special",
+              "power": 80,
+              "effect": "Has a 20% chance to lower the target's Special Defense by 1 stage."
+            },
+            {
+              "id": "willowisp",
+              "displayName": "Will-O-Wisp",
+              "type": "fire",
+              "category": "Status",
+              "power": null,
+              "effect": "Burns the target."
+            },
+            {
+              "id": "hex",
+              "displayName": "Hex",
+              "type": "ghost",
+              "category": "Special",
+              "power": 65,
+              "effect": "Power doubles if the target has a non-volatile status condition."
+            }
+          ]
+        },
+        "responsibilityIds": [],
+        "fit": {
+          "weakTo": [
+            "ground",
+            "psychic",
+            "ghost",
+            "dark"
+          ],
+          "resistsTeamThreats": [
+            "poison",
+            "bug",
+            "fairy"
+          ],
+          "amplifiesTeamThreats": [],
+          "addsUnansweredWeaknesses": [],
+          "coversTypes": [
+            "normal"
+          ],
+          "roleContributions": [
+            "supporter"
+          ],
+          "roleRedundancies": [
+            "special-attacker"
+          ],
+          "conceptSynergies": [],
+          "conflicts": []
+        },
+        "megaEvolution": {
+          "pokemonId": "gengar-mega",
+          "displayName": "Gengar Mega",
+          "types": [
+            "ghost",
+            "poison"
+          ],
+          "typeDisplayNames": [
+            "Ghost",
+            "Poison"
+          ],
+          "ability": {
+            "id": "shadowtag",
+            "displayName": "Shadow Tag",
+            "effect": "Prevents opposing Pokemon from choosing to switch out, unless they are holding a Shed Shell, are a Ghost type, or also have this Ability."
+          },
+          "baseStats": {
+            "hp": 60,
+            "attack": 65,
+            "defense": 80,
+            "specialAttack": 170,
+            "specialDefense": 95,
+            "speed": 130
+          }
+        },
+        "usageOptions": {
+          "sourcePokemonId": "gengar",
+          "sourceMonth": "2026-12",
+          "sourceDate": "2026-12-27",
+          "season": "M9",
+          "alternativeMoves": [
+            {
+              "id": "icywind",
+              "displayName": "Icy Wind",
+              "type": "ice",
+              "category": "Special",
+              "power": 55,
+              "usagePercent": 29.5,
+              "effect": "Has a 100% chance to lower the target's Speed by 1 stage."
+            }
+          ],
+          "items": [],
+          "natures": [],
+          "statPointSpreads": []
+        }
+      },
+      {
+        "pokemonId": "archaludon",
+        "displayName": "Archaludon",
+        "target": {
+          "mode": "addition",
+          "slotIndex": 5,
+          "currentPokemonId": null,
+          "currentDisplayName": null,
+          "currentRoleIds": [],
+          "currentSetterConceptIds": [],
+          "currentAceConceptIds": [],
+          "currentResponsibilityIds": [],
+          "currentSupportElements": [],
+          "megaOptionPokemonId": null,
+          "allySupportLinks": []
+        },
+        "types": [
+          "steel",
+          "dragon"
+        ],
+        "typeDisplayNames": [
+          "Steel",
+          "Dragon"
+        ],
+        "abilities": [
+          {
+            "id": "stamina",
+            "displayName": "Stamina",
+            "effect": "This Pokemon's Defense is raised by 1 stage after it is damaged by a move."
+          },
+          {
+            "id": "stalwart",
+            "displayName": "Stalwart",
+            "effect": "This Pokemon's moves ignore substitutes and cannot be redirected to a different target by any effect."
+          },
+          {
+            "id": "sturdy",
+            "displayName": "Sturdy",
+            "effect": "If this Pokemon is at full HP, it survives one hit with at least 1 HP. OHKO moves fail when used against this Pokemon."
+          }
+        ],
+        "baseStats": {
+          "hp": 90,
+          "attack": 105,
+          "defense": 130,
+          "specialAttack": 125,
+          "specialDefense": 65,
+          "speed": 85
+        },
+        "speedTier": "mid",
+        "requiresMegaStone": false,
+        "usageRank": 6,
+        "commonSet": {
+          "ability": "Stamina",
+          "item": "Choice Specs",
+          "nature": "modest",
+          "moves": [
+            {
+              "id": "dracometeor",
+              "displayName": "Draco Meteor",
+              "type": "dragon",
+              "category": "Special",
+              "power": 130,
+              "effect": "Lowers the user's Special Attack by 2 stages."
+            },
+            {
+              "id": "flashcannon",
+              "displayName": "Flash Cannon",
+              "type": "steel",
+              "category": "Special",
+              "power": 80,
+              "effect": "Has a 10% chance to lower the target's Special Defense by 1 stage."
+            },
+            {
+              "id": "thunderbolt",
+              "displayName": "Thunderbolt",
+              "type": "electric",
+              "category": "Special",
+              "power": 90,
+              "effect": "Has a 10% chance to paralyze the target."
+            },
+            {
+              "id": "stealthrock",
+              "displayName": "Stealth Rock",
+              "type": "rock",
+              "category": "Status",
+              "power": null,
+              "effect": "Sets up a hazard on the opposing side of the field, damaging each opposing Pokemon that switches in. Fails if the effect is already active on the opposing side. Foes lose 1/32, 1/16, 1/8, 1/4, or 1/2 of their maximum HP, rounded down, based on their weakness to the Rock type; 0.25×, 0.5×, neutral, 2×, or 4×, respectively. Can be removed from the opposing side if any Pokemon uses Tidy Up, or if any opposing Pokemon uses Mortal Spin, Rapid Spin, or Defog successfully, or is hit by Defog."
+            }
+          ]
+        },
+        "responsibilityIds": [],
+        "fit": {
+          "weakTo": [
+            "fighting",
+            "ground"
+          ],
+          "resistsTeamThreats": [
+            "poison",
+            "flying",
+            "bug"
+          ],
+          "amplifiesTeamThreats": [],
+          "addsUnansweredWeaknesses": [],
+          "coversTypes": [
+            "normal"
+          ],
+          "roleContributions": [],
+          "roleRedundancies": [
+            "special-attacker"
+          ],
+          "conceptSynergies": [],
+          "conflicts": []
+        },
+        "megaEvolution": null,
+        "usageOptions": {
+          "sourcePokemonId": "archaludon",
+          "sourceMonth": "2026-12",
+          "sourceDate": "2026-12-27",
+          "season": "M9",
+          "alternativeMoves": [
+            {
+              "id": "aurasphere",
+              "displayName": "Aura Sphere",
+              "type": "fighting",
+              "category": "Special",
+              "power": 80,
+              "usagePercent": 28.7,
+              "effect": "This move does not check accuracy."
+            }
+          ],
+          "items": [
+            {
+              "id": "sitrusberry",
+              "displayName": "sitrus-berry",
+              "usagePercent": 19.1,
+              "effect": "Restores 1/4 max HP when at 1/2 max HP or less. Single use."
+            },
+            {
+              "id": "leftovers",
+              "displayName": "leftovers",
+              "usagePercent": 10.9,
+              "effect": "At the end of every turn, holder restores 1/16 of its max HP."
+            }
+          ],
+          "natures": [],
+          "statPointSpreads": []
+        }
+      },
+      {
+        "pokemonId": "cinderace",
+        "displayName": "Cinderace",
+        "target": {
+          "mode": "addition",
+          "slotIndex": 5,
+          "currentPokemonId": null,
+          "currentDisplayName": null,
+          "currentRoleIds": [],
+          "currentSetterConceptIds": [],
+          "currentAceConceptIds": [],
+          "currentResponsibilityIds": [],
+          "currentSupportElements": [],
+          "megaOptionPokemonId": null,
+          "allySupportLinks": []
+        },
+        "types": [
+          "fire"
+        ],
+        "typeDisplayNames": [
+          "Fire"
+        ],
+        "abilities": [
+          {
+            "id": "libero",
+            "displayName": "Libero",
+            "effect": "This Pokemon's type changes to match the type of the move it is about to use. This effect comes after all effects that change a move's type. This effect can only happen once per switch-in, and only if this Pokemon is not Terastallized."
+          },
+          {
+            "id": "blaze",
+            "displayName": "Blaze",
+            "effect": "When this Pokemon has 1/3 or less of its maximum HP, rounded down, its offensive stat is multiplied by 1.5 while using a Fire-type attack."
+          }
+        ],
+        "baseStats": {
+          "hp": 80,
+          "attack": 116,
+          "defense": 75,
+          "specialAttack": 65,
+          "specialDefense": 75,
+          "speed": 119
+        },
+        "speedTier": "fast",
+        "requiresMegaStone": false,
+        "usageRank": 25,
+        "commonSet": {
+          "ability": "Libero",
+          "item": "Wide Lens",
+          "nature": "jolly",
+          "moves": [
+            {
+              "id": "pyroball",
+              "displayName": "Pyro Ball",
+              "type": "fire",
+              "category": "Physical",
+              "power": 120,
+              "effect": "Has a 10% chance to burn the target."
+            },
+            {
+              "id": "highjumpkick",
+              "displayName": "High Jump Kick",
+              "type": "fighting",
+              "category": "Physical",
+              "power": 130,
+              "effect": "If this attack is not successful, the user loses half of its maximum HP, rounded down, as crash damage. Pokemon with the Magic Guard Ability are unaffected by crash damage."
+            },
+            {
+              "id": "gunkshot",
+              "displayName": "Gunk Shot",
+              "type": "poison",
+              "category": "Physical",
+              "power": 120,
+              "effect": "Has a 30% chance to poison the target."
+            },
+            {
+              "id": "suckerpunch",
+              "displayName": "Sucker Punch",
+              "type": "dark",
+              "category": "Physical",
+              "power": 70,
+              "effect": "Fails if the target did not select a physical attack, special attack, or Me First for use this turn, or if the target moves before the user."
+            }
+          ]
+        },
+        "responsibilityIds": [],
+        "fit": {
+          "weakTo": [
+            "water",
+            "ground",
+            "rock"
+          ],
+          "resistsTeamThreats": [
+            "ice",
+            "bug",
+            "fairy"
+          ],
+          "amplifiesTeamThreats": [],
+          "addsUnansweredWeaknesses": [],
+          "coversTypes": [
+            "normal"
+          ],
+          "roleContributions": [],
+          "roleRedundancies": [
+            "physical-attacker"
+          ],
+          "conceptSynergies": [],
+          "conflicts": []
+        },
+        "megaEvolution": null
+      },
+      {
+        "pokemonId": "basculegion-male",
+        "displayName": "Basculegion Male",
+        "target": {
+          "mode": "addition",
+          "slotIndex": 5,
+          "currentPokemonId": null,
+          "currentDisplayName": null,
+          "currentRoleIds": [],
+          "currentSetterConceptIds": [],
+          "currentAceConceptIds": [],
+          "currentResponsibilityIds": [],
+          "currentSupportElements": [],
+          "megaOptionPokemonId": null,
+          "allySupportLinks": []
+        },
+        "types": [
+          "water",
+          "ghost"
+        ],
+        "typeDisplayNames": [
+          "Water",
+          "Ghost"
+        ],
+        "abilities": [
+          {
+            "id": "adaptability",
+            "displayName": "Adaptability",
+            "effect": "This Pokemon's moves that match one of its types have a same-type attack bonus (STAB) of 2 instead of 1.5."
+          },
+          {
+            "id": "moldbreaker",
+            "displayName": "Mold Breaker",
+            "effect": "This Pokemon's moves and their effects ignore certain Abilities of other Pokemon. The Abilities that can be negated are Armor Tail, Aroma Veil, Aura Break, Battle Armor, Big Pecks, Bulletproof, Clear Body, Contrary, Damp, Dazzling, Disguise, Dry Skin, Earth Eater, Filter, Flash Fire, Flower Gift, Flower Veil, Fluffy..."
+          },
+          {
+            "id": "swiftswim",
+            "displayName": "Swift Swim",
+            "effect": "If Rain is active, this Pokemon's Speed is doubled. This effect is prevented if this Pokemon is holding a Utility Umbrella."
+          }
+        ],
+        "baseStats": {
+          "hp": 120,
+          "attack": 112,
+          "defense": 65,
+          "specialAttack": 80,
+          "specialDefense": 75,
+          "speed": 78
+        },
+        "speedTier": "mid",
+        "requiresMegaStone": false,
+        "usageRank": 15,
+        "commonSet": {
+          "ability": "Adaptability",
+          "item": "Choice Scarf",
+          "nature": "adamant",
+          "moves": [
+            {
+              "id": "lastrespects",
+              "displayName": "Last Respects",
+              "type": "ghost",
+              "category": "Physical",
+              "power": 50,
+              "effect": "Power is equal to 50+(X × 50), where X is the total number of times any Pokemon has fainted on the user's side, and X cannot be greater than 100."
+            },
+            {
+              "id": "wavecrash",
+              "displayName": "Wave Crash",
+              "type": "water",
+              "category": "Physical",
+              "power": 120,
+              "effect": "If the target lost HP, the user takes recoil damage equal to 33% the HP lost by the target, rounded half up, but not less than 1 HP."
+            },
+            {
+              "id": "aquajet",
+              "displayName": "Aqua Jet",
+              "type": "water",
+              "category": "Physical",
+              "power": 40
+            },
+            {
+              "id": "flipturn",
+              "displayName": "Flip Turn",
+              "type": "water",
+              "category": "Physical",
+              "power": 60,
+              "effect": "If this move is successful and the user has not fainted, the user switches out even if it is trapped and is replaced immediately by a selected party member. The user does not switch out if there are no unfainted party members, or if the target switched out using an Eject Button or through the effect of the Emergency Exit or Wimp Out Abilities."
+            }
+          ]
+        },
+        "responsibilityIds": [
+          "pivoting"
+        ],
+        "fit": {
+          "weakTo": [
+            "electric",
+            "grass",
+            "ghost",
+            "dark"
+          ],
+          "resistsTeamThreats": [
+            "ice",
+            "poison",
+            "bug"
+          ],
+          "amplifiesTeamThreats": [],
+          "addsUnansweredWeaknesses": [],
+          "coversTypes": [],
+          "roleContributions": [],
+          "roleRedundancies": [
+            "physical-attacker"
+          ],
+          "conceptSynergies": [],
+          "conflicts": []
+        },
+        "megaEvolution": null,
+        "usageOptions": {
+          "sourcePokemonId": "basculegion",
+          "sourceMonth": "2026-12",
+          "sourceDate": "2026-12-27",
+          "season": "M9",
+          "alternativeMoves": [],
+          "items": [
+            {
+              "id": "choiceband",
+              "displayName": "choice-band",
+              "usagePercent": 10.8,
+              "effect": "Holder's Attack is 1.5×, but it can only select the first move it executes."
+            },
+            {
+              "id": "spelltag",
+              "displayName": "spell-tag",
+              "usagePercent": 9,
+              "effect": "Holder's Ghost-type attacks have 1.2× power."
+            }
+          ],
+          "natures": [],
+          "statPointSpreads": []
+        }
+      },
+      {
+        "pokemonId": "mimikyu-disguised",
+        "displayName": "Mimikyu Disguised",
+        "target": {
+          "mode": "addition",
+          "slotIndex": 5,
+          "currentPokemonId": null,
+          "currentDisplayName": null,
+          "currentRoleIds": [],
+          "currentSetterConceptIds": [],
+          "currentAceConceptIds": [],
+          "currentResponsibilityIds": [],
+          "currentSupportElements": [],
+          "megaOptionPokemonId": null,
+          "allySupportLinks": []
+        },
+        "types": [
+          "ghost",
+          "fairy"
+        ],
+        "typeDisplayNames": [
+          "Ghost",
+          "Fairy"
+        ],
+        "abilities": [
+          {
+            "id": "disguise",
+            "displayName": "Disguise",
+            "effect": "If this Pokemon is a Mimikyu, the first hit it takes in battle deals 0 neutral damage. Its disguise is then broken, it changes to Busted Form, and it loses 1/8 of its max HP. Confusion damage also breaks the disguise."
+          }
+        ],
+        "baseStats": {
+          "hp": 55,
+          "attack": 90,
+          "defense": 80,
+          "specialAttack": 50,
+          "specialDefense": 105,
+          "speed": 96
+        },
+        "speedTier": "mid",
+        "requiresMegaStone": false,
+        "usageRank": 11,
+        "commonSet": {
+          "ability": "Disguise",
+          "item": "Life Orb",
+          "nature": "adamant",
+          "moves": [
+            {
+              "id": "playrough",
+              "displayName": "Play Rough",
+              "type": "fairy",
+              "category": "Physical",
+              "power": 90,
+              "effect": "Has a 10% chance to lower the target's Attack by 1 stage."
+            },
+            {
+              "id": "shadowsneak",
+              "displayName": "Shadow Sneak",
+              "type": "ghost",
+              "category": "Physical",
+              "power": 40
+            },
+            {
+              "id": "swordsdance",
+              "displayName": "Swords Dance",
+              "type": "normal",
+              "category": "Status",
+              "power": null,
+              "effect": "Raises the user's Attack by 2 stages."
+            },
+            {
+              "id": "shadowclaw",
+              "displayName": "Shadow Claw",
+              "type": "ghost",
+              "category": "Physical",
+              "power": 70,
+              "effect": "Has a higher chance for a critical hit."
+            }
+          ]
+        },
+        "responsibilityIds": [],
+        "fit": {
+          "weakTo": [
+            "ghost",
+            "steel"
+          ],
+          "resistsTeamThreats": [
+            "bug",
+            "dragon"
+          ],
+          "amplifiesTeamThreats": [],
+          "addsUnansweredWeaknesses": [],
+          "coversTypes": [
+            "normal"
+          ],
+          "roleContributions": [
+            "supporter"
+          ],
+          "roleRedundancies": [
+            "physical-attacker"
+          ],
+          "conceptSynergies": [],
+          "conflicts": []
+        },
+        "megaEvolution": null,
+        "usageOptions": {
+          "sourcePokemonId": "mimikyu",
+          "sourceMonth": "2026-12",
+          "sourceDate": "2026-12-27",
+          "season": "M9",
+          "alternativeMoves": [
+            {
+              "id": "trickroom",
+              "displayName": "Trick Room",
+              "type": "psychic",
+              "category": "Status",
+              "power": null,
+              "usagePercent": 9.4,
+              "effect": "For 5 turns, the Speed of every Pokemon is recalculated for the purposes of determining turn order. During the effect, each Pokemon's Speed is considered to be (10000 - its normal Speed), and if this value is greater than 8191, 8192 is subtracted from it. If this move is used during the effect, the effect ends."
+            },
+            {
+              "id": "drainpunch",
+              "displayName": "Drain Punch",
+              "type": "fighting",
+              "category": "Physical",
+              "power": 75,
+              "usagePercent": 9.3,
+              "effect": "The user recovers 1/2 the HP lost by the target, rounded half up. If Big Root is held by the user, the HP recovered is 1.3× normal, rounded half down."
+            }
+          ],
+          "items": [],
+          "natures": [],
+          "statPointSpreads": []
+        }
+      },
+      {
+        "pokemonId": "charizard",
+        "displayName": "Charizard",
+        "target": {
+          "mode": "addition",
+          "slotIndex": 5,
+          "currentPokemonId": null,
+          "currentDisplayName": null,
+          "currentRoleIds": [],
+          "currentSetterConceptIds": [],
+          "currentAceConceptIds": [],
+          "currentResponsibilityIds": [],
+          "currentSupportElements": [],
+          "megaOptionPokemonId": null,
+          "allySupportLinks": []
+        },
+        "types": [
+          "fire",
+          "flying"
+        ],
+        "typeDisplayNames": [
+          "Fire",
+          "Flying"
+        ],
+        "abilities": [
+          {
+            "id": "blaze",
+            "displayName": "Blaze",
+            "effect": "When this Pokemon has 1/3 or less of its maximum HP, rounded down, its offensive stat is multiplied by 1.5 while using a Fire-type attack."
+          },
+          {
+            "id": "solarpower",
+            "displayName": "Solar Power",
+            "effect": "If Sun is active, this Pokemon's Special Attack is multiplied by 1.5 and it loses 1/8 of its maximum HP, rounded down, at the end of each turn. These effects are prevented if the Pokemon is holding a Utility Umbrella."
+          }
+        ],
+        "baseStats": {
+          "hp": 78,
+          "attack": 84,
+          "defense": 78,
+          "specialAttack": 109,
+          "specialDefense": 85,
+          "speed": 100
+        },
+        "speedTier": "fast",
+        "requiresMegaStone": false,
+        "usageRank": 16,
+        "commonSet": {
+          "ability": "Blaze",
+          "item": "Charizardite Y",
+          "nature": "modest",
+          "moves": [
+            {
+              "id": "solarbeam",
+              "displayName": "Solar Beam",
+              "type": "grass",
+              "category": "Special",
+              "power": 120,
+              "effect": "This attack charges on the first turn and executes on the second. Power is halved if the weather is Heavy Rain, Rain, Sandstorm, or Snow and the user is not holding Utility Umbrella. If the user is holding a Power Herb or the weather is Intense Sun or Sun, the move completes in one turn. If the user is holding Utility Umbrella and the weather is Intense Sun or Sun, the move still requires a turn to charge."
+            },
+            {
+              "id": "flamethrower",
+              "displayName": "Flamethrower",
+              "type": "fire",
+              "category": "Special",
+              "power": 90,
+              "effect": "Has a 10% chance to burn the target."
+            },
+            {
+              "id": "flareblitz",
+              "displayName": "Flare Blitz",
+              "type": "fire",
+              "category": "Physical",
+              "power": 120,
+              "effect": "Has a 10% chance to burn the target. If the target lost HP, the user takes recoil damage equal to 33% the HP lost by the target, rounded half up, but not less than 1 HP."
+            },
+            {
+              "id": "roost",
+              "displayName": "Roost",
+              "type": "flying",
+              "category": "Status",
+              "power": null,
+              "effect": "The user restores 1/2 of its maximum HP, rounded half up. If the user is not Terastallized, until the end of the turn Flying-type users lose their Flying type and pure Flying-type users become Normal type. Does nothing if the user's HP is full."
+            }
+          ]
+        },
+        "responsibilityIds": [],
+        "fit": {
+          "weakTo": [
+            "water",
+            "electric",
+            "rock"
+          ],
+          "resistsTeamThreats": [
+            "bug",
+            "fairy"
+          ],
+          "amplifiesTeamThreats": [],
+          "addsUnansweredWeaknesses": [],
+          "coversTypes": [
+            "normal"
+          ],
+          "roleContributions": [],
+          "roleRedundancies": [
+            "special-attacker"
+          ],
+          "conceptSynergies": [],
+          "conflicts": []
+        },
+        "megaEvolution": {
+          "pokemonId": "charizard-mega-y",
+          "displayName": "Charizard Mega Y",
+          "types": [
+            "fire",
+            "flying"
+          ],
+          "typeDisplayNames": [
+            "Fire",
+            "Flying"
+          ],
+          "ability": {
+            "id": "drought",
+            "displayName": "Drought",
+            "effect": "On switch-in, this Pokemon summons Sun."
+          },
+          "baseStats": {
+            "hp": 78,
+            "attack": 104,
+            "defense": 78,
+            "specialAttack": 159,
+            "specialDefense": 115,
+            "speed": 100
+          }
+        }
+      },
+      {
+        "pokemonId": "gliscor",
+        "displayName": "Gliscor",
+        "target": {
+          "mode": "addition",
+          "slotIndex": 5,
+          "currentPokemonId": null,
+          "currentDisplayName": null,
+          "currentRoleIds": [],
+          "currentSetterConceptIds": [],
+          "currentAceConceptIds": [],
+          "currentResponsibilityIds": [],
+          "currentSupportElements": [],
+          "megaOptionPokemonId": null,
+          "allySupportLinks": []
+        },
+        "types": [
+          "ground",
+          "flying"
+        ],
+        "typeDisplayNames": [
+          "Ground",
+          "Flying"
+        ],
+        "abilities": [
+          {
+            "id": "poisonheal",
+            "displayName": "Poison Heal",
+            "effect": "If this Pokemon is poisoned, it restores 1/8 of its maximum HP, rounded down, at the end of each turn instead of losing HP."
+          },
+          {
+            "id": "hypercutter",
+            "displayName": "Hyper Cutter",
+            "effect": "Prevents other Pokemon from lowering this Pokemon's Attack stat stage."
+          },
+          {
+            "id": "sandveil",
+            "displayName": "Sand Veil",
+            "effect": "If Sandstorm is active, the accuracy of moves used against this Pokemon is multiplied by 0.8. This Pokemon takes no damage from Sandstorm."
+          }
+        ],
+        "baseStats": {
+          "hp": 75,
+          "attack": 95,
+          "defense": 125,
+          "specialAttack": 45,
+          "specialDefense": 75,
+          "speed": 95
+        },
+        "speedTier": "mid",
+        "requiresMegaStone": false,
+        "usageRank": 21,
+        "commonSet": {
+          "ability": "Poison Heal",
+          "item": "Toxic Orb",
+          "nature": "impish",
+          "moves": [
+            {
+              "id": "earthquake",
+              "displayName": "Earthquake",
+              "type": "ground",
+              "category": "Physical",
+              "power": 100,
+              "effect": "Damage doubles if the target is using Dig."
+            },
+            {
+              "id": "protect",
+              "displayName": "Protect",
+              "type": "normal",
+              "category": "Status",
+              "power": null,
+              "effect": "The user is protected from most attacks made by other Pokemon during this turn. This move has a 1/X chance of being successful, where X starts at 1 and triples each time this move is successfully used. Fails if the user moves last this turn."
+            },
+            {
+              "id": "toxic",
+              "displayName": "Toxic",
+              "type": "poison",
+              "category": "Status",
+              "power": null,
+              "effect": "Badly poisons the target. If a Poison-type Pokemon uses this move, the target cannot avoid the attack, even if the target is in the middle of a two-turn move."
+            },
+            {
+              "id": "substitute",
+              "displayName": "Substitute",
+              "type": "normal",
+              "category": "Status",
+              "power": null,
+              "effect": "The user takes 1/4 of its maximum HP, rounded down, and puts it into a substitute to take its place in battle. The substitute is removed once enough damage is inflicted on it, if the user switches out or faints, or if any Pokemon uses Tidy Up. Baton Pass can be used to transfer the substitute to an ally, and the substitute will keep its remaining HP. Until the substitute is broken, it receives damage from all attacks made by other Pokemon and shields the user from status effects and stat stag..."
+            }
+          ]
+        },
+        "responsibilityIds": [],
+        "fit": {
+          "weakTo": [
+            "water",
+            "ice"
+          ],
+          "resistsTeamThreats": [
+            "poison",
+            "bug"
+          ],
+          "amplifiesTeamThreats": [
+            "ice"
+          ],
+          "addsUnansweredWeaknesses": [],
+          "coversTypes": [
+            "normal"
+          ],
+          "roleContributions": [],
+          "roleRedundancies": [
+            "physical-attacker"
+          ],
+          "conceptSynergies": [],
+          "conflicts": []
+        },
+        "megaEvolution": null
+      },
+      {
+        "pokemonId": "regieleki",
+        "displayName": "Regieleki",
+        "target": {
+          "mode": "addition",
+          "slotIndex": 5,
+          "currentPokemonId": null,
+          "currentDisplayName": null,
+          "currentRoleIds": [],
+          "currentSetterConceptIds": [],
+          "currentAceConceptIds": [],
+          "currentResponsibilityIds": [],
+          "currentSupportElements": [],
+          "megaOptionPokemonId": null,
+          "allySupportLinks": []
+        },
+        "types": [
+          "electric"
+        ],
+        "typeDisplayNames": [
+          "Electric"
+        ],
+        "abilities": [
+          {
+            "id": "transistor",
+            "displayName": "Transistor",
+            "effect": "This Pokemon's offensive stat is multiplied by 1.3 while using an Electric-type attack."
+          }
+        ],
+        "baseStats": {
+          "hp": 80,
+          "attack": 100,
+          "defense": 50,
+          "specialAttack": 100,
+          "specialDefense": 50,
+          "speed": 200
+        },
+        "speedTier": "very-fast",
+        "requiresMegaStone": false,
+        "usageRank": 23,
+        "commonSet": {
+          "ability": "Transistor",
+          "item": "Choice Specs",
+          "nature": "modest",
+          "moves": [
+            {
+              "id": "voltswitch",
+              "displayName": "Volt Switch",
+              "type": "electric",
+              "category": "Special",
+              "power": 70,
+              "effect": "If this move is successful and the user has not fainted, the user switches out even if it is trapped and is replaced immediately by a selected party member. The user does not switch out if there are no unfainted party members, or if the target switched out using an Eject Button or through the effect of the Emergency Exit or Wimp Out Abilities."
+            },
+            {
+              "id": "thunderbolt",
+              "displayName": "Thunderbolt",
+              "type": "electric",
+              "category": "Special",
+              "power": 90,
+              "effect": "Has a 10% chance to paralyze the target."
+            },
+            {
+              "id": "reflect",
+              "displayName": "Reflect",
+              "type": "psychic",
+              "category": "Status",
+              "power": null,
+              "effect": "For 5 turns, the user and its party members take 0.5× damage from physical attacks, or 0.66× damage if in a Double Battle. Damage is not reduced further with Aurora Veil. Critical hits ignore this effect. It is removed from the user's side if the user or an ally is successfully hit by Brick Break, Psychic Fangs, or Defog. Lasts for 8 turns if the user is holding Light Clay. Fails if the effect is already active on the user's side."
+            },
+            {
+              "id": "lightscreen",
+              "displayName": "Light Screen",
+              "type": "psychic",
+              "category": "Status",
+              "power": null,
+              "effect": "For 5 turns, the user and its party members take 0.5× damage from special attacks, or 0.66× damage if in a Double Battle. Damage is not reduced further with Aurora Veil. Critical hits ignore this effect. It is removed from the user's side if the user or an ally is successfully hit by Brick Break, Psychic Fangs, or Defog. Lasts for 8 turns if the user is holding Light Clay. Fails if the effect is already active on the user's side."
+            }
+          ]
+        },
+        "responsibilityIds": [
+          "pivoting"
+        ],
+        "fit": {
+          "weakTo": [
+            "ground"
+          ],
+          "resistsTeamThreats": [
+            "flying"
+          ],
+          "amplifiesTeamThreats": [],
+          "addsUnansweredWeaknesses": [],
+          "coversTypes": [],
+          "roleContributions": [
+            "supporter"
+          ],
+          "roleRedundancies": [
+            "physical-attacker",
+            "special-attacker"
+          ],
+          "conceptSynergies": [],
+          "conflicts": []
+        },
+        "megaEvolution": null,
+        "usageOptions": {
+          "sourcePokemonId": "regieleki",
+          "sourceMonth": "2026-12",
+          "sourceDate": "2026-12-27",
+          "season": "M9",
+          "alternativeMoves": [],
+          "items": [
+            {
+              "id": "lightclay",
+              "displayName": "light-clay",
+              "usagePercent": 31.2,
+              "effect": "Holder's use of Aurora Veil, Light Screen, or Reflect lasts 8 turns instead of 5."
+            },
+            {
+              "id": "lifeorb",
+              "displayName": "life-orb",
+              "usagePercent": 8.9,
+              "effect": "Holder's attacks do 1.3× damage, and it loses 1/10 its max HP after the attack."
+            }
+          ],
+          "natures": [],
+          "statPointSpreads": []
+        }
+      },
+      {
+        "pokemonId": "dondozo",
+        "displayName": "Dondozo",
+        "target": {
+          "mode": "addition",
+          "slotIndex": 5,
+          "currentPokemonId": null,
+          "currentDisplayName": null,
+          "currentRoleIds": [],
+          "currentSetterConceptIds": [],
+          "currentAceConceptIds": [],
+          "currentResponsibilityIds": [],
+          "currentSupportElements": [],
+          "megaOptionPokemonId": null,
+          "allySupportLinks": []
+        },
+        "types": [
+          "water"
+        ],
+        "typeDisplayNames": [
+          "Water"
+        ],
+        "abilities": [
+          {
+            "id": "unaware",
+            "displayName": "Unaware",
+            "effect": "This Pokemon ignores other Pokemon's Attack, Special Attack, and accuracy stat stages when taking damage, and ignores other Pokemon's Defense, Special Defense, and evasiveness stat stages when dealing damage."
+          },
+          {
+            "id": "oblivious",
+            "displayName": "Oblivious",
+            "effect": "This Pokemon cannot be infatuated or taunted. Gaining this Ability while infatuated or taunted cures it. This Pokemon is immune to the effect of the Intimidate Ability."
+          },
+          {
+            "id": "waterveil",
+            "displayName": "Water Veil",
+            "effect": "This Pokemon cannot be burned. Gaining this Ability while burned cures it."
+          }
+        ],
+        "baseStats": {
+          "hp": 150,
+          "attack": 100,
+          "defense": 115,
+          "specialAttack": 65,
+          "specialDefense": 65,
+          "speed": 35
+        },
+        "speedTier": "very-slow",
+        "requiresMegaStone": false,
+        "usageRank": 27,
+        "commonSet": {
+          "ability": "Unaware",
+          "item": "Leftovers",
+          "nature": "impish",
+          "moves": [
+            {
+              "id": "rest",
+              "displayName": "Rest",
+              "type": "psychic",
+              "category": "Status",
+              "power": null,
+              "effect": "The user falls asleep for the next two turns and restores all of its HP, curing itself of any non-volatile status condition in the process. Fails if the user has full HP, is already asleep, or if another effect is preventing sleep."
+            },
+            {
+              "id": "curse",
+              "displayName": "Curse",
+              "type": "ghost",
+              "category": "Status",
+              "power": null,
+              "effect": "If the user is not a Ghost type, lowers the user's Speed by 1 stage and raises the user's Attack and Defense by 1 stage. If the user is a Ghost type, the user loses 1/2 of its maximum HP, rounded down and even if it would cause fainting, in exchange for the target losing 1/4 of its maximum HP, rounded down, at the end of each turn while it is active. If the target uses Baton Pass, the replacement will continue to be affected. Fails if there is no target or if the target is already affected."
+            },
+            {
+              "id": "wavecrash",
+              "displayName": "Wave Crash",
+              "type": "water",
+              "category": "Physical",
+              "power": 120,
+              "effect": "If the target lost HP, the user takes recoil damage equal to 33% the HP lost by the target, rounded half up, but not less than 1 HP."
+            },
+            {
+              "id": "avalanche",
+              "displayName": "Avalanche",
+              "type": "ice",
+              "category": "Physical",
+              "power": 60,
+              "effect": "Power doubles if the user was hit by the target this turn."
+            }
+          ]
+        },
+        "responsibilityIds": [],
+        "fit": {
+          "weakTo": [
+            "electric",
+            "grass"
+          ],
+          "resistsTeamThreats": [
+            "ice"
+          ],
+          "amplifiesTeamThreats": [],
+          "addsUnansweredWeaknesses": [],
+          "coversTypes": [
+            "normal"
+          ],
+          "roleContributions": [],
+          "roleRedundancies": [
+            "physical-attacker"
+          ],
+          "conceptSynergies": [],
+          "conflicts": []
+        },
+        "megaEvolution": null,
+        "usageOptions": {
+          "sourcePokemonId": "dondozo",
+          "sourceMonth": "2026-12",
+          "sourceDate": "2026-12-27",
+          "season": "M9",
+          "alternativeMoves": [
+            {
+              "id": "bodypress",
+              "displayName": "Body Press",
+              "type": "fighting",
+              "category": "Physical",
+              "power": 80,
+              "usagePercent": 9.3,
+              "effect": "Damage is calculated using the user's Defense stat as its Attack, including stat stage changes. Other effects that modify the Attack stat are used as normal."
+            }
+          ],
+          "items": [],
+          "natures": [],
+          "statPointSpreads": []
+        }
+      },
+      {
+        "pokemonId": "gyarados",
+        "displayName": "Gyarados",
+        "target": {
+          "mode": "addition",
+          "slotIndex": 5,
+          "currentPokemonId": null,
+          "currentDisplayName": null,
+          "currentRoleIds": [],
+          "currentSetterConceptIds": [],
+          "currentAceConceptIds": [],
+          "currentResponsibilityIds": [],
+          "currentSupportElements": [],
+          "megaOptionPokemonId": null,
+          "allySupportLinks": []
+        },
+        "types": [
+          "water",
+          "flying"
+        ],
+        "typeDisplayNames": [
+          "Water",
+          "Flying"
+        ],
+        "abilities": [
+          {
+            "id": "intimidate",
+            "displayName": "Intimidate",
+            "effect": "On switch-in, this Pokemon lowers the Attack of opposing Pokemon by 1 stage. Pokemon with the Inner Focus, Oblivious, Own Tempo, or Scrappy Abilities and Pokemon behind a substitute are immune."
+          },
+          {
+            "id": "moxie",
+            "displayName": "Moxie",
+            "effect": "This Pokemon's Attack is raised by 1 stage if it attacks and knocks out another Pokemon."
+          }
+        ],
+        "baseStats": {
+          "hp": 95,
+          "attack": 125,
+          "defense": 79,
+          "specialAttack": 60,
+          "specialDefense": 100,
+          "speed": 81
+        },
+        "speedTier": "mid",
+        "requiresMegaStone": false,
+        "usageRank": 22,
+        "commonSet": {
+          "ability": "Intimidate",
+          "item": "Gyaradosite",
+          "nature": "adamant",
+          "moves": [
+            {
+              "id": "powerwhip",
+              "displayName": "Power Whip",
+              "type": "grass",
+              "category": "Physical",
+              "power": 120
+            },
+            {
+              "id": "earthquake",
+              "displayName": "Earthquake",
+              "type": "ground",
+              "category": "Physical",
+              "power": 100,
+              "effect": "Damage doubles if the target is using Dig."
+            },
+            {
+              "id": "waterfall",
+              "displayName": "Waterfall",
+              "type": "water",
+              "category": "Physical",
+              "power": 80,
+              "effect": "Has a 20% chance to make the target flinch."
+            },
+            {
+              "id": "dragondance",
+              "displayName": "Dragon Dance",
+              "type": "dragon",
+              "category": "Status",
+              "power": null,
+              "effect": "Raises the user's Attack and Speed by 1 stage."
+            }
+          ]
+        },
+        "responsibilityIds": [
+          "opponent-offense-control"
+        ],
+        "fit": {
+          "weakTo": [
+            "electric",
+            "rock"
+          ],
+          "resistsTeamThreats": [
+            "bug"
+          ],
+          "amplifiesTeamThreats": [],
+          "addsUnansweredWeaknesses": [],
+          "coversTypes": [],
+          "roleContributions": [],
+          "roleRedundancies": [
+            "physical-attacker"
+          ],
+          "conceptSynergies": [],
+          "conflicts": []
+        },
+        "megaEvolution": {
+          "pokemonId": "gyarados-mega",
+          "displayName": "Gyarados Mega",
+          "types": [
+            "water",
+            "dark"
+          ],
+          "typeDisplayNames": [
+            "Water",
+            "Dark"
+          ],
+          "ability": {
+            "id": "moldbreaker",
+            "displayName": "Mold Breaker",
+            "effect": "This Pokemon's moves and their effects ignore certain Abilities of other Pokemon. The Abilities that can be negated are Armor Tail, Aroma Veil, Aura Break, Battle Armor, Big Pecks, Bulletproof, Clear Body, Contrary, Damp, Dazzling, Disguise, Dry Skin, Earth Eater, Filter, Flash Fire, Flower Gift, Flower Veil, Fluffy, Friend Guard, Fur Coat, Good as Gold, Grass Pelt, Guard Dog, Heatproof, Heavy Metal, Hyper Cutter, Ice Face, Ice Scales, Illuminate, Immunity, Inner Focus, Insomnia, Keen Eye, Le..."
+          },
+          "baseStats": {
+            "hp": 95,
+            "attack": 155,
+            "defense": 109,
+            "specialAttack": 70,
+            "specialDefense": 130,
+            "speed": 81
+          }
+        },
+        "usageOptions": {
+          "sourcePokemonId": "gyarados",
+          "sourceMonth": "2026-12",
+          "sourceDate": "2026-12-27",
+          "season": "M9",
+          "alternativeMoves": [
+            {
+              "id": "taunt",
+              "displayName": "Taunt",
+              "type": "dark",
+              "category": "Status",
+              "power": null,
+              "usagePercent": 16.1,
+              "effect": "Prevents the target from using non-damaging moves for its next three turns. Pokemon with the Oblivious Ability or protected by the Aroma Veil Ability are immune."
+            }
+          ],
+          "items": [],
+          "natures": [],
+          "statPointSpreads": []
+        }
+      },
+      {
+        "pokemonId": "hippowdon",
+        "displayName": "Hippowdon",
+        "target": {
+          "mode": "addition",
+          "slotIndex": 5,
+          "currentPokemonId": null,
+          "currentDisplayName": null,
+          "currentRoleIds": [],
+          "currentSetterConceptIds": [],
+          "currentAceConceptIds": [],
+          "currentResponsibilityIds": [],
+          "currentSupportElements": [],
+          "megaOptionPokemonId": null,
+          "allySupportLinks": []
+        },
+        "types": [
+          "ground"
+        ],
+        "typeDisplayNames": [
+          "Ground"
+        ],
+        "abilities": [
+          {
+            "id": "sandstream",
+            "displayName": "Sand Stream",
+            "effect": "On switch-in, this Pokemon summons Sandstorm."
+          },
+          {
+            "id": "sandforce",
+            "displayName": "Sand Force",
+            "effect": "If Sandstorm is active, this Pokemon's Ground-, Rock-, and Steel-type attacks have their power multiplied by 1.3. This Pokemon takes no damage from Sandstorm."
+          }
+        ],
+        "baseStats": {
+          "hp": 108,
+          "attack": 112,
+          "defense": 118,
+          "specialAttack": 68,
+          "specialDefense": 72,
+          "speed": 47
+        },
+        "speedTier": "very-slow",
+        "requiresMegaStone": false,
+        "usageRank": 9,
+        "commonSet": {
+          "ability": "Sand Stream",
+          "item": "Sitrus Berry",
+          "nature": "impish",
+          "moves": [
+            {
+              "id": "earthquake",
+              "displayName": "Earthquake",
+              "type": "ground",
+              "category": "Physical",
+              "power": 100,
+              "effect": "Damage doubles if the target is using Dig."
+            },
+            {
+              "id": "yawn",
+              "displayName": "Yawn",
+              "type": "normal",
+              "category": "Status",
+              "power": null,
+              "effect": "Causes the target to fall asleep at the end of the next turn. Fails when used if the target cannot fall asleep or if it already has a non-volatile status condition. At the end of the next turn, if the target is still active, does not have a non-volatile status condition, and can fall asleep, it falls asleep. If the target becomes affected, this effect cannot be prevented by Safeguard or a substitute, or by falling asleep and waking up during the effect."
+            },
+            {
+              "id": "stealthrock",
+              "displayName": "Stealth Rock",
+              "type": "rock",
+              "category": "Status",
+              "power": null,
+              "effect": "Sets up a hazard on the opposing side of the field, damaging each opposing Pokemon that switches in. Fails if the effect is already active on the opposing side. Foes lose 1/32, 1/16, 1/8, 1/4, or 1/2 of their maximum HP, rounded down, based on their weakness to the Rock type; 0.25×, 0.5×, neutral, 2×, or 4×, respectively. Can be removed from the opposing side if any Pokemon uses Tidy Up, or if any opposing Pokemon uses Mortal Spin, Rapid Spin, or Defog successfully, or is hit by Defog."
+            },
+            {
+              "id": "slackoff",
+              "displayName": "Slack Off",
+              "type": "normal",
+              "category": "Status",
+              "power": null,
+              "effect": "The user restores 1/2 of its maximum HP, rounded half up."
+            }
+          ]
+        },
+        "responsibilityIds": [],
+        "fit": {
+          "weakTo": [
+            "water",
+            "grass",
+            "ice"
+          ],
+          "resistsTeamThreats": [
+            "poison"
+          ],
+          "amplifiesTeamThreats": [
+            "ice"
+          ],
+          "addsUnansweredWeaknesses": [],
+          "coversTypes": [
+            "normal"
+          ],
+          "roleContributions": [],
+          "roleRedundancies": [
+            "physical-attacker"
+          ],
+          "conceptSynergies": [],
+          "conflicts": []
+        },
+        "megaEvolution": null
+      },
+      {
+        "pokemonId": "sableye",
+        "displayName": "Sableye",
+        "target": {
+          "mode": "addition",
+          "slotIndex": 5,
+          "currentPokemonId": null,
+          "currentDisplayName": null,
+          "currentRoleIds": [],
+          "currentSetterConceptIds": [],
+          "currentAceConceptIds": [],
+          "currentResponsibilityIds": [],
+          "currentSupportElements": [],
+          "megaOptionPokemonId": null,
+          "allySupportLinks": []
+        },
+        "types": [
+          "dark",
+          "ghost"
+        ],
+        "typeDisplayNames": [
+          "Dark",
+          "Ghost"
+        ],
+        "abilities": [
+          {
+            "id": "prankster",
+            "displayName": "Prankster",
+            "effect": "This Pokemon's non-damaging moves have their priority increased by 1. Opposing Dark-type Pokemon are immune to these moves, and any move called by these moves, if the resulting user of the move has this Ability."
+          },
+          {
+            "id": "keeneye",
+            "displayName": "Keen Eye",
+            "effect": "Prevents other Pokemon from lowering this Pokemon's accuracy stat stage. This Pokemon ignores a target's evasiveness stat stage."
+          },
+          {
+            "id": "stall",
+            "displayName": "Stall",
+            "effect": "This Pokemon moves last among Pokemon using the same or greater priority moves."
+          }
+        ],
+        "baseStats": {
+          "hp": 50,
+          "attack": 75,
+          "defense": 75,
+          "specialAttack": 65,
+          "specialDefense": 65,
+          "speed": 50
+        },
+        "speedTier": "very-slow",
+        "requiresMegaStone": false,
+        "usageRank": 86,
+        "commonSet": {
+          "ability": "Prankster",
+          "item": "Light Clay",
+          "nature": "bold",
+          "moves": [
+            {
+              "id": "foulplay",
+              "displayName": "Foul Play",
+              "type": "dark",
+              "category": "Physical",
+              "power": 95,
+              "effect": "Damage is calculated using the target's Attack stat, including stat stage changes. The user's Ability, item, and burn are used as normal."
+            },
+            {
+              "id": "encore",
+              "displayName": "Encore",
+              "type": "normal",
+              "category": "Status",
+              "power": null,
+              "effect": "For its next 3 turns, the target is forced to repeat its last move used. If the affected move runs out of PP, the effect ends. Fails if the target is already under this effect, if it has not made a move, if the move has 0 PP, or if the move is Assist, Blazing Torque, Combat Torque, Copycat, Dynamax Cannon, Encore, Magical Torque, Me First, Metronome, Mimic, Mirror Move, Nature Power, Noxious Torque, Sketch, Sleep Talk, Struggle, Transform, or Wicked Torque."
+            },
+            {
+              "id": "willowisp",
+              "displayName": "Will-O-Wisp",
+              "type": "fire",
+              "category": "Status",
+              "power": null,
+              "effect": "Burns the target."
+            },
+            {
+              "id": "recover",
+              "displayName": "Recover",
+              "type": "normal",
+              "category": "Status",
+              "power": null,
+              "effect": "The user restores 1/2 of its maximum HP, rounded half up."
+            }
+          ]
+        },
+        "responsibilityIds": [
+          "action-denial"
+        ],
+        "fit": {
+          "weakTo": [
+            "fairy"
+          ],
+          "resistsTeamThreats": [
+            "poison"
+          ],
+          "amplifiesTeamThreats": [
+            "fairy"
+          ],
+          "addsUnansweredWeaknesses": [
+            "fairy"
+          ],
+          "coversTypes": [
+            "normal"
+          ],
+          "roleContributions": [
+            "supporter"
+          ],
+          "roleRedundancies": [],
+          "conceptSynergies": [],
+          "conflicts": []
+        },
+        "megaEvolution": null
+      },
+      {
+        "pokemonId": "greninja-bond",
+        "displayName": "Greninja (Battle Bond)",
+        "target": {
+          "mode": "addition",
+          "slotIndex": 5,
+          "currentPokemonId": null,
+          "currentDisplayName": null,
+          "currentRoleIds": [],
+          "currentSetterConceptIds": [],
+          "currentAceConceptIds": [],
+          "currentResponsibilityIds": [],
+          "currentSupportElements": [],
+          "megaOptionPokemonId": null,
+          "allySupportLinks": []
+        },
+        "types": [
+          "water",
+          "dark"
+        ],
+        "typeDisplayNames": [
+          "Water",
+          "Dark"
+        ],
+        "abilities": [
+          {
+            "id": "battlebond",
+            "displayName": "Battle Bond",
+            "effect": "If this Pokemon is a Greninja, its Attack, Special Attack, and Speed are raised by 1 stage if it attacks and knocks out another Pokemon. This effect can only happen once per battle."
+          }
+        ],
+        "baseStats": {
+          "hp": 72,
+          "attack": 95,
+          "defense": 67,
+          "specialAttack": 103,
+          "specialDefense": 71,
+          "speed": 122
+        },
+        "speedTier": "very-fast",
+        "requiresMegaStone": false,
+        "usageRank": 24,
+        "commonSet": {
+          "ability": "Battle Bond",
+          "item": "Greninjite",
+          "nature": "timid",
+          "moves": [
+            {
+              "id": "darkpulse",
+              "displayName": "Dark Pulse",
+              "type": "dark",
+              "category": "Special",
+              "power": 80,
+              "effect": "Has a 20% chance to make the target flinch."
+            },
+            {
+              "id": "icebeam",
+              "displayName": "Ice Beam",
+              "type": "ice",
+              "category": "Special",
+              "power": 90,
+              "effect": "Has a 10% chance to freeze the target."
+            },
+            {
+              "id": "sludgewave",
+              "displayName": "Sludge Wave",
+              "type": "poison",
+              "category": "Special",
+              "power": 95,
+              "effect": "Has a 10% chance to poison the target."
+            },
+            {
+              "id": "surf",
+              "displayName": "Surf",
+              "type": "water",
+              "category": "Special",
+              "power": 90,
+              "effect": "Damage doubles if the target is using Dive."
+            }
+          ]
+        },
+        "responsibilityIds": [],
+        "fit": {
+          "weakTo": [
+            "electric",
+            "grass",
+            "fighting",
+            "bug",
+            "fairy"
+          ],
+          "resistsTeamThreats": [
+            "ice"
+          ],
+          "amplifiesTeamThreats": [
+            "bug",
+            "fairy"
+          ],
+          "addsUnansweredWeaknesses": [
+            "fairy"
+          ],
+          "coversTypes": [
+            "normal"
+          ],
+          "roleContributions": [],
+          "roleRedundancies": [
+            "physical-attacker",
+            "special-attacker"
+          ],
+          "conceptSynergies": [],
+          "conflicts": []
+        },
+        "megaEvolution": {
+          "pokemonId": "greninja-mega",
+          "displayName": "Greninja Mega",
+          "types": [
+            "water",
+            "dark"
+          ],
+          "typeDisplayNames": [
+            "Water",
+            "Dark"
+          ],
+          "ability": {
+            "id": "protean",
+            "displayName": "Protean",
+            "effect": "This Pokemon's type changes to match the type of the move it is about to use. This effect comes after all effects that change a move's type. This effect can only happen once per switch-in, and only if this Pokemon is not Terastallized."
+          },
+          "baseStats": {
+            "hp": 72,
+            "attack": 125,
+            "defense": 77,
+            "specialAttack": 133,
+            "specialDefense": 81,
+            "speed": 142
+          }
+        },
+        "usageOptions": {
+          "sourcePokemonId": "greninja-bond",
+          "sourceMonth": "2026-12",
+          "sourceDate": "2026-12-27",
+          "season": "M9",
+          "alternativeMoves": [
+            {
+              "id": "counter",
+              "displayName": "Counter",
+              "type": "fighting",
+              "category": "Physical",
+              "power": null,
+              "usagePercent": 9.7,
+              "effect": "Deals damage to the last opposing Pokemon to hit the user with a physical attack this turn equal to twice the HP lost by the user from that attack. If the user did not lose HP from the attack, this move deals 1 HP of damage instead. If that opposing Pokemon's position is no longer in use and there is another opposing Pokemon on the field, the damage is done to it instead. Only the last hit of a multi-hit attack is counted. Fails if the user was not hit by an opposing Pokemon's physical attack..."
+            }
+          ],
+          "items": [],
+          "natures": [],
+          "statPointSpreads": []
+        }
+      },
+      {
+        "pokemonId": "salamence",
+        "displayName": "Salamence",
+        "target": {
+          "mode": "addition",
+          "slotIndex": 5,
+          "currentPokemonId": null,
+          "currentDisplayName": null,
+          "currentRoleIds": [],
+          "currentSetterConceptIds": [],
+          "currentAceConceptIds": [],
+          "currentResponsibilityIds": [],
+          "currentSupportElements": [],
+          "megaOptionPokemonId": null,
+          "allySupportLinks": []
+        },
+        "types": [
+          "dragon",
+          "flying"
+        ],
+        "typeDisplayNames": [
+          "Dragon",
+          "Flying"
+        ],
+        "abilities": [
+          {
+            "id": "intimidate",
+            "displayName": "Intimidate",
+            "effect": "On switch-in, this Pokemon lowers the Attack of opposing Pokemon by 1 stage. Pokemon with the Inner Focus, Oblivious, Own Tempo, or Scrappy Abilities and Pokemon behind a substitute are immune."
+          },
+          {
+            "id": "moxie",
+            "displayName": "Moxie",
+            "effect": "This Pokemon's Attack is raised by 1 stage if it attacks and knocks out another Pokemon."
+          }
+        ],
+        "baseStats": {
+          "hp": 95,
+          "attack": 135,
+          "defense": 80,
+          "specialAttack": 110,
+          "specialDefense": 80,
+          "speed": 100
+        },
+        "speedTier": "fast",
+        "requiresMegaStone": false,
+        "usageRank": 4,
+        "commonSet": {
+          "ability": "Intimidate",
+          "item": "Salamencite",
+          "nature": "adamant",
+          "moves": [
+            {
+              "id": "earthquake",
+              "displayName": "Earthquake",
+              "type": "ground",
+              "category": "Physical",
+              "power": 100,
+              "effect": "Damage doubles if the target is using Dig."
+            },
+            {
+              "id": "dragondance",
+              "displayName": "Dragon Dance",
+              "type": "dragon",
+              "category": "Status",
+              "power": null,
+              "effect": "Raises the user's Attack and Speed by 1 stage."
+            },
+            {
+              "id": "doubleedge",
+              "displayName": "Double-Edge",
+              "type": "normal",
+              "category": "Physical",
+              "power": 120,
+              "effect": "If the target lost HP, the user takes recoil damage equal to 33% the HP lost by the target, rounded half up, but not less than 1 HP."
+            },
+            {
+              "id": "roost",
+              "displayName": "Roost",
+              "type": "flying",
+              "category": "Status",
+              "power": null,
+              "effect": "The user restores 1/2 of its maximum HP, rounded half up. If the user is not Terastallized, until the end of the turn Flying-type users lose their Flying type and pure Flying-type users become Normal type. Does nothing if the user's HP is full."
+            }
+          ]
+        },
+        "responsibilityIds": [
+          "opponent-offense-control"
+        ],
+        "fit": {
+          "weakTo": [
+            "ice",
+            "rock",
+            "dragon",
+            "fairy"
+          ],
+          "resistsTeamThreats": [
+            "bug"
+          ],
+          "amplifiesTeamThreats": [
+            "ice",
+            "dragon",
+            "fairy"
+          ],
+          "addsUnansweredWeaknesses": [
+            "fairy"
+          ],
+          "coversTypes": [
+            "normal"
+          ],
+          "roleContributions": [],
+          "roleRedundancies": [
+            "physical-attacker"
+          ],
+          "conceptSynergies": [],
+          "conflicts": []
+        },
+        "megaEvolution": {
+          "pokemonId": "salamence-mega",
+          "displayName": "Salamence Mega",
+          "types": [
+            "dragon",
+            "flying"
+          ],
+          "typeDisplayNames": [
+            "Dragon",
+            "Flying"
+          ],
+          "ability": {
+            "id": "aerilate",
+            "displayName": "Aerilate",
+            "effect": "This Pokemon's Normal-type moves become Flying-type moves and have their power multiplied by 1.2. This effect comes after other effects that change a move's type, but before Ion Deluge and Electrify's effects."
+          },
+          "baseStats": {
+            "hp": 95,
+            "attack": 145,
+            "defense": 130,
+            "specialAttack": 120,
+            "specialDefense": 90,
+            "speed": 120
+          }
+        }
+      },
+      {
+        "pokemonId": "dragonite",
+        "displayName": "Dragonite",
+        "target": {
+          "mode": "addition",
+          "slotIndex": 5,
+          "currentPokemonId": null,
+          "currentDisplayName": null,
+          "currentRoleIds": [],
+          "currentSetterConceptIds": [],
+          "currentAceConceptIds": [],
+          "currentResponsibilityIds": [],
+          "currentSupportElements": [],
+          "megaOptionPokemonId": null,
+          "allySupportLinks": []
+        },
+        "types": [
+          "dragon",
+          "flying"
+        ],
+        "typeDisplayNames": [
+          "Dragon",
+          "Flying"
+        ],
+        "abilities": [
+          {
+            "id": "multiscale",
+            "displayName": "Multiscale",
+            "effect": "If this Pokemon is at full HP, damage taken from attacks is halved."
+          },
+          {
+            "id": "innerfocus",
+            "displayName": "Inner Focus",
+            "effect": "This Pokemon cannot be made to flinch. This Pokemon is immune to the effect of the Intimidate Ability."
+          }
+        ],
+        "baseStats": {
+          "hp": 91,
+          "attack": 134,
+          "defense": 95,
+          "specialAttack": 100,
+          "specialDefense": 100,
+          "speed": 80
+        },
+        "speedTier": "mid",
+        "requiresMegaStone": false,
+        "usageRank": 8,
+        "commonSet": {
+          "ability": "Multiscale",
+          "item": "Weakness Policy",
+          "nature": "adamant",
+          "moves": [
+            {
+              "id": "extremespeed",
+              "displayName": "Extreme Speed",
+              "type": "normal",
+              "category": "Physical",
+              "power": 80
+            },
+            {
+              "id": "earthquake",
+              "displayName": "Earthquake",
+              "type": "ground",
+              "category": "Physical",
+              "power": 100,
+              "effect": "Damage doubles if the target is using Dig."
+            },
+            {
+              "id": "firepunch",
+              "displayName": "Fire Punch",
+              "type": "fire",
+              "category": "Physical",
+              "power": 75,
+              "effect": "Has a 10% chance to burn the target."
+            },
+            {
+              "id": "thunderpunch",
+              "displayName": "Thunder Punch",
+              "type": "electric",
+              "category": "Physical",
+              "power": 75,
+              "effect": "Has a 10% chance to paralyze the target."
+            }
+          ]
+        },
+        "responsibilityIds": [],
+        "fit": {
+          "weakTo": [
+            "ice",
+            "rock",
+            "dragon",
+            "fairy"
+          ],
+          "resistsTeamThreats": [
+            "bug"
+          ],
+          "amplifiesTeamThreats": [
+            "ice",
+            "dragon",
+            "fairy"
+          ],
+          "addsUnansweredWeaknesses": [
+            "fairy"
+          ],
+          "coversTypes": [
+            "normal"
+          ],
+          "roleContributions": [],
+          "roleRedundancies": [
+            "physical-attacker"
+          ],
+          "conceptSynergies": [],
+          "conflicts": []
+        },
+        "megaEvolution": null
+      },
+      {
+        "pokemonId": "umbreon",
+        "displayName": "Umbreon",
+        "target": {
+          "mode": "addition",
+          "slotIndex": 5,
+          "currentPokemonId": null,
+          "currentDisplayName": null,
+          "currentRoleIds": [],
+          "currentSetterConceptIds": [],
+          "currentAceConceptIds": [],
+          "currentResponsibilityIds": [],
+          "currentSupportElements": [],
+          "megaOptionPokemonId": null,
+          "allySupportLinks": []
+        },
+        "types": [
+          "dark"
+        ],
+        "typeDisplayNames": [
+          "Dark"
+        ],
+        "abilities": [
+          {
+            "id": "innerfocus",
+            "displayName": "Inner Focus",
+            "effect": "This Pokemon cannot be made to flinch. This Pokemon is immune to the effect of the Intimidate Ability."
+          },
+          {
+            "id": "synchronize",
+            "displayName": "Synchronize",
+            "effect": "If another Pokemon burns, paralyzes, poisons, or badly poisons this Pokemon, that Pokemon receives the same non-volatile status condition."
+          }
+        ],
+        "baseStats": {
+          "hp": 95,
+          "attack": 65,
+          "defense": 110,
+          "specialAttack": 60,
+          "specialDefense": 130,
+          "speed": 65
+        },
+        "speedTier": "slow",
+        "requiresMegaStone": false,
+        "usageRank": 32,
+        "commonSet": {
+          "ability": "Inner Focus",
+          "item": "Leftovers",
+          "nature": "bold",
+          "moves": [
+            {
+              "id": "foulplay",
+              "displayName": "Foul Play",
+              "type": "dark",
+              "category": "Physical",
+              "power": 95,
+              "effect": "Damage is calculated using the target's Attack stat, including stat stage changes. The user's Ability, item, and burn are used as normal."
+            },
+            {
+              "id": "protect",
+              "displayName": "Protect",
+              "type": "normal",
+              "category": "Status",
+              "power": null,
+              "effect": "The user is protected from most attacks made by other Pokemon during this turn. This move has a 1/X chance of being successful, where X starts at 1 and triples each time this move is successfully used. Fails if the user moves last this turn."
+            },
+            {
+              "id": "wish",
+              "displayName": "Wish",
+              "type": "normal",
+              "category": "Status",
+              "power": null,
+              "effect": "At the end of the next turn, the Pokemon at the user's position has 1/2 of the user's maximum HP restored to it, rounded down. Fails if this move is already in effect for the user's position."
+            },
+            {
+              "id": "yawn",
+              "displayName": "Yawn",
+              "type": "normal",
+              "category": "Status",
+              "power": null,
+              "effect": "Causes the target to fall asleep at the end of the next turn. Fails when used if the target cannot fall asleep or if it already has a non-volatile status condition. At the end of the next turn, if the target is still active, does not have a non-volatile status condition, and can fall asleep, it falls asleep. If the target becomes affected, this effect cannot be prevented by Safeguard or a substitute, or by falling asleep and waking up during the effect."
+            }
+          ]
+        },
+        "responsibilityIds": [],
+        "fit": {
+          "weakTo": [
+            "fighting",
+            "bug",
+            "fairy"
+          ],
+          "resistsTeamThreats": [],
+          "amplifiesTeamThreats": [
+            "bug",
+            "fairy"
+          ],
+          "addsUnansweredWeaknesses": [
+            "fairy"
+          ],
+          "coversTypes": [],
+          "roleContributions": [
+            "supporter"
+          ],
+          "roleRedundancies": [],
+          "conceptSynergies": [],
+          "conflicts": []
+        },
+        "megaEvolution": null,
+        "usageOptions": {
+          "sourcePokemonId": "umbreon",
+          "sourceMonth": "2026-12",
+          "sourceDate": "2026-12-27",
+          "season": "M9",
+          "alternativeMoves": [
+            {
+              "id": "taunt",
+              "displayName": "Taunt",
+              "type": "dark",
+              "category": "Status",
+              "power": null,
+              "usagePercent": 2.9,
+              "effect": "Prevents the target from using non-damaging moves for its next three turns. Pokemon with the Oblivious Ability or protected by the Aroma Veil Ability are immune."
+            }
+          ],
+          "items": [],
+          "natures": [],
+          "statPointSpreads": []
+        }
+      },
+      {
+        "pokemonId": "whimsicott",
+        "displayName": "Whimsicott",
+        "target": {
+          "mode": "addition",
+          "slotIndex": 5,
+          "currentPokemonId": null,
+          "currentDisplayName": null,
+          "currentRoleIds": [],
+          "currentSetterConceptIds": [],
+          "currentAceConceptIds": [],
+          "currentResponsibilityIds": [],
+          "currentSupportElements": [],
+          "megaOptionPokemonId": null,
+          "allySupportLinks": []
+        },
+        "types": [
+          "grass",
+          "fairy"
+        ],
+        "typeDisplayNames": [
+          "Grass",
+          "Fairy"
+        ],
+        "abilities": [
+          {
+            "id": "prankster",
+            "displayName": "Prankster",
+            "effect": "This Pokemon's non-damaging moves have their priority increased by 1. Opposing Dark-type Pokemon are immune to these moves, and any move called by these moves, if the resulting user of the move has this Ability."
+          },
+          {
+            "id": "chlorophyll",
+            "displayName": "Chlorophyll",
+            "effect": "If Sun is active, this Pokemon's Speed is doubled. This effect is prevented if this Pokemon is holding a Utility Umbrella."
+          },
+          {
+            "id": "infiltrator",
+            "displayName": "Infiltrator",
+            "effect": "This Pokemon's moves ignore substitutes and the opposing side's Reflect, Light Screen, Safeguard, Mist, and Aurora Veil."
+          }
+        ],
+        "baseStats": {
+          "hp": 60,
+          "attack": 67,
+          "defense": 85,
+          "specialAttack": 77,
+          "specialDefense": 75,
+          "speed": 116
+        },
+        "speedTier": "fast",
+        "requiresMegaStone": false,
+        "usageRank": 91,
+        "commonSet": {
+          "ability": "Prankster",
+          "item": "Focus Sash",
+          "nature": "timid",
+          "moves": [
+            {
+              "id": "moonblast",
+              "displayName": "Moonblast",
+              "type": "fairy",
+              "category": "Special",
+              "power": 95,
+              "effect": "Has a 10% chance to lower the target's Special Attack by 1 stage."
+            },
+            {
+              "id": "encore",
+              "displayName": "Encore",
+              "type": "normal",
+              "category": "Status",
+              "power": null,
+              "effect": "For its next 3 turns, the target is forced to repeat its last move used. If the affected move runs out of PP, the effect ends. Fails if the target is already under this effect, if it has not made a move, if the move has 0 PP, or if the move is Assist, Blazing Torque, Combat Torque, Copycat, Dynamax Cannon, Encore, Magical Torque, Me First, Metronome, Mimic, Mirror Move, Nature Power, Noxious Torque, Sketch, Sleep Talk, Struggle, Transform, or Wicked Torque."
+            },
+            {
+              "id": "tailwind",
+              "displayName": "Tailwind",
+              "type": "flying",
+              "category": "Status",
+              "power": null,
+              "effect": "For 4 turns, the user and its party members have their Speed doubled. Fails if this move is already in effect for the user's side."
+            },
+            {
+              "id": "leechseed",
+              "displayName": "Leech Seed",
+              "type": "grass",
+              "category": "Status",
+              "power": null,
+              "effect": "The Pokemon at the user's position steals 1/8 of the target's maximum HP, rounded down, at the end of each turn. If Big Root is held by the recipient, the HP recovered is 1.3× normal, rounded half down. If the target uses Baton Pass, the replacement will continue being leeched. If the target switches out or uses Mortal Spin or Rapid Spin successfully, the effect ends. Grass-type Pokemon are immune to this move on use, but not its effect."
+            }
+          ]
+        },
+        "responsibilityIds": [
+          "speed-control",
+          "action-denial"
+        ],
+        "fit": {
+          "weakTo": [
+            "fire",
+            "ice",
+            "poison",
+            "flying",
+            "steel"
+          ],
+          "resistsTeamThreats": [
+            "dragon"
+          ],
+          "amplifiesTeamThreats": [
+            "ice",
+            "poison",
+            "flying"
+          ],
+          "addsUnansweredWeaknesses": [
+            "flying"
+          ],
+          "coversTypes": [],
+          "roleContributions": [
+            "supporter"
+          ],
+          "roleRedundancies": [],
+          "conceptSynergies": [],
+          "conflicts": []
+        },
+        "megaEvolution": null,
+        "usageOptions": {
+          "sourcePokemonId": "whimsicott",
+          "sourceMonth": "2026-12",
+          "sourceDate": "2026-12-27",
+          "season": "M9",
+          "alternativeMoves": [
+            {
+              "id": "memento",
+              "displayName": "Memento",
+              "type": "dark",
+              "category": "Status",
+              "power": null,
+              "usagePercent": 31.8,
+              "effect": "Lowers the target's Attack and Special Attack by 2 stages. The user faints unless this move misses or there is no target. Fails entirely if this move hits a substitute, but does not fail if the target's stats cannot be changed."
+            }
+          ],
+          "items": [
+            {
+              "id": "leftovers",
+              "displayName": "leftovers",
+              "usagePercent": 25.4,
+              "effect": "At the end of every turn, holder restores 1/16 of its max HP."
+            },
+            {
+              "id": "ejectbutton",
+              "displayName": "eject-button",
+              "usagePercent": 4.4,
+              "effect": "If holder survives a hit, it immediately switches out to a chosen ally. Single use."
+            }
+          ],
+          "natures": [],
+          "statPointSpreads": []
+        }
+      },
+      {
+        "pokemonId": "liepard",
+        "displayName": "Liepard",
+        "target": {
+          "mode": "addition",
+          "slotIndex": 5,
+          "currentPokemonId": null,
+          "currentDisplayName": null,
+          "currentRoleIds": [],
+          "currentSetterConceptIds": [],
+          "currentAceConceptIds": [],
+          "currentResponsibilityIds": [],
+          "currentSupportElements": [],
+          "megaOptionPokemonId": null,
+          "allySupportLinks": []
+        },
+        "types": [
+          "dark"
+        ],
+        "typeDisplayNames": [
+          "Dark"
+        ],
+        "abilities": [
+          {
+            "id": "prankster",
+            "displayName": "Prankster",
+            "effect": "This Pokemon's non-damaging moves have their priority increased by 1. Opposing Dark-type Pokemon are immune to these moves, and any move called by these moves, if the resulting user of the move has this Ability."
+          },
+          {
+            "id": "limber",
+            "displayName": "Limber",
+            "effect": "This Pokemon cannot be paralyzed. Gaining this Ability while paralyzed cures it."
+          },
+          {
+            "id": "unburden",
+            "displayName": "Unburden",
+            "effect": "If this Pokemon loses its held item for any reason, its Speed is doubled as long as it remains active, has this Ability, and is not holding an item."
+          }
+        ],
+        "baseStats": {
+          "hp": 64,
+          "attack": 88,
+          "defense": 50,
+          "specialAttack": 88,
+          "specialDefense": 50,
+          "speed": 106
+        },
+        "speedTier": "fast",
+        "requiresMegaStone": false,
+        "usageRank": 236,
+        "commonSet": {
+          "ability": "Prankster",
+          "item": "Focus Sash",
+          "nature": "jolly",
+          "moves": [
+            {
+              "id": "encore",
+              "displayName": "Encore",
+              "type": "normal",
+              "category": "Status",
+              "power": null,
+              "effect": "For its next 3 turns, the target is forced to repeat its last move used. If the affected move runs out of PP, the effect ends. Fails if the target is already under this effect, if it has not made a move, if the move has 0 PP, or if the move is Assist, Blazing Torque, Combat Torque, Copycat, Dynamax Cannon, Encore, Magical Torque, Me First, Metronome, Mimic, Mirror Move, Nature Power, Noxious Torque, Sketch, Sleep Talk, Struggle, Transform, or Wicked Torque."
+            },
+            {
+              "id": "foulplay",
+              "displayName": "Foul Play",
+              "type": "dark",
+              "category": "Physical",
+              "power": 95,
+              "effect": "Damage is calculated using the target's Attack stat, including stat stage changes. The user's Ability, item, and burn are used as normal."
+            },
+            {
+              "id": "copycat",
+              "displayName": "Copycat",
+              "type": "normal",
+              "category": "Status",
+              "power": null,
+              "effect": "The user uses the last move used by any Pokemon, including itself. Fails if no move has been used, or if the last move used was Assist, Baneful Bunker, Beak Blast, Behemoth Bash, Behemoth Blade, Belch, Bestow, Blazing Torque, Celebrate, Chatter, Circle Throw, Combat Torque, Copycat, Counter, Covet, Destiny Bond, Detect, Dragon Tail, Dynamax Cannon, Endure, Feint, Focus Punch, Follow Me, Helping Hand, Hold Hands, King's Shield, Magical Torque, Mat Block, Me First, Metronome, Mimic, Mirror Move..."
+            },
+            {
+              "id": "protect",
+              "displayName": "Protect",
+              "type": "normal",
+              "category": "Status",
+              "power": null,
+              "effect": "The user is protected from most attacks made by other Pokemon during this turn. This move has a 1/X chance of being successful, where X starts at 1 and triples each time this move is successfully used. Fails if the user moves last this turn."
+            }
+          ]
+        },
+        "responsibilityIds": [
+          "action-denial"
+        ],
+        "fit": {
+          "weakTo": [
+            "fighting",
+            "bug",
+            "fairy"
+          ],
+          "resistsTeamThreats": [],
+          "amplifiesTeamThreats": [
+            "bug",
+            "fairy"
+          ],
+          "addsUnansweredWeaknesses": [
+            "fairy"
+          ],
+          "coversTypes": [],
+          "roleContributions": [
+            "supporter"
+          ],
+          "roleRedundancies": [],
+          "conceptSynergies": [],
+          "conflicts": []
+        },
+        "megaEvolution": null,
+        "usageOptions": {
+          "sourcePokemonId": "liepard",
+          "sourceMonth": "2026-12",
+          "sourceDate": "2026-12-27",
+          "season": "M9",
+          "alternativeMoves": [
+            {
+              "id": "thunderwave",
+              "displayName": "Thunder Wave",
+              "type": "electric",
+              "category": "Status",
+              "power": null,
+              "usagePercent": 8.7,
+              "effect": "Paralyzes the target. This move does not ignore type immunity."
+            }
+          ],
+          "items": [
+            {
+              "id": "brightpowder",
+              "displayName": "bright-powder",
+              "usagePercent": 13.8,
+              "effect": "The accuracy of attacks against the holder is 0.9×."
+            },
+            {
+              "id": "leftovers",
+              "displayName": "leftovers",
+              "usagePercent": 10,
+              "effect": "At the end of every turn, holder restores 1/16 of its max HP."
+            }
+          ],
+          "natures": [],
+          "statPointSpreads": []
+        }
+      },
+      {
+        "pokemonId": "baxcalibur",
+        "displayName": "Baxcalibur",
+        "target": {
+          "mode": "addition",
+          "slotIndex": 5,
+          "currentPokemonId": null,
+          "currentDisplayName": null,
+          "currentRoleIds": [],
+          "currentSetterConceptIds": [],
+          "currentAceConceptIds": [],
+          "currentResponsibilityIds": [],
+          "currentSupportElements": [],
+          "megaOptionPokemonId": null,
+          "allySupportLinks": []
+        },
+        "types": [
+          "dragon",
+          "ice"
+        ],
+        "typeDisplayNames": [
+          "Dragon",
+          "Ice"
+        ],
+        "abilities": [
+          {
+            "id": "thermalexchange",
+            "displayName": "Thermal Exchange",
+            "effect": "This Pokemon's Attack is raised 1 stage after it is damaged by a Fire-type move. This Pokemon cannot be burned. Gaining this Ability while burned cures it."
+          },
+          {
+            "id": "icebody",
+            "displayName": "Ice Body",
+            "effect": "If Snow is active, this Pokemon restores 1/16 of its maximum HP, rounded down, at the end of each turn."
+          }
+        ],
+        "baseStats": {
+          "hp": 115,
+          "attack": 145,
+          "defense": 92,
+          "specialAttack": 75,
+          "specialDefense": 86,
+          "speed": 87
+        },
+        "speedTier": "mid",
+        "requiresMegaStone": false,
+        "usageRank": 26,
+        "commonSet": {
+          "ability": "Thermal Exchange",
+          "item": "Baxcalibrite",
+          "nature": "adamant",
+          "moves": [
+            {
+              "id": "iceshard",
+              "displayName": "Ice Shard",
+              "type": "ice",
+              "category": "Physical",
+              "power": 40
+            },
+            {
+              "id": "earthquake",
+              "displayName": "Earthquake",
+              "type": "ground",
+              "category": "Physical",
+              "power": 100,
+              "effect": "Damage doubles if the target is using Dig."
+            },
+            {
+              "id": "glaiverush",
+              "displayName": "Glaive Rush",
+              "type": "dragon",
+              "category": "Physical",
+              "power": 120,
+              "effect": "If this move is successful, moves targeted at the user deal double damage and do not check accuracy until the user's next turn."
+            },
+            {
+              "id": "iciclecrash",
+              "displayName": "Icicle Crash",
+              "type": "ice",
+              "category": "Physical",
+              "power": 85,
+              "effect": "Has a 30% chance to make the target flinch."
+            }
+          ]
+        },
+        "responsibilityIds": [],
+        "fit": {
+          "weakTo": [
+            "fighting",
+            "rock",
+            "dragon",
+            "steel",
+            "fairy"
+          ],
+          "resistsTeamThreats": [],
+          "amplifiesTeamThreats": [
+            "dragon",
+            "fairy"
+          ],
+          "addsUnansweredWeaknesses": [
+            "fairy"
+          ],
+          "coversTypes": [
+            "normal"
+          ],
+          "roleContributions": [],
+          "roleRedundancies": [
+            "physical-attacker"
+          ],
+          "conceptSynergies": [],
+          "conflicts": []
+        },
+        "megaEvolution": {
+          "pokemonId": "baxcalibur-mega",
+          "displayName": "Baxcalibur Mega",
+          "types": [
+            "dragon",
+            "ice"
+          ],
+          "typeDisplayNames": [
+            "Dragon",
+            "Ice"
+          ],
+          "ability": {
+            "id": "thermalexchange",
+            "displayName": "Thermal Exchange",
+            "effect": "This Pokemon's Attack is raised 1 stage after it is damaged by a Fire-type move. This Pokemon cannot be burned. Gaining this Ability while burned cures it."
+          },
+          "baseStats": {
+            "hp": 115,
+            "attack": 175,
+            "defense": 117,
+            "specialAttack": 105,
+            "specialDefense": 101,
+            "speed": 87
+          }
+        }
+      },
+      {
+        "pokemonId": "rillaboom",
+        "displayName": "Rillaboom",
+        "target": {
+          "mode": "addition",
+          "slotIndex": 5,
+          "currentPokemonId": null,
+          "currentDisplayName": null,
+          "currentRoleIds": [],
+          "currentSetterConceptIds": [],
+          "currentAceConceptIds": [],
+          "currentResponsibilityIds": [],
+          "currentSupportElements": [],
+          "megaOptionPokemonId": null,
+          "allySupportLinks": []
+        },
+        "types": [
+          "grass"
+        ],
+        "typeDisplayNames": [
+          "Grass"
+        ],
+        "abilities": [
+          {
+            "id": "grassysurge",
+            "displayName": "Grassy Surge",
+            "effect": "On switch-in, this Pokemon summons Grassy Terrain."
+          },
+          {
+            "id": "overgrow",
+            "displayName": "Overgrow",
+            "effect": "When this Pokemon has 1/3 or less of its maximum HP, rounded down, its offensive stat is multiplied by 1.5 while using a Grass-type attack."
+          }
+        ],
+        "baseStats": {
+          "hp": 100,
+          "attack": 125,
+          "defense": 90,
+          "specialAttack": 60,
+          "specialDefense": 70,
+          "speed": 85
+        },
+        "speedTier": "mid",
+        "requiresMegaStone": false,
+        "usageRank": 12,
+        "commonSet": {
+          "ability": "Grassy Surge",
+          "item": "Choice Band",
+          "nature": "adamant",
+          "moves": [
+            {
+              "id": "grassyglide",
+              "displayName": "Grassy Glide",
+              "type": "grass",
+              "category": "Physical",
+              "power": 55,
+              "effect": "If the current terrain is Grassy Terrain and the user is grounded, this move has its priority increased by 1."
+            },
+            {
+              "id": "uturn",
+              "displayName": "U-turn",
+              "type": "bug",
+              "category": "Physical",
+              "power": 70,
+              "effect": "If this move is successful and the user has not fainted, the user switches out even if it is trapped and is replaced immediately by a selected party member. The user does not switch out if there are no unfainted party members, or if the target switched out using an Eject Button or through the effect of the Emergency Exit or Wimp Out Abilities."
+            },
+            {
+              "id": "highhorsepower",
+              "displayName": "High Horsepower",
+              "type": "ground",
+              "category": "Physical",
+              "power": 95
+            },
+            {
+              "id": "drumbeating",
+              "displayName": "Drum Beating",
+              "type": "grass",
+              "category": "Physical",
+              "power": 80,
+              "effect": "Has a 100% chance to lower the target's Speed by 1 stage."
+            }
+          ]
+        },
+        "responsibilityIds": [
+          "pivoting"
+        ],
+        "fit": {
+          "weakTo": [
+            "fire",
+            "ice",
+            "poison",
+            "flying",
+            "bug"
+          ],
+          "resistsTeamThreats": [],
+          "amplifiesTeamThreats": [
+            "ice",
+            "poison",
+            "flying",
+            "bug"
+          ],
+          "addsUnansweredWeaknesses": [
+            "flying"
+          ],
+          "coversTypes": [
+            "normal"
+          ],
+          "roleContributions": [],
+          "roleRedundancies": [
+            "physical-attacker"
+          ],
+          "conceptSynergies": [],
+          "conflicts": []
+        },
+        "megaEvolution": null,
+        "usageOptions": {
+          "sourcePokemonId": "rillaboom",
+          "sourceMonth": "2026-12",
+          "sourceDate": "2026-12-27",
+          "season": "M9",
+          "alternativeMoves": [
+            {
+              "id": "fakeout",
+              "displayName": "Fake Out",
+              "type": "normal",
+              "category": "Physical",
+              "power": 40,
+              "usagePercent": 3.4,
+              "effect": "Has a 100% chance to make the target flinch. This move cannot be selected unless it is the user's first turn on the field."
+            },
+            {
+              "id": "superpower",
+              "displayName": "Superpower",
+              "type": "fighting",
+              "category": "Physical",
+              "power": 120,
+              "usagePercent": 9.1,
+              "effect": "Lowers the user's Attack and Defense by 1 stage."
+            }
+          ],
+          "items": [],
+          "natures": [],
+          "statPointSpreads": []
+        }
+      },
+      {
+        "pokemonId": "latias",
+        "displayName": "Latias",
+        "target": {
+          "mode": "addition",
+          "slotIndex": 5,
+          "currentPokemonId": null,
+          "currentDisplayName": null,
+          "currentRoleIds": [],
+          "currentSetterConceptIds": [],
+          "currentAceConceptIds": [],
+          "currentResponsibilityIds": [],
+          "currentSupportElements": [],
+          "megaOptionPokemonId": null,
+          "allySupportLinks": []
+        },
+        "types": [
+          "dragon",
+          "psychic"
+        ],
+        "typeDisplayNames": [
+          "Dragon",
+          "Psychic"
+        ],
+        "abilities": [
+          {
+            "id": "levitate",
+            "displayName": "Levitate",
+            "effect": "This Pokemon is immune to Ground-type attacks and the effects of Spikes, Toxic Spikes, Sticky Web, and the Arena Trap Ability. The effects of Gravity, Ingrain, Smack Down, Thousand Arrows, and Iron Ball nullify the immunity. Thousand Arrows can hit this Pokemon as if it did not have this Ability."
+          }
+        ],
+        "baseStats": {
+          "hp": 80,
+          "attack": 80,
+          "defense": 90,
+          "specialAttack": 110,
+          "specialDefense": 130,
+          "speed": 110
+        },
+        "speedTier": "fast",
+        "requiresMegaStone": false,
+        "usageRank": 18,
+        "commonSet": {
+          "ability": "Levitate",
+          "item": "Latiasite",
+          "nature": "timid",
+          "moves": [
+            {
+              "id": "mistball",
+              "displayName": "Mist Ball",
+              "type": "psychic",
+              "category": "Special",
+              "power": 95,
+              "effect": "Has a 50% chance to lower the target's Special Attack by 1 stage."
+            },
+            {
+              "id": "recover",
+              "displayName": "Recover",
+              "type": "normal",
+              "category": "Status",
+              "power": null,
+              "effect": "The user restores 1/2 of its maximum HP, rounded half up."
+            },
+            {
+              "id": "calmmind",
+              "displayName": "Calm Mind",
+              "type": "psychic",
+              "category": "Status",
+              "power": null,
+              "effect": "Raises the user's Special Attack and Special Defense by 1 stage."
+            },
+            {
+              "id": "mysticalfire",
+              "displayName": "Mystical Fire",
+              "type": "fire",
+              "category": "Special",
+              "power": 75,
+              "effect": "Has a 100% chance to lower the target's Special Attack by 1 stage."
+            }
+          ]
+        },
+        "responsibilityIds": [],
+        "fit": {
+          "weakTo": [
+            "ice",
+            "bug",
+            "ghost",
+            "dragon",
+            "dark",
+            "fairy"
+          ],
+          "resistsTeamThreats": [],
+          "amplifiesTeamThreats": [
+            "ice",
+            "bug",
+            "dragon",
+            "fairy"
+          ],
+          "addsUnansweredWeaknesses": [
+            "fairy"
+          ],
+          "coversTypes": [
+            "normal"
+          ],
+          "roleContributions": [],
+          "roleRedundancies": [
+            "special-attacker"
+          ],
+          "conceptSynergies": [],
+          "conflicts": []
+        },
+        "megaEvolution": {
+          "pokemonId": "latias-mega",
+          "displayName": "Latias Mega",
+          "types": [
+            "dragon",
+            "psychic"
+          ],
+          "typeDisplayNames": [
+            "Dragon",
+            "Psychic"
+          ],
+          "ability": {
+            "id": "levitate",
+            "displayName": "Levitate",
+            "effect": "This Pokemon is immune to Ground-type attacks and the effects of Spikes, Toxic Spikes, Sticky Web, and the Arena Trap Ability. The effects of Gravity, Ingrain, Smack Down, Thousand Arrows, and Iron Ball nullify the immunity. Thousand Arrows can hit this Pokemon as if it did not have this Ability."
+          },
+          "baseStats": {
+            "hp": 80,
+            "attack": 100,
+            "defense": 120,
+            "specialAttack": 140,
+            "specialDefense": 150,
+            "speed": 110
+          }
+        },
+        "usageOptions": {
+          "sourcePokemonId": "latias",
+          "sourceMonth": "2026-12",
+          "sourceDate": "2026-12-27",
+          "season": "M9",
+          "alternativeMoves": [
+            {
+              "id": "aurasphere",
+              "displayName": "Aura Sphere",
+              "type": "fighting",
+              "category": "Special",
+              "power": 80,
+              "usagePercent": 23.3,
+              "effect": "This move does not check accuracy."
+            }
+          ],
+          "items": [],
+          "natures": [],
+          "statPointSpreads": []
+        }
+      }
+    ],
+    "optimizationCandidates": []
+  },
+  "currentItem": null,
+  "qualityWarnings": []
+}

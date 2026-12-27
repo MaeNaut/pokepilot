@@ -1,0 +1,128 @@
+{
+  "id": "singles-ko-pokemon-low",
+  "generatedAt": "2026-12-27T19:49:18.577Z",
+  "model": "gpt-6-luna",
+  "reasoningEffort": "low",
+  "promptVersion": 121,
+  "regulation": "M-D",
+  "battleFormat": "singles",
+  "locale": "ko",
+  "teamSize": 6,
+  "inputSummary": {
+    "sets": [
+      {
+        "slotIndex": 0,
+        "pokemonId": "golisopod",
+        "nature": "Adamant",
+        "evs": {
+          "hp": 32,
+          "attack": 32,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 2,
+          "speed": 0
+        }
+      },
+      {
+        "slotIndex": 1,
+        "pokemonId": "garchomp",
+        "nature": "Jolly",
+        "evs": {
+          "hp": 2,
+          "attack": 32,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      },
+      {
+        "slotIndex": 2,
+        "pokemonId": "primarina",
+        "nature": "Modest",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        }
+      },
+      {
+        "slotIndex": 3,
+        "pokemonId": "meowscarada",
+        "nature": "Jolly",
+        "evs": {
+          "hp": 2,
+          "attack": 32,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      },
+      {
+        "slotIndex": 4,
+        "pokemonId": "latios",
+        "nature": "Timid",
+        "evs": {
+          "hp": 2,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 32,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      },
+      {
+        "slotIndex": 5,
+        "pokemonId": "heatran",
+        "nature": "Modest",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 32,
+          "specialDefense": 0,
+          "speed": 2
+        }
+      }
+    ],
+    "selectedSlot": 0
+  },
+  "inputHash": "96182fa6c63bd44171817bd9c1596505f40d67316a1d7f2fa29a506d4281ac82",
+  "execution": {
+    "durationMs": 7401,
+    "totalTokens": 15297,
+    "estimatedCostUsd": 0.0016812
+  },
+  "response": {
+    "version": 2,
+    "scope": "pokemon",
+    "title": "갑주무사",
+    "paragraphs": [
+      "갑주무사는 고집 성격에 공격 노력치 32, HP 노력치 32, 특방 노력치 2를 배분해 공격 194와 HP 182를 확보한 물리 공격수입니다. 현재 특성 위기회피는 HP가 절반을 넘는 상태에서 피해를 받아 절반 이하가 되면 아군으로 교체시키므로, 체력 구간에 따라 의도치 않게 전장을 이탈할 수 있습니다. 첫 등장 턴에만 선택할 수 있는 만나자마자와 상대가 공격기를 선택해야 성립하는 기습을 구분해 사용하고, 흡혈은 준 피해의 절반만큼 회복하는 지속전 수단으로 삼는 편이 좋습니다.",
+      "갑주무사나이트로 메가진화하면 메가갑주무사의 공격은 222, 방어는 195, 특방은 142가 되고, 벌레·강철 타입과 단단한발톱을 얻습니다. 단단한발톱은 접촉기 위력을 1.3배로 높이므로 네 기술과 모두 맞물리지만, 메가진화 뒤에도 스피드는 60이며 불꽃에 4배 약점을 갖습니다. 따라서 메가진화는 공격과 내구를 함께 올리는 선택인 동시에 불꽃 기술을 특히 경계해야 하는 선택입니다."
+    ],
+    "recommendations": [
+      {
+        "id": "mega-choice",
+        "title": "접촉기 압박이 필요한 대면에서 메가진화를 선택하는 편이 좋습니다.",
+        "reason": "만나자마자, 기습, 흡혈, 아이언헤드가 모두 접촉기이므로 메가진화 뒤에는 단단한발톱의 위력 상승을 네 기술에 적용할 수 있습니다. 다만 메가갑주무사는 불꽃에 4배 약점이며, 현재 위기회피의 교체 효과는 메가진화 뒤에는 적용되지 않으므로 체력 관리와 메가진화 시점을 함께 고려해야 합니다.",
+        "priority": "medium"
+      },
+      {
+        "id": "electric-cover",
+        "title": "전기 기술이 부담스러운 대면에서는 한카리아스와 함께 편성하는 편이 좋습니다.",
+        "reason": "현재 갑주무사는 전기에 약하지만 한카리아스는 전기에 면역이므로, 전기 공격을 의식한 선택지로 활용할 수 있습니다. 다만 한카리아스가 실제로 공격을 받아낼 수 있는지는 상대의 기술과 현재 체력에 달려 있으며, 타입 관계만으로 안전한 교체라고 단정할 수 없습니다.",
+        "priority": "medium"
+      }
+    ],
+    "source": "hosted",
+    "recommendationCandidates": [],
+    "optimizationCandidates": []
+  },
+  "currentItem": null,
+  "qualityWarnings": []
+}

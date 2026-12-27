@@ -4,15 +4,18 @@ import { TEAM_PRESETS } from "./teamPresets";
 import { parseShowdownTeam } from "../utils/showdownText";
 
 describe("public team presets", () => {
-  it("uses the canonical six-member public team without duplicating its sets", () => {
-    const preset = TEAM_PRESETS[0];
-    expect(preset.showdownText).toBe(readFileSync(new URL("../../public/help/kabamanda-team.txt", import.meta.url), "utf8"));
-    expect(preset.battleFormat).toBe("singles");
+  it("offers one preset per format with distinct selection IDs", () => {
+    expect(TEAM_PRESETS.map(team => team.battleFormat)).toEqual(["singles", "doubles"]);
+    expect(new Set(TEAM_PRESETS.map(team => team.id)).size).toBe(TEAM_PRESETS.length);
+  });
+
+  it.each(TEAM_PRESETS)("uses the published $battleFormat team including its sixth member", (preset) => {
+    const text = readFileSync(new URL(`../../public/help/${preset.battleFormat}-team.txt`, import.meta.url), "utf8");
+    expect(preset.showdownText).toBe(text);
     expect(preset.pokemon).toHaveLength(6);
-    expect(preset.pokemon.every((pokemon) => pokemon.iconSpriteUrl.endsWith(`${pokemon.pokemonId}.png`))).toBe(true);
-    expect(preset.pokemon[2].pokemonId).toBe("lucario-mega-z");
-    expect(parseShowdownTeam(preset.showdownText).map(set => set.pokemonName)).toEqual([
-      "Hippowdon", "Salamence-Mega", "Lucario-Mega-Z", "Archaludon", "Meowscarada", "Primarina",
-    ]);
+    expect(preset.pokemon.map(p => p.name)).toEqual(parseShowdownTeam(text).map(set => set.pokemonName));
+    expect(preset.pokemon.map(p => p.pokemonId)).toEqual(preset.battleFormat === "singles"
+      ? ["golisopod", "garchomp", "primarina", "meowscarada", "latios", "heatran"]
+      : ["regidrago", "whimsicott", "charizard", "rillaboom", "sneasler", "gholdengo"]);
   });
 });

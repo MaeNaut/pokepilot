@@ -1,0 +1,129 @@
+{
+  "id": "doubles-ko-team-low",
+  "generatedAt": "2026-12-27T19:53:26.226Z",
+  "model": "gpt-6-luna",
+  "reasoningEffort": "low",
+  "promptVersion": 121,
+  "regulation": "M-D",
+  "battleFormat": "doubles",
+  "locale": "ko",
+  "teamSize": 6,
+  "inputSummary": {
+    "sets": [
+      {
+        "slotIndex": 0,
+        "pokemonId": "regidrago",
+        "nature": "Timid",
+        "evs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 2,
+          "specialAttack": 32,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      },
+      {
+        "slotIndex": 1,
+        "pokemonId": "whimsicott",
+        "nature": "Timid",
+        "evs": {
+          "hp": 2,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 32,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      },
+      {
+        "slotIndex": 2,
+        "pokemonId": "charizard",
+        "nature": "Modest",
+        "evs": {
+          "hp": 2,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 32,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      },
+      {
+        "slotIndex": 3,
+        "pokemonId": "rillaboom",
+        "nature": "Adamant",
+        "evs": {
+          "hp": 32,
+          "attack": 32,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 2
+        }
+      },
+      {
+        "slotIndex": 4,
+        "pokemonId": "sneasler",
+        "nature": "Adamant",
+        "evs": {
+          "hp": 2,
+          "attack": 32,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      },
+      {
+        "slotIndex": 5,
+        "pokemonId": "gholdengo",
+        "nature": "Modest",
+        "evs": {
+          "hp": 2,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 32,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      }
+    ],
+    "selectedSlot": 0
+  },
+  "inputHash": "631c77d190c3c4b260d7bdc6e7407579ff58dd2296c4f0900c2e43d241c490d6",
+  "execution": {
+    "durationMs": 11374,
+    "totalTokens": 16199,
+    "estimatedCostUsd": 0.00195034
+  },
+  "response": {
+    "version": 2,
+    "scope": "team",
+    "title": "레지드래고 스팸",
+    "paragraphs": [
+      "엘풍과 레지드래고를 앞세워 순풍으로 행동 속도를 높이고, 레지드래고의 체력이 높을 때 드래곤에너지를 주력으로 압박하는 구성이 중심입니다. 드래곤에너지는 현재 체력에 따라 위력이 달라지므로 생명의구슬 반동을 감안해 방어로 체력을 보존할 시점을 고르는 것이 중요합니다. 완성된 4마리 구성은 레지드래고와 엘풍을 선봉으로, 리자몽과 고릴타를 후열에 두는 선택이 좋습니다.",
+      "리자몽은 유일한 메가 선택지이며, 메가리자몽Y로 메가진화하면 가뭄으로 햇빛을 전개해 열풍과 웨더볼을 강화할 수 있습니다. 이 경우에도 레지드래고와 엘풍의 순풍 중심 구성은 유지하면서, 후열의 리자몽을 전개해 불꽃 압박을 더하는 흐름이 자연스럽습니다. 고릴타는 속이기로 첫 턴의 방해 기회를 만들 수 있고, 그래스메이커의 그래스필드는 별도의 지형 효과로 유지되므로 햇빛과 함께 활용할 수 있습니다.",
+      "공격은 특수 기술 비중이 높지만 고릴타와 포푸니크가 물리 압박을 제공하며, 타부자고는 구애안경 때문에 첫 기술을 고른 뒤 기술 선택이 제한됩니다. 얼음과 비행 공격은 각각 여러 팀원을 압박하므로 선봉과 후열을 상대에 맞춰 조정해야 하며, 제공된 정보만으로 특정 공격을 안전하게 받아낼 수 있다고 단정하기는 어렵습니다."
+    ],
+    "recommendations": [
+      {
+        "id": "rec-opening",
+        "title": "엘풍과 레지드래고의 순풍 전개를 우선하는 편이 좋습니다.",
+        "reason": "엘풍이 순풍을 사용하면 4턴 동안 아군의 스피드가 두 배가 되고, 레지드래고는 높은 현재 체력일수록 강한 드래곤에너지를 노릴 수 있습니다. 대신 생명의구슬 반동으로 체력이 줄면 드래곤에너지의 위력도 감소하므로, 방어로 공격 기회를 늦추는 선택과 비교해야 합니다.",
+        "priority": "high"
+      },
+      {
+        "id": "rec-mega",
+        "title": "리자몽을 메가진화해 햇빛 압박을 보태는 편이 좋습니다.",
+        "reason": "메가리자몽Y의 가뭄은 등장 시 햇빛을 만들고 불꽃 공격을 강화하며, 리자몽의 열풍과 웨더볼을 활용할 수 있습니다. 순풍 지원을 함께 가져갈 수 있지만, 메가진화 선택은 리자몽 한 마리로 정해지므로 그 전개를 위해 다른 후열 자리를 내주는 비용이 있습니다.",
+        "priority": "medium"
+      }
+    ],
+    "source": "hosted",
+    "recommendationCandidates": [],
+    "optimizationCandidates": []
+  },
+  "currentItem": null,
+  "qualityWarnings": []
+}

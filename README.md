@@ -15,7 +15,7 @@ responsive web app.
 ## Highlights
 
 - Build, reorder, save, duplicate, and manage six-Pokemon teams with a six-slot bench.
-- Start a fresh first visit with the public Kabamanda example, or reload it from the team menu's Example teams section. Examples are editable working copies, not personal saved teams; saving or confirming analysis creates a normal saved team. Existing saved teams take priority, and logout or starting an empty team does not reload the example automatically.
+- Start a fresh first visit with the M-D preset for the active format, or load either example from the team menu's Example teams section. Examples are editable working copies, not personal saved teams; saving or confirming analysis creates a normal saved team. Existing saved teams take priority, and logout or starting an empty team does not reload the example automatically.
 - Public examples wait for the Pokemon catalog before loading so form names are ready on first render. Showdown imports preserve canonical form IDs even without a loaded catalog; Mega Lucario Z has explicit icon/artwork fallbacks when PokeAPI is unavailable.
 - Edit forms, items, abilities, natures, EVs, moves, Mega Evolution, and current HP.
 - Filter Pokemon, items, abilities, and moves against Regulation M-D legality.
@@ -123,7 +123,7 @@ Usage updates do not change the app's supported regulation or battle rules.
 - [Technical notes](./TECH_NOTES.md)
 - [Regulation M-D data](./docs/REGULATION_DATA.md)
 - [Account authentication](./docs/account-auth.md)
-- [PokePilot analysis examples](https://pokepilot.app/help/kabamanda-en.html) / [한국어](https://pokepilot.app/help/kabamanda-ko.html): real recorded results, screenshots, and a single-input Luna low/medium comparison.
+- M-D examples: [Mega Golisopod Offense](https://pokepilot.app/help/singles-en.html) / [싱글](https://pokepilot.app/help/singles-ko.html) and [Regidrago Spam](https://pokepilot.app/help/doubles-en.html) / [더블](https://pokepilot.app/help/doubles-ko.html). Each uses a complete six-member team and a five-member input for Find, with recorded GPT 6 Luna low results.
 - [AdSense readiness and review checklist](./docs/ADSENSE_READINESS.md)
 - [Operational metrics](./docs/OPERATIONAL_METRICS.md)
 - [Analysis request and capacity controls](./docs/ANALYSIS_OPERATIONS.md)

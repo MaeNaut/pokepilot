@@ -1,0 +1,1928 @@
+{
+  "id": "singles-ko-optimization-low",
+  "generatedAt": "2026-12-27T19:49:35.153Z",
+  "model": "gpt-6-luna",
+  "reasoningEffort": "low",
+  "promptVersion": 121,
+  "regulation": "M-D",
+  "battleFormat": "singles",
+  "locale": "ko",
+  "teamSize": 6,
+  "inputSummary": {
+    "sets": [
+      {
+        "slotIndex": 0,
+        "pokemonId": "golisopod",
+        "nature": "Adamant",
+        "evs": {
+          "hp": 32,
+          "attack": 32,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 2,
+          "speed": 0
+        }
+      },
+      {
+        "slotIndex": 1,
+        "pokemonId": "garchomp",
+        "nature": "Jolly",
+        "evs": {
+          "hp": 2,
+          "attack": 32,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      },
+      {
+        "slotIndex": 2,
+        "pokemonId": "primarina",
+        "nature": "Modest",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        }
+      },
+      {
+        "slotIndex": 3,
+        "pokemonId": "meowscarada",
+        "nature": "Jolly",
+        "evs": {
+          "hp": 2,
+          "attack": 32,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      },
+      {
+        "slotIndex": 4,
+        "pokemonId": "latios",
+        "nature": "Timid",
+        "evs": {
+          "hp": 2,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 32,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      },
+      {
+        "slotIndex": 5,
+        "pokemonId": "heatran",
+        "nature": "Modest",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 32,
+          "specialDefense": 0,
+          "speed": 2
+        }
+      }
+    ],
+    "selectedSlot": 2
+  },
+  "inputHash": "4ce8741c70e6af47700ab5e3b7e5903be149f313bdbc4643bc3e439298a7430c",
+  "execution": {
+    "durationMs": 6849,
+    "totalTokens": 21902,
+    "estimatedCostUsd": 0.0022047700000000004
+  },
+  "response": {
+    "version": 2,
+    "scope": "optimization",
+    "title": "누리레느",
+    "paragraphs": [
+      "누리레느는 돌격조끼와 체력 노력치 32를 바탕으로 특수 공격을 유지하면서 물거품아리아·문포스로 공격하고, 아쿠아제트와 퀵턴으로 마무리와 교체 흐름까지 담당합니다. 현재 조심 성격의 특수공격 14·방어 20 노력치 배분은 이 균형을 유지하며, 제안된 조심 성격의 특수공격 중심 배분은 특수공격을 176에서 195로 높이고 스피드를 80에서 82로 올리는 대신 방어가 114에서 94로 내려갑니다.",
+      "폭넓은 운용을 중시한다면 현재 배분이 더 균형적이며, 특수 공격의 압박을 강화하고 방어 감소를 감수할 수 있다면 특수공격 중심 배분이 유효한 대안입니다. 냉정 성격 배분은 공격이 94로 오르지만 스피드는 72로 내려가고 특수공격도 176에 머무르므로, 특수 공격 중심 변경보다 얻는 이점이 분명하지 않습니다. 앙코르와 자뭉열매를 묶은 제안은 앙코르로 기술을 제한할 수 있지만 퀵턴을 잃고 돌격조끼의 특수방어 상승도 포기하므로, 현재의 공격·교체 역할을 보존하는 선택과는 목적이 다릅니다."
+    ],
+    "recommendations": [
+      {
+        "id": "usage-spread-2",
+        "title": "특수공격 중심 배분을 선택하는 편이 좋습니다.",
+        "reason": "조심 성격과 체력 노력치 32를 유지하면서 특수공격 노력치를 14에서 32로 늘리고 속도 노력치 2를 배분해, 최종 특수공격은 176에서 195로, 스피드는 80에서 82로 상승합니다. 대신 방어가 114에서 94로 낮아지므로 물리 공격을 버티는 균형보다 특수 공격의 압박을 우선할 때 선택할 만합니다.",
+        "priority": "medium"
+      },
+      {
+        "id": "set-current",
+        "title": "현재 배분을 유지하는 편이 좋습니다.",
+        "reason": "특수공격 중심 배분보다 최종 방어가 20 높고, 문포스와 물거품아리아의 특수 공격 및 아쿠아제트와 퀵턴의 물리 기술을 모두 갖춘 현재 역할을 그대로 보존합니다. 더 높은 특수공격 수치보다 방어의 여유를 우선하거나 폭넓은 역할 균형을 원한다면 적합합니다.",
+        "priority": "medium"
+      }
+    ],
+    "source": "hosted",
+    "recommendationCandidates": [],
+    "optimizationCandidates": [
+      {
+        "id": "set-current",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "조심",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "assaultvest",
+        "itemDisplayName": "돌격조끼",
+        "itemChanged": false,
+        "moveIds": [
+          "moonblast",
+          "sparklingaria",
+          "aquajet",
+          "flipturn"
+        ],
+        "moveChanges": [],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "current",
+          "variant": "current",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-move-energyball-1",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "조심",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "assaultvest",
+        "itemDisplayName": "돌격조끼",
+        "itemChanged": false,
+        "moveIds": [
+          "moonblast",
+          "energyball",
+          "aquajet",
+          "flipturn"
+        ],
+        "moveChanges": [
+          {
+            "slotIndex": 1,
+            "currentMoveId": "sparklingaria",
+            "currentMoveDisplayName": "물거품아리아",
+            "optimizedMoveId": "energyball",
+            "optimizedMoveDisplayName": "에너지볼",
+            "sameTypeAndCategory": false
+          }
+        ],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "move",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 5,
+          "usagePercent": 17.5,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-move-energyball-0",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "조심",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "assaultvest",
+        "itemDisplayName": "돌격조끼",
+        "itemChanged": false,
+        "moveIds": [
+          "energyball",
+          "sparklingaria",
+          "aquajet",
+          "flipturn"
+        ],
+        "moveChanges": [
+          {
+            "slotIndex": 0,
+            "currentMoveId": "moonblast",
+            "currentMoveDisplayName": "문포스",
+            "optimizedMoveId": "energyball",
+            "optimizedMoveDisplayName": "에너지볼",
+            "sameTypeAndCategory": false
+          }
+        ],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "move",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 5,
+          "usagePercent": 17.5,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-move-energyball-3",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "조심",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "assaultvest",
+        "itemDisplayName": "돌격조끼",
+        "itemChanged": false,
+        "moveIds": [
+          "moonblast",
+          "sparklingaria",
+          "aquajet",
+          "energyball"
+        ],
+        "moveChanges": [
+          {
+            "slotIndex": 3,
+            "currentMoveId": "flipturn",
+            "currentMoveDisplayName": "퀵턴",
+            "optimizedMoveId": "energyball",
+            "optimizedMoveDisplayName": "에너지볼",
+            "sameTypeAndCategory": false
+          }
+        ],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "move",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 5,
+          "usagePercent": 17.5,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-move-energyball-2",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "조심",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "assaultvest",
+        "itemDisplayName": "돌격조끼",
+        "itemChanged": false,
+        "moveIds": [
+          "moonblast",
+          "sparklingaria",
+          "energyball",
+          "flipturn"
+        ],
+        "moveChanges": [
+          {
+            "slotIndex": 2,
+            "currentMoveId": "aquajet",
+            "currentMoveDisplayName": "아쿠아제트",
+            "optimizedMoveId": "energyball",
+            "optimizedMoveDisplayName": "에너지볼",
+            "sameTypeAndCategory": false
+          }
+        ],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "move",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 5,
+          "usagePercent": 17.5,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-loadout-encore-3-sitrusberry",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "조심",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "sitrusberry",
+        "itemDisplayName": "자뭉열매",
+        "itemChanged": true,
+        "moveIds": [
+          "moonblast",
+          "sparklingaria",
+          "aquajet",
+          "encore"
+        ],
+        "moveChanges": [
+          {
+            "slotIndex": 3,
+            "currentMoveId": "flipturn",
+            "currentMoveDisplayName": "퀵턴",
+            "optimizedMoveId": "encore",
+            "optimizedMoveDisplayName": "앙코르",
+            "sameTypeAndCategory": false
+          }
+        ],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "loadout",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 6,
+          "usagePercent": 15.4,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-loadout-encore-2-sitrusberry",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "조심",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "sitrusberry",
+        "itemDisplayName": "자뭉열매",
+        "itemChanged": true,
+        "moveIds": [
+          "moonblast",
+          "sparklingaria",
+          "encore",
+          "flipturn"
+        ],
+        "moveChanges": [
+          {
+            "slotIndex": 2,
+            "currentMoveId": "aquajet",
+            "currentMoveDisplayName": "아쿠아제트",
+            "optimizedMoveId": "encore",
+            "optimizedMoveDisplayName": "앙코르",
+            "sameTypeAndCategory": false
+          }
+        ],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "loadout",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 6,
+          "usagePercent": 15.4,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-loadout-encore-1-sitrusberry",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "조심",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "sitrusberry",
+        "itemDisplayName": "자뭉열매",
+        "itemChanged": true,
+        "moveIds": [
+          "moonblast",
+          "encore",
+          "aquajet",
+          "flipturn"
+        ],
+        "moveChanges": [
+          {
+            "slotIndex": 1,
+            "currentMoveId": "sparklingaria",
+            "currentMoveDisplayName": "물거품아리아",
+            "optimizedMoveId": "encore",
+            "optimizedMoveDisplayName": "앙코르",
+            "sameTypeAndCategory": false
+          }
+        ],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "loadout",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 6,
+          "usagePercent": 15.4,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-loadout-encore-0-sitrusberry",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "조심",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "sitrusberry",
+        "itemDisplayName": "자뭉열매",
+        "itemChanged": true,
+        "moveIds": [
+          "encore",
+          "sparklingaria",
+          "aquajet",
+          "flipturn"
+        ],
+        "moveChanges": [
+          {
+            "slotIndex": 0,
+            "currentMoveId": "moonblast",
+            "currentMoveDisplayName": "문포스",
+            "optimizedMoveId": "encore",
+            "optimizedMoveDisplayName": "앙코르",
+            "sameTypeAndCategory": false
+          }
+        ],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "loadout",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 6,
+          "usagePercent": 15.4,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-item-2",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "조심",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "sitrusberry",
+        "itemDisplayName": "자뭉열매",
+        "itemChanged": true,
+        "moveIds": [
+          "moonblast",
+          "sparklingaria",
+          "aquajet",
+          "flipturn"
+        ],
+        "moveChanges": [],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "item",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 2,
+          "usagePercent": 16.8,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-spread-2",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp",
+          "specialAttack"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "조심",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 32,
+          "specialDefense": 0,
+          "speed": 2
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 94,
+          "specialAttack": 195,
+          "specialDefense": 136,
+          "speed": 82
+        },
+        "itemId": "assaultvest",
+        "itemDisplayName": "돌격조끼",
+        "itemChanged": false,
+        "moveIds": [
+          "moonblast",
+          "sparklingaria",
+          "aquajet",
+          "flipturn"
+        ],
+        "moveChanges": [],
+        "changedStatPoints": 40,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": -20,
+          "specialAttack": 18,
+          "specialDefense": 0,
+          "speed": 2
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "spread",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 2,
+          "usagePercent": 4.2,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-move-encore-3",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "조심",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "assaultvest",
+        "itemDisplayName": "돌격조끼",
+        "itemChanged": false,
+        "moveIds": [
+          "moonblast",
+          "sparklingaria",
+          "aquajet",
+          "encore"
+        ],
+        "moveChanges": [
+          {
+            "slotIndex": 3,
+            "currentMoveId": "flipturn",
+            "currentMoveDisplayName": "퀵턴",
+            "optimizedMoveId": "encore",
+            "optimizedMoveDisplayName": "앙코르",
+            "sameTypeAndCategory": false
+          }
+        ],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "move",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 6,
+          "usagePercent": 15.4,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-move-calmmind-3",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "조심",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "assaultvest",
+        "itemDisplayName": "돌격조끼",
+        "itemChanged": false,
+        "moveIds": [
+          "moonblast",
+          "sparklingaria",
+          "aquajet",
+          "calmmind"
+        ],
+        "moveChanges": [
+          {
+            "slotIndex": 3,
+            "currentMoveId": "flipturn",
+            "currentMoveDisplayName": "퀵턴",
+            "optimizedMoveId": "calmmind",
+            "optimizedMoveDisplayName": "명상",
+            "sameTypeAndCategory": false
+          }
+        ],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "move",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 7,
+          "usagePercent": 11.1,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-move-psychicnoise-1",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "조심",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "assaultvest",
+        "itemDisplayName": "돌격조끼",
+        "itemChanged": false,
+        "moveIds": [
+          "moonblast",
+          "psychicnoise",
+          "aquajet",
+          "flipturn"
+        ],
+        "moveChanges": [
+          {
+            "slotIndex": 1,
+            "currentMoveId": "sparklingaria",
+            "currentMoveDisplayName": "물거품아리아",
+            "optimizedMoveId": "psychicnoise",
+            "optimizedMoveDisplayName": "사이코노이즈",
+            "sameTypeAndCategory": false
+          }
+        ],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "move",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 8,
+          "usagePercent": 8.8,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-move-icebeam-1",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "조심",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "assaultvest",
+        "itemDisplayName": "돌격조끼",
+        "itemChanged": false,
+        "moveIds": [
+          "moonblast",
+          "icebeam",
+          "aquajet",
+          "flipturn"
+        ],
+        "moveChanges": [
+          {
+            "slotIndex": 1,
+            "currentMoveId": "sparklingaria",
+            "currentMoveDisplayName": "물거품아리아",
+            "optimizedMoveId": "icebeam",
+            "optimizedMoveDisplayName": "냉동빔",
+            "sameTypeAndCategory": false
+          }
+        ],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "move",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 9,
+          "usagePercent": 7.1,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-move-surf-1",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "조심",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "assaultvest",
+        "itemDisplayName": "돌격조끼",
+        "itemChanged": false,
+        "moveIds": [
+          "moonblast",
+          "surf",
+          "aquajet",
+          "flipturn"
+        ],
+        "moveChanges": [
+          {
+            "slotIndex": 1,
+            "currentMoveId": "sparklingaria",
+            "currentMoveDisplayName": "물거품아리아",
+            "optimizedMoveId": "surf",
+            "optimizedMoveDisplayName": "파도타기",
+            "sameTypeAndCategory": true
+          }
+        ],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "move",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 10,
+          "usagePercent": 4.4,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-spread-1-quiet",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "quiet",
+        "natureDisplayName": "냉정",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 94,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 72
+        },
+        "itemId": "assaultvest",
+        "itemDisplayName": "돌격조끼",
+        "itemChanged": false,
+        "moveIds": [
+          "moonblast",
+          "sparklingaria",
+          "aquajet",
+          "flipturn"
+        ],
+        "moveChanges": [],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "spread",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 1,
+          "usagePercent": 15,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-item-4",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "조심",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "leftovers",
+        "itemDisplayName": "먹다남은음식",
+        "itemChanged": true,
+        "moveIds": [
+          "moonblast",
+          "sparklingaria",
+          "aquajet",
+          "flipturn"
+        ],
+        "moveChanges": [],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "item",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 4,
+          "usagePercent": 6.5,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-spread-1-bold",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "bold",
+        "natureDisplayName": "대담",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 125,
+          "specialAttack": 160,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "assaultvest",
+        "itemDisplayName": "돌격조끼",
+        "itemChanged": false,
+        "moveIds": [
+          "moonblast",
+          "sparklingaria",
+          "aquajet",
+          "flipturn"
+        ],
+        "moveChanges": [],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "spread",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 1,
+          "usagePercent": 15,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [
+            "specialAttack"
+          ],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-loadout-calmmind-3-sitrusberry",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "조심",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "sitrusberry",
+        "itemDisplayName": "자뭉열매",
+        "itemChanged": true,
+        "moveIds": [
+          "moonblast",
+          "sparklingaria",
+          "aquajet",
+          "calmmind"
+        ],
+        "moveChanges": [
+          {
+            "slotIndex": 3,
+            "currentMoveId": "flipturn",
+            "currentMoveDisplayName": "퀵턴",
+            "optimizedMoveId": "calmmind",
+            "optimizedMoveDisplayName": "명상",
+            "sameTypeAndCategory": false
+          }
+        ],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "loadout",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 7,
+          "usagePercent": 11.1,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-spread-2-quiet",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp",
+          "specialAttack"
+        ],
+        "natureId": "quiet",
+        "natureDisplayName": "냉정",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 32,
+          "specialDefense": 0,
+          "speed": 2
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 94,
+          "defense": 94,
+          "specialAttack": 195,
+          "specialDefense": 136,
+          "speed": 73
+        },
+        "itemId": "assaultvest",
+        "itemDisplayName": "돌격조끼",
+        "itemChanged": false,
+        "moveIds": [
+          "moonblast",
+          "sparklingaria",
+          "aquajet",
+          "flipturn"
+        ],
+        "moveChanges": [],
+        "changedStatPoints": 40,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": -20,
+          "specialAttack": 18,
+          "specialDefense": 0,
+          "speed": 2
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "spread",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 2,
+          "usagePercent": 4.2,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-move-encore-2",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "조심",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "assaultvest",
+        "itemDisplayName": "돌격조끼",
+        "itemChanged": false,
+        "moveIds": [
+          "moonblast",
+          "sparklingaria",
+          "encore",
+          "flipturn"
+        ],
+        "moveChanges": [
+          {
+            "slotIndex": 2,
+            "currentMoveId": "aquajet",
+            "currentMoveDisplayName": "아쿠아제트",
+            "optimizedMoveId": "encore",
+            "optimizedMoveDisplayName": "앙코르",
+            "sameTypeAndCategory": false
+          }
+        ],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "move",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 6,
+          "usagePercent": 15.4,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-loadout-calmmind-2-sitrusberry",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp"
+        ],
+        "natureId": "modest",
+        "natureDisplayName": "조심",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 114,
+          "specialAttack": 176,
+          "specialDefense": 136,
+          "speed": 80
+        },
+        "itemId": "sitrusberry",
+        "itemDisplayName": "자뭉열매",
+        "itemChanged": true,
+        "moveIds": [
+          "moonblast",
+          "sparklingaria",
+          "calmmind",
+          "flipturn"
+        ],
+        "moveChanges": [
+          {
+            "slotIndex": 2,
+            "currentMoveId": "aquajet",
+            "currentMoveDisplayName": "아쿠아제트",
+            "optimizedMoveId": "calmmind",
+            "optimizedMoveDisplayName": "명상",
+            "sameTypeAndCategory": false
+          }
+        ],
+        "changedStatPoints": 0,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 0
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "loadout",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 7,
+          "usagePercent": 11.1,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      },
+      {
+        "id": "usage-spread-2-bold",
+        "slotIndex": 2,
+        "focuses": [
+          "offense",
+          "defense",
+          "speed"
+        ],
+        "profiles": [],
+        "maxedStats": [
+          "hp",
+          "specialAttack"
+        ],
+        "natureId": "bold",
+        "natureDisplayName": "대담",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 32,
+          "specialDefense": 0,
+          "speed": 2
+        },
+        "evTotal": 66,
+        "finalStats": {
+          "hp": 187,
+          "attack": 84,
+          "defense": 103,
+          "specialAttack": 178,
+          "specialDefense": 136,
+          "speed": 82
+        },
+        "itemId": "assaultvest",
+        "itemDisplayName": "돌격조끼",
+        "itemChanged": false,
+        "moveIds": [
+          "moonblast",
+          "sparklingaria",
+          "aquajet",
+          "flipturn"
+        ],
+        "moveChanges": [],
+        "changedStatPoints": 40,
+        "statPointChanges": {
+          "hp": 0,
+          "attack": 0,
+          "defense": -20,
+          "specialAttack": 18,
+          "specialDefense": 0,
+          "speed": 2
+        },
+        "offenseBenchmarks": [],
+        "defenseBenchmarks": [],
+        "generalEvidence": {
+          "source": "usage",
+          "variant": "spread",
+          "sourceMonth": "2026-12",
+          "cutoff": 0,
+          "usageRank": 2,
+          "usagePercent": 4.2,
+          "usagePokemonId": "primarina",
+          "requestedUsagePokemonId": "primarina",
+          "roleStats": [
+            "specialAttack",
+            "attack"
+          ],
+          "reducedRoleStats": [],
+          "losesSlowSpeedRole": false
+        }
+      }
+    ]
+  },
+  "currentItem": "돌격조끼",
+  "qualityWarnings": []
+}

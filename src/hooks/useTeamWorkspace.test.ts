@@ -63,13 +63,13 @@ it("loads an editable example copy without a saved identity and saves under a ne
   expect(hook.current.activeSavedTeamId).toBeNull();
   expect(hook.current.hasUnsavedTeamChanges()).toBe(false);
   expect(localStorage.getItem("pokepilot.lastActiveTeam.v1")).toBeNull();
-  selectTeamPreset("kabamanda");
+  selectTeamPreset("regidrago");
   await act(async () => { hook.current.teamBuildState.patchSlot(1, { ability: "steadfast" }); });
   expect(hook.current.hasUnsavedTeamChanges()).toBe(true);
   expect(example.buildState?.abilityBySlot[1]).toBe("inner-focus");
   await act(async () => { hook.current.markWorkspaceSaved("new-copy", "Example"); });
   expect(hook.current.activeSavedTeamId).toBe("new-copy");
-  expect(getInitialTeamPresetId("kabamanda")).toBeNull();
+  expect(getInitialTeamPresetId("regidrago")).toBeNull();
 });
 
 it.each(["new-team", "account-change"] as const)("clears team, identity and builds on %s", async (reason) => {

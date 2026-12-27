@@ -19,21 +19,24 @@ import {
 
 afterEach(() => vi.unstubAllGlobals());
 describe("M-D production loading", () => {
-  it("keeps preset form IDs and Mega Lucario Z images when the index is not loaded", async () => {
+  it("keeps both preset IDs and Mega Lucario Z images when the index is not loaded", async () => {
     vi.stubGlobal("fetch", vi.fn(async (input: string) => {
       if (String(input).includes("pokeapi.co")) throw new Error("PokeAPI unavailable");
       const data = String(input).includes("showdown-battle") ? battle : legality;
       return { ok: true, json: async () => data };
     }));
-    const imported = await buildImportedShowdownSnapshot(TEAM_PRESETS[0].showdownText, {
+    const options = {
       pokemonIndex: [],
-      services: { fetchPokemon, fetchItem: async id => ({ id, name: id }) },
-    });
-    expect(imported.members.map(member => member?.id)).toEqual([
-      "hippowdon", "salamence-mega", "lucario-mega-z", "archaludon", "meowscarada", "primarina",
-    ]);
-    expect(imported.members[2]?.iconSpriteUrl).toContain("/champions/icons/10310.png");
-    expect(imported.members[2]?.spriteUrl).toContain("/official-artwork/10310.png");
+      services: { fetchPokemon, fetchItem: async (id: string) => ({ id, name: id }) },
+    };
+    for (const preset of TEAM_PRESETS) {
+      const imported = await buildImportedShowdownSnapshot(preset.showdownText, options);
+      expect(imported.members.map(member => member?.id)).toEqual(preset.pokemon.map(member => member.pokemonId));
+    }
+    const form = await buildImportedShowdownSnapshot("Lucario-Mega-Z @ Lucarionite Z\nAbility: Aura Guard\n- Aura Sphere", options);
+    expect(form.members[0]?.id).toBe("lucario-mega-z");
+    expect(form.members[0]?.iconSpriteUrl).toContain("/champions/icons/10310.png");
+    expect(form.members[0]?.spriteUrl).toContain("/official-artwork/10310.png");
     const legacyMember = await fetchPokemon("lucariomegaz");
     expect(legacyMember.id).toBe("lucario-mega-z");
     expect(legacyMember.spriteUrl).toContain("/official-artwork/10310.png");

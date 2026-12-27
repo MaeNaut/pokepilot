@@ -1,0 +1,128 @@
+{
+  "id": "singles-ko-team-low",
+  "generatedAt": "2026-12-27T19:46:55.568Z",
+  "model": "gpt-6-luna",
+  "reasoningEffort": "low",
+  "promptVersion": 121,
+  "regulation": "M-D",
+  "battleFormat": "singles",
+  "locale": "ko",
+  "teamSize": 6,
+  "inputSummary": {
+    "sets": [
+      {
+        "slotIndex": 0,
+        "pokemonId": "golisopod",
+        "nature": "Adamant",
+        "evs": {
+          "hp": 32,
+          "attack": 32,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 2,
+          "speed": 0
+        }
+      },
+      {
+        "slotIndex": 1,
+        "pokemonId": "garchomp",
+        "nature": "Jolly",
+        "evs": {
+          "hp": 2,
+          "attack": 32,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      },
+      {
+        "slotIndex": 2,
+        "pokemonId": "primarina",
+        "nature": "Modest",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 20,
+          "specialAttack": 14,
+          "specialDefense": 0,
+          "speed": 0
+        }
+      },
+      {
+        "slotIndex": 3,
+        "pokemonId": "meowscarada",
+        "nature": "Jolly",
+        "evs": {
+          "hp": 2,
+          "attack": 32,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      },
+      {
+        "slotIndex": 4,
+        "pokemonId": "latios",
+        "nature": "Timid",
+        "evs": {
+          "hp": 2,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 32,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      },
+      {
+        "slotIndex": 5,
+        "pokemonId": "heatran",
+        "nature": "Modest",
+        "evs": {
+          "hp": 32,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 32,
+          "specialDefense": 0,
+          "speed": 2
+        }
+      }
+    ],
+    "selectedSlot": 0
+  },
+  "inputHash": "cbc420a3c1c183c8f6539bb0e48bdaedcc7105413b38315dc3a757cbd1e59c8a",
+  "execution": {
+    "durationMs": 9694,
+    "totalTokens": 15451,
+    "estimatedCostUsd": 0.0019495650000000001
+  },
+  "response": {
+    "version": 2,
+    "scope": "team",
+    "title": "메가갑주무사 대면",
+    "paragraphs": [
+      "중심 구성은 한카리아스 선봉으로 스텔스록을 깔고, 상대 교체를 압박하며 메가갑주무사와 히드런이 마무리 기회를 잡게 하는 세 마리입니다. 한카리아스의 드래곤테일은 상대를 강제로 교체시켜 바위 함정 피해를 누적시키는 전환점이고, 메가갑주무사는 공격 32 노력치와 고집 성격에 더해 메가진화 후 공격 실능치가 222가 되어 만나자마자·기습으로 약해진 상대를 정리할 수 있습니다. 단단한발톱은 접촉기 위력을 높이므로 이 네 공격 모두에 적용되지만, 메가진화 전에는 위기회피가 체력 조건에 따라 갑주무사를 강제로 교체시킵니다.",
+      "상대가 초반부터 압박해 한카리아스가 함정을 설치하기 어렵거나, 빠른 교체 압박이 더 필요하면 마스카나를 선봉으로 두고 누리레느와 갑주무사를 뒤에 두는 선택지도 있습니다. 유턴과 퀵턴으로 공격 후 교체해 적절한 대면을 만들 수 있으며, 마스카나는 구애스카프 때문에 첫 행동 후 같은 기술만 선택할 수 있다는 대가가 있습니다. 이 선택지에서도 메가진화는 갑주무사 한 마리만 가능하며, 마스카나의 변환자재는 교대 후 첫 기술에만 발동합니다."
+    ],
+    "recommendations": [
+      {
+        "id": "hazard-core",
+        "title": "한카리아스를 선봉으로 두는 구성이 좋습니다.",
+        "reason": "스텔스록으로 상대 교체에 누적 피해를 주고 드래곤테일로 교체를 유도하면, 뒤의 메가갑주무사와 히드런이 정리할 상대를 만들기 쉽습니다. 얼음 공격에는 한카리아스가 약하므로 그 압박이 예상되면 함정 설치를 고집하지 않는 편이 낫습니다.",
+        "priority": "high"
+      },
+      {
+        "id": "pivot-alternative",
+        "title": "빠른 교체 압박에는 마스카나 선봉 선택이 좋습니다.",
+        "reason": "유턴으로 공격 뒤 갑주무사나 누리레느를 내보내는 전환이 필요할 때 유용하지만, 구애스카프의 기술 고정 때문에 상대의 교체에 따라 행동이 제한될 수 있습니다. 이 구성은 한카리아스의 스텔스록과 드래곤테일을 포기하므로 교체 피해 누적은 줄어듭니다.",
+        "priority": "medium"
+      }
+    ],
+    "source": "hosted",
+    "recommendationCandidates": [],
+    "optimizationCandidates": []
+  },
+  "currentItem": null,
+  "qualityWarnings": []
+}

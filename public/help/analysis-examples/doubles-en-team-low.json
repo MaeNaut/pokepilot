@@ -1,0 +1,135 @@
+{
+  "id": "doubles-en-team-low",
+  "generatedAt": "2026-12-27T19:50:19.328Z",
+  "model": "gpt-6-luna",
+  "reasoningEffort": "low",
+  "promptVersion": 121,
+  "regulation": "M-D",
+  "battleFormat": "doubles",
+  "locale": "en",
+  "teamSize": 6,
+  "inputSummary": {
+    "sets": [
+      {
+        "slotIndex": 0,
+        "pokemonId": "regidrago",
+        "nature": "Timid",
+        "evs": {
+          "hp": 0,
+          "attack": 0,
+          "defense": 2,
+          "specialAttack": 32,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      },
+      {
+        "slotIndex": 1,
+        "pokemonId": "whimsicott",
+        "nature": "Timid",
+        "evs": {
+          "hp": 2,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 32,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      },
+      {
+        "slotIndex": 2,
+        "pokemonId": "charizard",
+        "nature": "Modest",
+        "evs": {
+          "hp": 2,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 32,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      },
+      {
+        "slotIndex": 3,
+        "pokemonId": "rillaboom",
+        "nature": "Adamant",
+        "evs": {
+          "hp": 32,
+          "attack": 32,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 2
+        }
+      },
+      {
+        "slotIndex": 4,
+        "pokemonId": "sneasler",
+        "nature": "Adamant",
+        "evs": {
+          "hp": 2,
+          "attack": 32,
+          "defense": 0,
+          "specialAttack": 0,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      },
+      {
+        "slotIndex": 5,
+        "pokemonId": "gholdengo",
+        "nature": "Modest",
+        "evs": {
+          "hp": 2,
+          "attack": 0,
+          "defense": 0,
+          "specialAttack": 32,
+          "specialDefense": 0,
+          "speed": 32
+        }
+      }
+    ],
+    "selectedSlot": 0
+  },
+  "inputHash": "6f6950028e90e196393794fbf904ac28e3e9ac1998d71c569bf5dfc7713dfbb1",
+  "execution": {
+    "durationMs": 12244,
+    "totalTokens": 15933,
+    "estimatedCostUsd": 0.0019877400000000004
+  },
+  "response": {
+    "version": 2,
+    "scope": "team",
+    "title": "Regidrago Spam",
+    "paragraphs": [
+      "Build around Whimsicott’s Tailwind enabling Regidrago’s Dragon Energy, while keeping Charizard Mega Y as a separate Sun-powered branch. The practical first selection is Regidrago and Whimsicott up front, with Charizard and Rillaboom behind them; Tailwind helps the attackers act sooner, while Regidrago’s spread pressure depends on preserving its current HP. Its 32 Special Attack and 32 Speed Stat Points support that job, and Life Orb adds damage at the cost of post-attack HP. All six sets are valid, and Charizard Mega Y is the roster’s sole Mega option.",
+      "For a Sun-focused selection, lead Whimsicott and Charizard Mega Y, with Sneasler and Gholdengo in reserve. Mega activation gives Charizard Mega Y Drought and a displayed Special Attack of 232; Sun boosts Fire-type attack damage, and Charizard’s Weather Ball changes to Fire type and doubles in power under Sun. This branch still uses Whimsicott’s Tailwind, so it is a different damage emphasis rather than a separate speed-control mode. Rillaboom’s Grassy Terrain is another available field effect, but it does not replace Sun’s weather effects.",
+      "Choose the Regidrago selection when its spread attack is the priority, and the Charizard selection when Sun-boosted Fire attacks better suit the matchup. The roster has several attackers but no physical or special wall, so avoid treating a resistance as proof of a safe switch; the supplied type coverage does give Charizard a Ground immunity and Gholdengo an Ice resistance. Rillaboom’s 32 HP and 32 Attack Stat Points complement its Adamant nature, while its Assault Vest restricts it to damaging moves, including its selected Fake Out."
+    ],
+    "recommendations": [
+      {
+        "id": "tailwind-core",
+        "title": "Open with Tailwind beside Regidrago.",
+        "reason": "This gives the Dragon Energy plan its speed-support opening while preserving Charizard and Rillaboom as the backline. Dragon Energy’s power scales with Regidrago’s current HP, so its Life Orb recoil makes maintaining that HP an important cost to manage.",
+        "priority": "high"
+      },
+      {
+        "id": "sun-branch",
+        "title": "Activate Charizard Mega Y for the Sun branch.",
+        "reason": "Use this selection when stronger Fire-type pressure is more valuable than leading with Regidrago. Drought supplies Sun for Weather Ball’s Fire typing and doubled power, but this Mega choice is mutually exclusive with any other Mega activation; there is no other rostered Mega option.",
+        "priority": "medium"
+      },
+      {
+        "id": "rillaboom-option",
+        "title": "Bring Rillaboom when Fake Out or Grassy Terrain matters.",
+        "reason": "Rillaboom adds a first-turn Fake Out option and sets Grassy Terrain on switching in; its terrain also supports grounded Grass-type attacks. The cost is a slot that could instead go to Sneasler or Gholdengo, and Assault Vest means Rillaboom cannot select a status move.",
+        "priority": "medium"
+      }
+    ],
+    "source": "hosted",
+    "recommendationCandidates": [],
+    "optimizationCandidates": []
+  },
+  "currentItem": null,
+  "qualityWarnings": []
+}

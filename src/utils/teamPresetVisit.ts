@@ -18,14 +18,19 @@ export function clearTeamPresetSelection() {
   } catch { /* Do not block workspace changes when storage is unavailable. */ }
 }
 
-export function getInitialTeamPresetId(defaultId: string): string | null {
+export function getInitialTeamPresetId(
+  defaultId: string,
+  availableIds: readonly string[] = [defaultId],
+  tutorialCompletedAtEntry = getWorkspaceTutorialCompleted(),
+): string | null {
   try {
     const selected = localStorage.getItem(selectionKey);
     const visited = localStorage.getItem(visitKey);
     const existingWorkspace = Boolean(getStoredTeamsAccountId() || getLastActiveTeamId() ||
-      getStoredTeams().length || getWorkspaceTutorialCompleted());
+      getStoredTeams().length || tutorialCompletedAtEntry);
     localStorage.setItem(visitKey, "seen");
-    if (selected === defaultId) return selected;
+    if (selected && availableIds.includes(selected)) return selected;
+    if (selected) localStorage.removeItem(selectionKey);
     if (visited || existingWorkspace) return null;
     // Persist intent before hydration so StrictMode and reloads can resume it.
     selectTeamPreset(defaultId);
