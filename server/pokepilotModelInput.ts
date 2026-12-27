@@ -5,6 +5,7 @@ import type { CopilotMechanicEntry } from "../src/utils/copilotMechanics.js";
 import { createPokemonDefensiveProfile } from "../src/utils/teamDiagnostics.js";
 import { itemInventory, megaProjection } from "./pokepilotBuildFacts.js";
 import { adjustedSpeed, battleReference } from "./pokepilotTurnFacts.js";
+import { typeReference } from "./pokepilotTypeFacts.js";
 
 const ownerMechanicsInstructions =
   "Each set.mechanics links effects to that current set's selected moves, " +
@@ -59,14 +60,14 @@ function bindOwnerMechanics(request: CopilotAnalysisRequest) {
     };
   });
   const modelRequest: OwnerBoundRequest = linked ? { ...request, sets } : request;
-  return { request: modelRequest, linked, reference: battleReference(request, move, ability) };
+  return { request: modelRequest, linked, reference: battleReference(request, move, ability, item) };
 }
 
 function currentOwner(set: CopilotSetSnapshot, request: CopilotAnalysisRequest) {
   const { weaknesses, resistances, immunities } = set.defensiveProfile;
   return {
     slotIndex: set.slotIndex, pokemonId: set.pokemonId, displayName: set.displayName,
-    types: set.types, ability: set.ability, item: set.item, speed: set.stats?.speed,
+    types: set.types, ability: set.ability, item: set.item, baseSpeed: set.baseStats?.speed, speed: set.stats?.speed,
     ...(set.megaEvolution && { projected: {
       displayName: set.megaEvolution.displayName, types: set.megaEvolution.types,
       ability: set.megaEvolution.ability, speed: set.megaEvolution.stats?.speed,
@@ -84,6 +85,7 @@ function ownerIndex(request: CopilotAnalysisRequest, reference: ReturnType<typeo
   const inventory = itemInventory(request);
   const evidence = {
     ...(reference && { battleReference: reference }),
+    typeReference: typeReference(request),
     ...(inventory && { itemInventory: {
       roster: inventory.roster,
       samples: packTable(inventory.samples) ?? inventory.samples,

@@ -449,7 +449,15 @@ async function writeDataFile(filename, payload) {
 }
 
 // The Worker and the local estimate share a small projection, not the full species/move database.
-async function writeBattleReference(moves) {
+async function writeBattleReference(moves, abilities, regulation) {
+  const ko = JSON.parse(await readFile(resolve(projectRoot, "src/i18n/data/ko-game-data.json"), "utf8"));
+  const legal = new Set(regulation.abilityByPokemon.flatMap(([, ids]) => ids));
+  const entryStageEffects = abilities
+    .filter(a => legal.has(a.showdownId) && /on switch-in.*\bstages?\b/i.test(a.shortDescription))
+    .map(a => ({
+      id: a.showdownId, name: a.name, ko: ko.abilities[a.showdownId],
+      effect: a.description || a.shortDescription,
+    }));
   const targets = {};
   const targetRules = {};
   const fields = {};
@@ -467,7 +475,7 @@ async function writeBattleReference(moves) {
   }
   await writeFile(
     resolve(projectRoot, "server", "battleReference.generated.json"),
-    `${JSON.stringify({ targets, targetRules, fields })}\n`,
+    `${JSON.stringify({ targets, targetRules, fields, entryStageEffects })}\n`,
     "utf8",
   );
 }
@@ -523,9 +531,10 @@ export async function generateShowdownCatalogs() {
     throw new Error("Missing Champions M-D species, items, move data or descriptions.");
   }
 
+  const abilities = normalizeAbilities(withChampionsText(rawAbilities, abilityText));
   await mkdir(outputDirectory, { recursive: true });
   await Promise.all([
-    writeBattleReference(moves),
+    writeBattleReference(moves, abilities, snapshot),
     writeDataFile("showdown-battle-md.json", {
       species: battleSpecies,
       moves,
@@ -540,7 +549,7 @@ export async function generateShowdownCatalogs() {
       schemaVersion: 1,
       generatedAt,
       source: SOURCES.abilities,
-      abilities: normalizeAbilities(withChampionsText(rawAbilities, abilityText)),
+      abilities,
     }),
     writeDataFile("showdown-regulation-md.json", snapshot),
   ]);
@@ -550,8 +559,13 @@ export async function generateShowdownCatalogs() {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (process.argv.includes("--reference-only")) {
-    const local = await readFile(resolve(outputDirectory, "showdown-battle-md.json"), "utf8");
-    await writeBattleReference(JSON.parse(local).moves);
+    const readData = async name => JSON.parse(await readFile(resolve(outputDirectory, name), "utf8"));
+    const [battle, catalog, regulation] = await Promise.all([
+      readData("showdown-battle-md.json"),
+      readData("showdown-abilities-md.json"),
+      readData("showdown-regulation-md.json"),
+    ]);
+    await writeBattleReference(battle.moves, catalog.abilities, regulation);
   } else {
     await generateShowdownCatalogs();
   }

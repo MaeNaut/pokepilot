@@ -1,5 +1,77 @@
 # PokePilot Model Evaluation
 
+## v121 vs v122: M-D public teams (December 27, 2026 UTC)
+
+**Local experiment, not a release decision.** Specific explanations improved
+but were not reliable enough to replace the public examples. Do not infer
+overall accuracy from two hand-picked teams. The release decisions below
+describe earlier iterations.
+
+[77 per-response grades, costs and hashes](evaluations/md-luna-low-v121-v122-2026-12-27.csv).
+Fresh Korean GPT-6 Luna low calls (default tier, 8,000 output cap, evaluation
+cache namespace, no retries). The old adapter was frozen before changes.
+Original requests matched the published input hashes. Version order alternated
+by scope and round, with up to three calls in flight, not shared random seeds.
+Both versions used the same six builds per team. ST/SP changed from 48 to 56
+current defensive rows in v122; DT/DP/DO had identical raw inputs. For DR,
+the original sixth slot is empty and both arms use corrected candidate form
+stats (female Indeedee base Speed 85, not a guaranteed effective Speed tie).
+SL is five extra v122 team runs on the exact 48-row ST-v121 request,
+excluded from every paired result. The comparison includes input changes
+and instructions together; it cannot attribute the gain to either alone.
+
+Grades were assigned from original paragraphs and recommendation text with
+version labels hidden. Each column counts explicit coverage of that relationship,
+not a full response pass. Empty numeric cells are out of scope. Unrelated mistakes
+do not erase a valid explanation. A different switch or selection is not an error.
+No rubric, sample answer, team-specific lookup or text substitution was added to
+model inference. The two resulting article sets remain unedited.
+
+| Team explanation (10 runs per format per version) | v121 | v122 |
+| --- | ---: | ---: |
+| Singles: any reciprocal pair, exploratory | 0 | 10 |
+| Primarina for Mega Golisopod's Fire weakness | 0 | 3 |
+| Both directions, including Grass or Poison in return | 0 | 1 |
+| Heatran for Latios / Latios for Heatran / both | 1 / 0 / 0 | 0 / 2 / 0 |
+| Electric weakness lost / explicitly neutral / neutral plus stay vs switch | 0 / 0 / 0 | 1 / 0 / 0 |
+| Doubles: Fairy blocks Dragon and Gholdengo can hit it with Make It Rain | 0 | 4 |
+| Steel resists Dragon and Charizard can hit it with Fire | 0 | 1 |
+| Both barriers with distinct answers in the same response | 0 | 1 |
+| Sneasler's Fighting and Poison attacks mapped to Steel and Fairy | 0 | 0 |
+
+The exploratory pair count accepts different legal forms at different times if
+stated, and requires an incoming type in each direction for the same two team
+members. Most pairs involved Garchomp. SL also produced 5/5 such pairs,
+but 3/5 warnings. One DT-v122 reply grouped Steel and Fairy under Make It
+Rain. It earned barrier recognition only, not the two countermeasures.
+
+- SP/DP: three individual reports per version on Golisopod and Regidrago.
+  No complete Electric decision or two-barrier explanation. One SP-v122
+  described losing the weakness without the multiplier and decision.
+- DR: five sixth-slot recommendations per version. Indeedee-F was discussed
+  5 vs 3 times. Explicit terrain replacement in both directions in the same
+  reply: 0 vs 0. A generic last-setter remark alone did not earn both directions.
+- DO: five Sneasler optimizations each. Own Close Combat drop and White Herb:
+  3 vs 5. Opposing stat drop, consumption and Unburden: 0 vs 0.
+  Also absent from the doubles team reports.
+
+All 77 calls had distinct response IDs. The reviewed public objects matched
+the returned analysis objects exactly. Internal grounding warnings affected
+3/36 vs 7/36 paired responses (team only: 2/20 vs 6/20). These include
+mistaken slot/form references and treating a temporary item immunity as an
+intrinsic one; audit consistency and prose accuracy are distinct. The CSV
+records raw and remaining audit counts separately. Its hashes cover the
+published input, actual analysis request, prepared prompt parts, model output
+and public analysis respectively, using SHA-256 of compact JSON.
+
+Mean team input/output went from 14,046/2,044 to 15,909/2,267 tokens.
+Mean team cost went from $0.002079 to $0.002346 (+12.8%). Median team wall
+time was 12.08s vs 15.60s under concurrent load. Total estimated costs from
+SDK usage and the repository rate table were $0.081167 vs $0.088828
+(36 each), plus $0.012195 for SL: $0.182191 of a $0.25 cap. Without cache
+discounts or writes the paired costs would be $0.093950 vs $0.102681.
+These estimates are not reconciled invoices.
+
 ## v120 vs v121: five fresh paired rounds (December 27, 2026 UTC)
 
 **Release decision: retain v121 on Luna low and pause prompt changes.**

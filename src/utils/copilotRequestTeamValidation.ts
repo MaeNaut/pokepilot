@@ -2,6 +2,9 @@ import { pokemonMoveFieldEffectKinds, pokemonMoveStatStages, pokemonMoveTargets,
 import { hasOnlyKeys, isBoundedInteger, isNonEmptyString, isPokemonTypeArray, isSlotIndex, isStringArray, pokemonTypeSet, teamConceptIds, teamConceptIdSet, teamRoleIds } from "./copilotRequestValidationPrimitives.js";
 import { copilotResponsibilityIds } from "./copilotResponsibilities.js";
 import { isRecord } from "./typeGuards.js";
+import { ACTIVE_TEAM_SIZE } from "../data/teamLimits.js";
+
+const teamPairs = ACTIVE_TEAM_SIZE * (ACTIVE_TEAM_SIZE - 1) / 2;
 
 function hasValidMechanicEntry(value: unknown) {
   return (
@@ -231,7 +234,7 @@ export function hasValidTactics(value: unknown) {
         hasFieldEffect(setter.fieldEffect),
     ) &&
     Array.isArray(value.unconditionalSpeedOrder) &&
-    value.unconditionalSpeedOrder.length <= 15 &&
+    value.unconditionalSpeedOrder.length <= teamPairs &&
     value.unconditionalSpeedOrder.every(
       (order) =>
         isRecord(order) &&
@@ -241,7 +244,8 @@ export function hasValidTactics(value: unknown) {
         order.fasterSlotIndex !== order.slowerSlotIndex,
     ) &&
     Array.isArray(value.defensiveCoverage) &&
-    value.defensiveCoverage.length <= 48 &&
+    // For each incoming type a pair can cover a weakness in at most one direction.
+    value.defensiveCoverage.length <= teamPairs * pokemonTypes.length &&
     value.defensiveCoverage.every(
       (coverage) =>
         isRecord(coverage) &&

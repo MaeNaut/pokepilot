@@ -6,13 +6,13 @@ import {
 } from "../api/battleUsage";
 import { getPokemonLookupAliases } from "./pokemonAliases";
 import { normalizeShowdownId } from "../api/showdownIds";
-import { loadShowdownData } from "../api/showdownData";
+import {
+  findShowdownSpecies,
+  loadShowdownData,
+  type ShowdownDataSnapshot,
+} from "../api/showdownData";
 import { fetchItemIndex } from "../api/showdownCatalog";
 import { enrichRecommendationUsage, type PokemonRecommendationUsageOptions } from "./pokemonRecommendationUsage";
-import type {
-  ShowdownDataSnapshot,
-  ShowdownSpeciesData,
-} from "../api/showdownData";
 import type { ShowdownLegalitySnapshot } from "../api/showdownLegality";
 import {
   getLegalMoves,
@@ -641,22 +641,6 @@ function normalizeRecommendationAbilities(
     });
 }
 
-function resolveShowdownSpecies(
-  option: PokemonRecommendationOption,
-  showdownData: ShowdownDataSnapshot | null,
-) {
-  if (!showdownData) {
-    return null;
-  }
-
-  const lookupIds = [option.id, option.speciesKey].map(normalizeShowdownId);
-  return (
-    lookupIds
-      .map((lookupId) => showdownData.speciesById[lookupId])
-      .find((species): species is ShowdownSpeciesData => Boolean(species)) ?? null
-  );
-}
-
 function resolveUsageSet(
   option: PokemonRecommendationOption,
   usageSets: BattleUsageSet[] | null | undefined,
@@ -984,7 +968,10 @@ function scorePokemonRecommendationCandidates({
   return orderedOptions.map((option) => {
     const usageSet = resolveUsageSet(option, usageSets);
     const usageRank = usageSet?.usageRank ?? rankByOptionId.get(option.id) ?? null;
-    const species = resolveShowdownSpecies(option, showdownData);
+    const species = findShowdownSpecies(showdownData, [
+      ...getPokemonLookupAliases(option.id),
+      option.speciesKey,
+    ]);
     const baseStats = species?.baseStats ?? null;
     const commonMoves = getCommonMoves(usageSet, showdownData);
     const commonSet = createCommonSet(usageSet, showdownData, option);

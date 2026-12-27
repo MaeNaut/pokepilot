@@ -115,6 +115,29 @@ const showdownData: ShowdownDataSnapshot = {
 
 afterEach(() => vi.restoreAllMocks());
 
+it.each([
+  ["indeedee-female", "indeedeef"],
+  ["indeedee-male", "indeedee"],
+])("uses the matching form's base stats for %s", (id, expectedId) => {
+  const snapshot = showdownApi.normalizeShowdownSnapshot({
+    indeedee: { baseStats: { hp: 60, atk: 65, def: 55, spa: 105, spd: 95, spe: 95 } },
+    indeedeef: { baseStats: { hp: 70, atk: 55, def: 65, spa: 95, spd: 105, spe: 85 } },
+  }, {});
+  const [candidate] = rankPokemonRecommendationCandidates({
+    options: [{
+      id, speciesKey: "indeedee", displayName: id,
+      types: ["psychic", "normal"], typeDisplayNames: ["Psychic", "Normal"],
+      abilities: [{ id: "psychicsurge", displayName: "Psychic Surge" }],
+      legalMoveIds: [],
+    }],
+    filters: { types: [], ability: null, moves: [] },
+    occupiedSpeciesKeys: new Set(), diagnostics, existingMegaOptionCount: 0,
+    usageIds: ["indeedee", "indeedee-f"], showdownData: snapshot,
+  });
+
+  expect(candidate.baseStats).toEqual(snapshot.speciesById[expectedId].baseStats);
+});
+
 it("uses exact gender usage before a higher-ranked base species sample", () => {
   const candidate = rankPokemonRecommendationCandidates({
     options: [{ ...options[0], id: "meowstic-female", speciesKey: "meowstic", abilities: [{ id: "competitive", displayName: "Competitive" }] }],

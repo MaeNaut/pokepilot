@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { normalizeMoveTarget } from "../src/api/showdownData";
 import { defaultEvs } from "../src/data/natures";
 import type { CopilotAnalysisRequest, CopilotSetSnapshot } from "../src/utils/copilotContracts";
+import { createCopilotTeamTactics } from "../src/utils/copilotTeamTactics";
+import { createPokemonDefensiveProfile } from "../src/utils/teamDiagnostics";
 import type { CopilotGroundedModelOutput, CopilotModelOutput, CopilotStrategyPlan } from "../src/utils/copilotModelTypes";
 import reference from "./battleReference.generated.json";
 import { createPokePilotPromptParts } from "./pokepilotPromptParts";
@@ -216,7 +218,112 @@ describe("team selection in delivered analysis", () => {
   });
 });
 
+describe("form and move evidence", () => {
+  it("derives both directions from profiles despite an incomplete legacy table or reordered slots", () => {
+    const a = member(1, "One", 80);
+    const b = member(5, "Two", 100);
+    a.defensiveProfile = createPokemonDefensiveProfile({ types: ["water"] });
+    b.defensiveProfile = createPokemonDefensiveProfile({ types: ["fire"] });
+    a.megaEvolution = {
+      ...member(1, "New", 90),
+      defensiveProfile: createPokemonDefensiveProfile({ types: ["grass"] }),
+    };
+    b.megaEvolution = {
+      ...member(5, "Other", 90),
+      defensiveProfile: createPokemonDefensiveProfile({ types: ["ground"] }),
+    };
+    const req = team(a, b);
+    req.tactics = createCopilotTeamTactics(req.sets, req.mechanics, "singles");
+    req.tactics.defensiveCoverage = [];
+    const data = () => JSON.parse(serializePokePilotModelRequest(req).text).typeReference;
+    const facts = data();
+    expect(facts.damageTakenChanges.rows).toContainEqual([1, "electric", 2, 0.5]);
+    expect(facts.damageTakenChanges.rows).toContainEqual([5, "electric", 1, 0]);
+    expect(facts.damageTakenChanges.rows).toContainEqual([1, "grass", 2, 0.5]);
+    expect(facts.damageTakenChanges.rows).toContainEqual([5, "rock", 2, 0.5]);
+    expect(facts.pairs.rows).toEqual([
+      [1, 5, null, { grass: 0.5 }, { water: 0.5 }],
+      [1, 5, 5, { electric: 0 }, { ice: 0.5, water: 0.5 }],
+      [1, 5, 1, { fire: 0.5, ice: 0.5, bug: 0.5 }, { ground: 0.5, water: 0.5 }],
+    ]);
+    req.sets.reverse();
+    expect(data()).toEqual(facts);
+    expect(req.tactics.defensiveCoverage).toEqual([]);
+    a.megaEvolution = null;
+    a.isMegaForm = true;
+    expect(data().pairs.rows).toEqual([facts.pairs.rows[0]]);
+  });
+
+  it("indexes only powered attacks by listed type without assigning attacks to teammates", () => {
+    const set = member(4, "Sample", 100);
+    const attack = {
+      id: "hit", name: "Hit", displayName: "Hit", type: "electric", category: "special",
+      power: 55, spreadTarget: null,
+    } as const;
+    set.moves = [attack, { ...attack, id: "boost", category: "status" },
+      { ...attack, id: "fixed", power: null }];
+    const req = team(set);
+    req.scope = "pokemon";
+    req.selectedSlot = 4;
+    const { typeReference: facts } = JSON.parse(serializePokePilotModelRequest(req).text);
+    expect(facts.selectedByBaseType).toEqual({ electric: [[4, "hit"]] });
+    expect(facts.vsSingleType.ground).toEqual({ electric: 0 });
+    expect(facts.vsSingleType.water).toEqual({ electric: 2 });
+    expect(facts.vsSingleType.grass).toEqual({ electric: 0.5 });
+    expect(facts.vsSingleType.normal).toEqual({});
+    expect(facts.pairs).toBeUndefined();
+  });
+});
+
 describe("neutral battle references", () => {
+  it("keeps candidate field sources conditional and does not infer speed from base stats", () => {
+    const source = member(3, "Existing", 110);
+    source.baseStats = { ...defaultEvs, speed: 95 };
+    source.ability = "Misty Surge";
+    const req = team(source);
+    req.scope = "recommendation";
+    req.mechanics.abilities = [{ id: "mistysurge", displayName: "Misty Surge" }];
+    req.recommendationCandidates = [{
+      pokemonId: "option", types: ["electric"], fit: { resistsTeamThreats: [] },
+      abilities: [{ id: "electricsurge" }, { id: "drought" }],
+      baseStats: { ...defaultEvs, speed: 95 },
+      target: { mode: "replacement", slotIndex: 3 },
+      commonSet: { ability: "Electric Surge", moves: [] },
+    }] as unknown as CopilotAnalysisRequest["recommendationCandidates"];
+    const { text } = serializePokePilotModelRequest(req);
+    const { battleReference: facts, currentTeam } = JSON.parse(text);
+    expect(currentTeam[0]).toMatchObject({ speed: 110, baseSpeed: 95 });
+    expect(facts.abilitySources).toEqual([
+      { slotIndex: 3, form: "current", abilityId: "mistysurge", fieldRef: "mistyterrain" },
+    ]);
+    expect(facts.sampleAbilitySources).toEqual([{
+      candidateId: "option", targetSlotIndex: 3, form: "current", abilityId: "electricsurge",
+      baseSpeed: 95, fieldRef: "electricterrain",
+    }]);
+    expect(Object.keys(facts.fieldMoves).sort()).toEqual(["electricterrain", "mistyterrain"]);
+    expect(expandModelInput(text)).toEqual(req);
+  });
+
+  it("indexes catalog events without attributing an opponent, consumption or a speed change", () => {
+    const holder = member(5, "Holder", 101);
+    holder.item = "Sample";
+    const req = team(holder, member(1, "Other", 95));
+    req.locale = "ko";
+    req.mechanics.items = [{ id: "sample", displayName: "Sample", effect: "Reacts to lowered stat stages." }];
+    const { text } = serializePokePilotModelRequest(req);
+    const data = JSON.parse(text);
+    expect(data.battleReference.entryStageEffects).toContainEqual({
+      id: "intimidate", displayName: "위협", effect: expect.stringContaining("opposing Pokemon"),
+    });
+    expect(data.battleReference.entryStageEffects.length).toBeGreaterThan(1);
+    expect(data.sets[0].mechanics.ability).toBeUndefined();
+    expect(data.currentTeam[0].speed).toBe(101);
+    expect(data.currentTeam[0].speedWithHeldItem).toBeUndefined();
+    expect(expandModelInput(text)).toEqual(req);
+    holder.item = null;
+    expect(JSON.parse(serializePokePilotModelRequest(req).text).battleReference).toBeUndefined();
+  });
+
   it("keeps the generated projection in sync with the regulation data", () => {
     const { moves } = JSON.parse(readFileSync("public/data/showdown-battle-md.json", "utf8")) as {
       moves: Record<string, { name: string; target?: string; weather?: string;

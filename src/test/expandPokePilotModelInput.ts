@@ -29,6 +29,7 @@ export function expandModelInput(text: string, stripModelEvidence = true): unkno
     analysisTarget?: unknown;
     currentTeammates?: unknown;
     battleReference?: unknown;
+    typeReference?: unknown;
     itemInventory?: unknown;
     recommendationCandidates: Array<{ fit: {
       teamThreatDefense?: Array<{ type: string }>;
@@ -41,6 +42,7 @@ export function expandModelInput(text: string, stripModelEvidence = true): unkno
     delete expanded.analysisTarget;
     delete expanded.currentTeammates;
     delete expanded.battleReference;
+    delete expanded.typeReference;
     delete expanded.itemInventory;
     for (const candidate of expanded.recommendationCandidates) {
       const { fit } = candidate;

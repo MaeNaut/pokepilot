@@ -176,6 +176,6 @@ export function createCopilotTeamTactics(
     sharedMoveSequences: sharedMoveSequences.slice(0, 12),
     fieldSetters: fieldSetters.slice(0, 24),
     unconditionalSpeedOrder,
-    defensiveCoverage: createDefensiveCoverage(sets).slice(0, 48),
+    defensiveCoverage: createDefensiveCoverage(sets),
   };
 }

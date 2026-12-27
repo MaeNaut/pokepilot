@@ -1,5 +1,6 @@
 import { normalizeShowdownId as id } from "../src/api/showdownIds.js";
 import { normalizeMoveTarget } from "../src/api/showdownData.js";
+import { koGameOverrides } from "../src/i18n/data/koOverrides.js";
 import { getAutomaticFieldReference } from "../src/calculator/automaticEnvironment.js";
 import type { CopilotAnalysisRequest, CopilotSetSnapshot } from "../src/utils/copilotContracts.js";
 import type { CopilotMechanicEntry } from "../src/utils/copilotMechanics.js";
@@ -31,7 +32,8 @@ export function adjustedSpeed(set: CopilotSetSnapshot, request: CopilotAnalysisR
 export function battleReference(
   request: CopilotAnalysisRequest,
   lookupMove: (value: string) => CopilotMechanicEntry | null,
-  lookupAbility: (value: string) => CopilotMechanicEntry | null,
+  lookupAbility: (value: string | null) => CopilotMechanicEntry | null,
+  lookupItem: (value: string | null) => CopilotMechanicEntry | null,
 ) {
   const selected = new Set(request.sets.flatMap(set => set.moves.map(move => id(move.id))));
   const options = new Set([
@@ -80,7 +82,34 @@ export function battleReference(
     fieldIds.add(field.moveId);
     return [{ slotIndex: set.slotIndex, form: owner === set ? "current" : "mega", abilityId, fieldRef: field.moveId }];
   }));
-  if (!selectedTargets.size && !optionTargets.size && !opponentTargets.size && !fieldIds.size && !priorities.length) return;
+  const sampleAbilitySources = request.recommendationCandidates.flatMap(candidate => {
+    const sampleAbility = id(candidate.commonSet?.ability ?? "");
+    const current = candidate.abilities.find(a => id(a.id) === sampleAbility);
+    return [current, candidate.megaEvolution?.ability].flatMap((ability, index) => {
+      if (!ability) return [];
+      const abilityId = id(ability.id);
+      const field = getAutomaticFieldReference(abilityId);
+      if (!field || !fields.has(field.moveId)) return [];
+      fieldIds.add(field.moveId);
+      return [{
+        candidateId: candidate.pokemonId, targetSlotIndex: candidate.target.slotIndex,
+        form: index ? "mega" : "current", abilityId, fieldRef: field.moveId,
+        baseSpeed: (index ? candidate.megaEvolution : candidate)?.baseStats?.speed,
+      }];
+    });
+  });
+
+  // Supply possible events from the catalog, never an assumed opponent or a resolved combo.
+  const stageSensitive = request.sets.some(set =>
+    [lookupAbility(set.ability), lookupAbility(set.megaEvolution?.ability ?? null), lookupItem(set.item)]
+      .some(entry => /\bstages?\b|\bstat(?:s)? (?:is |are )?(?:lowered|raised)/i.test(entry?.effect ?? "")));
+  const entryStageEffects = stageSensitive
+    ? reference.entryStageEffects.map(({ id, name, ko, effect }) => ({
+        id, displayName: request.locale === "ko" ? koGameOverrides.abilities?.[id] ?? ko ?? name : name, effect,
+      }))
+    : [];
+  if (!selectedTargets.size && !optionTargets.size && !opponentTargets.size &&
+    !fieldIds.size && !priorities.length && !entryStageEffects.length) return;
   return {
     ...(selectedTargets.size && { movesByTarget: Object.fromEntries(selectedTargets) }),
     ...(optionTargets.size && { optionMovesByTarget: Object.fromEntries(optionTargets) }),
@@ -88,6 +117,8 @@ export function battleReference(
     ...(rules.size && { targetRules: Object.fromEntries(rules) }),
     ...(priorities.length && { nonzeroPriorities: Object.fromEntries(priorities) }),
     ...(abilitySources.length && { abilitySources }),
+    ...(sampleAbilitySources.length && { sampleAbilitySources }),
+    ...(entryStageEffects.length && { entryStageEffects }),
     ...(fieldIds.size && { fieldMoves: Object.fromEntries([...fieldIds].map(key => [key, fields.get(key)])) }),
   };
 }

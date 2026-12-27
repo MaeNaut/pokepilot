@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { CopilotSetSnapshot } from "./copilotContracts";
 import { createCopilotMechanicsSnapshot } from "./copilotMechanics";
 import { createCopilotTeamTactics } from "./copilotTeamTactics";
+import { hasValidTactics } from "./copilotRequestTeamValidation";
+import { createPokemonDefensiveProfile } from "./teamDiagnostics";
 
 const emptyProfile = {
   weaknesses: [],
@@ -69,6 +71,27 @@ function createSet(
 }
 
 describe("PokePilot deterministic team tactics", () => {
+  it("retains coverage for later slots on dense teams while bounding the request", () => {
+    const sets = Array.from({ length: 6 }, (_, slot) => {
+      const types: CopilotSetSnapshot["types"] = slot < 3 ? ["rock", "ground"] : ["grass", "flying"];
+      return createSet(slot, String(slot), [], 100, {
+        types, defensiveProfile: createPokemonDefensiveProfile({ types }),
+      });
+    });
+    const build = (order: CopilotSetSnapshot[]) =>
+      createCopilotTeamTactics(order, createCopilotMechanicsSnapshot([]), "singles");
+    const tactics = build(sets);
+    const coverage = tactics.defensiveCoverage;
+    // Nine cross-group pairs, four incoming types covered in each direction.
+    expect(coverage).toHaveLength(72);
+    expect(hasValidTactics(tactics)).toBe(true);
+    expect(coverage).toContainEqual({
+      protectedSlotIndex: 5, defenderSlotIndex: 0, type: "fire", relation: "resists",
+    });
+    expect(build([...sets].reverse()).defensiveCoverage).toEqual(expect.arrayContaining(coverage));
+    expect(hasValidTactics({ ...tactics, defensiveCoverage: Array(271).fill(coverage[0]) })).toBe(false);
+  });
+
   it("does not invent an ordering for rounded ties or missing stats", () => {
     const sets = [createSet(0, "Scarf", [], 155, { item: "Choice Scarf" }),
       createSet(1, "Tie", [], 232), createSet(2, "Unknown", [], 1, { stats: null })];
