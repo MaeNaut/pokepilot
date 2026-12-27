@@ -2,6 +2,37 @@ import { describe, expect, it } from "vitest";
 import { readAnalysisDimensions, summarizeMetrics, type MetricRow } from "./metricsSummary";
 
 describe("metrics reporting", () => {
+  it("keeps untagged history and probes out of member totals, even on the same UTC day", () => {
+    const base = { route: "/api/pokepilot/analyze", day: "2026-12-27", status: 200, requests: 1, duration_ms: 10 };
+    const rows = [
+      { ...base, cache_status: "miss", estimated_cost_usd: 0.01 },
+      { ...base, cache_status: "miss:owner", input_tokens: 30, estimated_cost_usd: 0.02 },
+      { ...base, cache_status: "failed:owner", status: 502, input_tokens: 20, estimated_cost_usd: 0.03 },
+      { ...base, cache_status: "miss:member", input_tokens: 40, cache_write_tokens: 5, estimated_cost_usd: 0.04 },
+      { ...base, cache_status: "hit:member", requests: 2 },
+      { ...base, cache_status: "shared:member" },
+      { ...base, cache_status: "none:member", status: 429 },
+      { ...base, cache_status: "none:unclassified", status: 401, requests: 3 },
+      { ...base, cache_status: "failed:member", status: 502, input_tokens: 7, estimated_cost_usd: 0.05 },
+      { ...base, cache_status: "retired-miss", estimated_cost_usd: 10 },
+      { ...base, cache_status: "miss:member:unexpected", estimated_cost_usd: 10 },
+      { ...base, cache_status: "none", route: "/api/pokepilot/account" },
+    ];
+    const summary = summarizeMetrics(rows);
+    expect(summary).toMatchObject({
+      analysisRequests: 12, completedAnalyses: 6, freshAnalyses: 3,
+      analysisByPool: {
+        owner: { analysisRequests: 2, freshAnalyses: 1, serverErrors: 1, inputTokens: 50, estimatedTotalCallCostUsd: 0.05 },
+        member: { analysisRequests: 6, completedAnalyses: 4, freshAnalyses: 1, cacheHits: 2, sharedResults: 1,
+          rejectedRequests: 1, serverErrors: 1, inputTokens: 47, cacheWriteTokens: 5,
+          estimatedSuccessfulCallCostUsd: 0.04, estimatedFailedCallCostUsd: 0.05 },
+        unclassified: { analysisRequests: 3, completedAnalyses: 0, rejectedRequests: 3 },
+        legacy: { analysisRequests: 1, completedAnalyses: 1, estimatedTotalCallCostUsd: 0.01 },
+      },
+    });
+    expect(summary.estimatedTotalCallCostUsd).toBeCloseTo(0.15);
+    expect(summary.analysisByPool.member.analysisByConfiguration[0]).toMatchObject({ attempts: 6, inputTokens: 47 });
+  });
   it("groups existing model/scope metrics without inventing rejected-call settings", () => {
     const rows: MetricRow[] = [
       { route: "/api/pokepilot/analyze", status: 200, model: "gpt-6-luna", scope: "team", requests: 2,

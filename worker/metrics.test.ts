@@ -57,7 +57,7 @@ describe("private operational aggregates", () => {
         cacheWriteTokens: 5, reasoningTokens: 2, totalTokens: 120, costUsd: 0.01 },
     };
     const values = metricValues("/api/pokepilot/analyze", 502, 50, failed);
-    expect(values[4]).toBe("failed");
+    expect(values[4]).toBe("failed:unclassified");
     expect(values.slice(-5)).toEqual([100, 20, 10, 5, 0.01]);
     expect(values).not.toContain("private-fingerprint");
   });

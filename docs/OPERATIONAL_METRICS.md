@@ -30,12 +30,38 @@ with UTC dates, summary totals, caveats, and sorted aggregate rows. The current
 day is incomplete. An empty report means no recorded observations, not verified
 zero traffic. Historical data before activation cannot be reconstructed.
 
+### Owner and member analysis (report schema 2)
+
+Read `summary.analysisByPool.member` for ordinary use without operator tests.
+`completedAnalyses` counts successful responses with a result. `freshAnalyses`
+counts successful model calls (misses); cache hits and shared results count
+as completions only. Check `rejectedRequests`, `serverErrors`, measured tokens,
+`estimatedTotalCallCostUsd` and `analysisByConfiguration` in the **same** group.
+The existing top-level summary includes all groups, not an extra set of requests.
+
+| Group | Source |
+| --- | --- |
+| `owner` | Verified analysis POST matching the configured owner for this environment. |
+| `member` | Verified analysis POST with an owner configured and a different account. Other test accounts are not distinguishable. |
+| `unclassified` | No usable owner setting, pause, guest, mismatched session, non-POST or failure before classification. |
+| `legacy` | Recognized rows without a label, including those written before deployment or by a rolled-back Worker. |
+
+Only the existing session check and quota decision are used. Do not reclassify
+old rows from account records, IPs or deployment times. Raw analysis rows use
+`cache_status = <outcome>:<group>` (e.g. `miss:member`, `none:unclassified`).
+The field is already in the D1 primary key, so same-day groups cannot collide.
+No migration, extra write or new secret is required. Use the schema 2 reporter
+when new rows are present; old readers do not recognize the suffixes. Check
+`unclassified` if member totals look unexpectedly low. A single configured
+owner's totals describe that role; don't publish this internal report.
+
 The report counts standard `miss`, `hit`, `shared` and `failed` outcomes.
 Retired formats are excluded from analysis and provider-cost totals without
 rewriting stored rows. `estimatedSuccessfulCallCostUsd` and
 `estimatedFailedCallCostUsd` cover known charges; `estimatedTotalCallCostUsd`
 combines them. `analysisByConfiguration` groups model and scope, including
-latency histograms, tokens and estimated costs. Rejections remain unattributed.
+latency histograms, tokens and estimated costs. A rejection after classification
+can have a pool but no model or scope.
 
 For future Codex reviews: run the 7-day and 30-day reports, separate account API
 traffic from analysis traffic, group rows by prompt_version/model/scope, compare

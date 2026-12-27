@@ -1,4 +1,5 @@
 import type { WorkerEnvironment } from "./env.js";
+import { analysisMetricKey, type AnalysisPool } from "../server/analysisMetrics.js";
 import { latencyBucket } from "./metrics.js";
 
 export type TeamUsageOperation = "team_create" | "team_update" | "team_delete" | "team_reorder";
@@ -38,16 +39,17 @@ export function allowsUsageMetrics(request: Request) {
     && request.headers.get("X-PokePilot-Usage-Opt-Out") !== "1";
 }
 
-export async function recordUsageMetric(env: WorkerEnvironment, operation: ServiceOperation, status: number, elapsed: number) {
+export async function recordUsageMetric(env: WorkerEnvironment, operation: ServiceOperation, status: number, elapsed: number, pool?: AnalysisPool) {
   if (env.POKEPILOT_USAGE_METRICS_ENABLED !== "true") return;
   if (!serviceOperations.includes(operation) || !Number.isInteger(status) || status < 100 || status > 599) return;
   const duration = Number.isFinite(elapsed) ? Math.max(0, Math.round(elapsed)) : 0;
+  const key = operation === "analysis" ? analysisMetricKey(operation, pool) : operation;
   try {
     await env.DB.prepare(`INSERT INTO service_usage_metrics
       (day,operation,status,latency_bucket,requests,duration_ms) VALUES (?,?,?,?,1,?)
       ON CONFLICT(day,operation,status,latency_bucket)
       DO UPDATE SET requests=requests+1,duration_ms=duration_ms+excluded.duration_ms`)
-      .bind(new Date().toISOString().slice(0, 10), operation, status, latencyBucket(duration), duration).run();
+      .bind(new Date().toISOString().slice(0, 10), key, status, latencyBucket(duration), duration).run();
   } catch { console.warn("[PokePilot usage metrics] Aggregate write unavailable."); }
 }
 

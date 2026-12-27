@@ -15,9 +15,15 @@ const result = JSON.parse(output) as Array<{ success: boolean; results: Array<Re
 if (!result.length || result.some((entry) => !entry.success)) throw new Error("Metrics query failed");
 const rows = result.flatMap((entry) => entry.results);
 console.log(JSON.stringify({
-  schemaVersion: 1, generatedAt: new Date().toISOString(), timezone: "UTC",
+  schemaVersion: 2, generatedAt: new Date().toISOString(), timezone: "UTC",
   source: args.includes("--remote") ? "remote" : "local", days,
   summary: summarizeMetrics(rows),
-  caveats: ["Best-effort server aggregates, not unique users or page views.", "Costs are application estimates, not invoices; failures with known usage are included, while failures without usage may still be billed.", "Latency buckets are histograms, not exact percentiles. Current UTC day may be incomplete."],
+  caveats: [
+    "Best-effort server aggregates, not unique users or page views.",
+    "analysisByPool.member excludes the configured owner, unclassified requests and older untagged rows. Other test accounts can still count as members.",
+    "Completed analyses include hits and shared results. Fresh analyses count only successful cache misses.",
+    "Costs are application estimates, not invoices; failures with known usage are included, while failures without usage may still be billed.",
+    "Latency buckets are histograms, not exact percentiles. Current UTC day may be incomplete.",
+  ],
   rows,
 }, null, 2));

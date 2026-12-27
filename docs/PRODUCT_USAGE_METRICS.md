@@ -14,7 +14,7 @@ instrumentation were removed.
 The Worker increments daily totals while serving actual functional API requests.
 It initiates no extra requests, inspects no device capabilities and does not read
 bodies again for analytics or store raw logs. The only new table fields are UTC
-day, fixed operation, HTTP status, latency bucket, request count and summed elapsed
+day, fixed operation (including the group for analysis only), HTTP status, latency bucket, request count and summed elapsed
 milliseconds. No account/IP/session identifier, user agent, referrer, geographic
 or device segment, precise event time, team name, Pokemon ID, body, prompt or
 generated text is stored. Pokemon-specific paths and queries are discarded.
@@ -64,13 +64,13 @@ used for testing to exclude those calls from the additional usage report.
 | `team_create`, `team_update`, `team_delete`, `team_reorder` | Validated mutation attempts and their HTTP outcomes |
 | `history_read`, `history_write` | History storage requests, not analyses inside a payload |
 | `preferences_read`, `preferences_write` | Account preference storage requests |
-| `analysis` | Functional analysis requests, not displayed-history restores |
+| `analysis` | Functional analysis POSTs across all groups, not displayed-history restores |
 | `battle_snapshot_singles/doubles` | Ranked-data snapshot requests by format |
 | `battle_detail_singles/doubles` | Per-Pokemon data requests, without Pokemon IDs |
 | `legacy_teams_read/write` | Legacy storage requests, not new per-team operations |
 
 Each actual request can increment a counter: **no per-page deduplication**.
-Successful key saves do not prove provider validity. HTTP 409 can mean stale
+HTTP 409 can mean stale
 state or capacity limits. Team writes include autosave/rename/duplication through
 the same API; reads include focus refreshes. Retries, bots and unauthenticated
 requests can increase attempts. Timing is wall-clock request time including
@@ -97,12 +97,20 @@ npm run --silent usage:report -- --remote --days=30
 npm run --silent metrics:report -- --remote --days=30
 ```
 
-Main CI applies migrations before deployment. `usage:report` returns versioned
+Main CI applies migrations before deployment. `usage:report` returns schema 2
 JSON with attempts, successes, rejections, server errors, HTTP 409 counts, mean
 duration and per-operation totals plus daily histograms. `metrics:report` adds
-model/scope/reasoning/funding groups, latency histograms, tokens, cache outcomes
+model/scope groups, latency histograms, tokens, cache outcomes
 and cost estimates. Reports overlap: do not add their request totals together.
 Costs are estimates, not invoices or quality scores.
+
+`summary.analysisByPool.member.successfulResponses` excludes the configured
+owner, unclassified requests and untagged historical data. See the
+[group definitions](OPERATIONAL_METRICS.md#owner-and-member-analysis-report-schema-2).
+Raw operations are `analysis:owner`, `analysis:member` or `analysis:unclassified`;
+plain `analysis` remains in `legacy` without backfill. `byOperation.analysis`
+still includes all four groups. Other operations have no group label.
+Opt-outs still apply. Use the operational report for fresh calls vs. cache hits.
 
 Wrangler authorization is required; no public metrics read/write endpoint
 exists. Omit `--remote` for local reports. The current UTC day is incomplete;

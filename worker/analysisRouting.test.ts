@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readAccountSession } from "./accountAuth";
 import type { PokePilotAnalysisGateClient } from "../server/durablePokePilotOperations";
@@ -6,6 +8,8 @@ import { analyzeWithOpenAiLuna, createLunaStandardUsage, LunaStructuredOutputErr
 import { validRequest } from "../src/test/fixtures/teamAnalysisRequest";
 import worker from "./index";
 import type { WorkerEnvironment } from "./env";
+import { summarizeMetrics, type MetricRow } from "../scripts/metricsSummary";
+import { summarizeUsageMetrics, type UsageMetricRow } from "../scripts/usageMetricsSummary";
 
 vi.mock("./accountAuth.js", async (original) => ({
   ...await original<typeof import("./accountAuth")>(),
@@ -64,6 +68,73 @@ describe("Hosted analysis", () => {
     usage: { ...createLunaStandardUsage(null), inputTokens: 12_000, costUsd: 0.0012345 },
     responseMetadata: { responseId: "test", serviceTier: "default", reasoningEffort: "low" as const, promptVersion: 118 },
   };
+
+  it("keeps concurrent accounts separate from authentication failures in both daily reports", async () => {
+    const sqlite = new DatabaseSync(":memory:");
+    try {
+      for (const migration of ["0003_operational_metrics", "0005_usage_metrics"]) {
+        sqlite.exec(readFileSync(new URL(`../migrations/${migration}.sql`, import.meta.url), "utf8"));
+      }
+      const writes: Promise<unknown>[] = [];
+      const ctx = { waitUntil: (pending: Promise<unknown>) => { writes.push(pending); } };
+      const settings = {
+        ...siteSetup().siteEnv, POKEPILOT_OWNER_ACCOUNT_ID: " account-a ",
+        POKEPILOT_METRICS_ENABLED: "true", POKEPILOT_USAGE_METRICS_ENABLED: "true",
+        DB: { prepare: (sql: string) => ({
+          bind: (...values: SQLInputValue[]) => ({ run: async () => sqlite.prepare(sql).run(...values) }),
+        }) } as unknown as D1Database,
+      };
+      const memberRequest = () => {
+        const request = analyzeRequest("low");
+        request.headers.set("X-PokePilot-Account-Id", "account-b");
+        request.headers.set("X-PokePilot-Owner", "true");
+        return request;
+      };
+      const member = { account: { id: "account-b" } };
+      vi.mocked(analyzeWithOpenAiLuna).mockResolvedValue(result);
+      vi.mocked(readAccountSession).mockResolvedValueOnce({ account: { id: "account-a" } })
+        .mockResolvedValueOnce(member);
+      const responses = await Promise.all([
+        worker.fetch(analyzeRequest("low"), settings, ctx),
+        worker.fetch(memberRequest(), settings, ctx),
+      ]);
+      expect(responses.map(response => response.status)).toEqual([200, 200]);
+      vi.mocked(readAccountSession).mockResolvedValueOnce(member);
+      expect((await worker.fetch(memberRequest(), settings, ctx)).status).toBe(200);
+      const optedOut = analyzeRequest("low");
+      optedOut.headers.set("X-PokePilot-Usage-Opt-Out", "1");
+      expect((await worker.fetch(optedOut, settings, ctx)).status).toBe(200);
+      expect(analyzeWithOpenAiLuna).toHaveBeenCalledTimes(2);
+      vi.mocked(readAccountSession).mockResolvedValueOnce(null).mockResolvedValueOnce(member);
+      expect((await worker.fetch(analyzeRequest("low"), settings, ctx)).status).toBe(401);
+      expect((await worker.fetch(analyzeRequest("low"), settings, ctx)).status).toBe(403);
+      expect((await worker.fetch(analyzeRequest("low"), {
+        ...settings, POKEPILOT_OWNER_ACCOUNT_ID: " ",
+      }, ctx)).status).toBe(200);
+      await Promise.all(writes);
+      const operational = sqlite.prepare("SELECT * FROM operational_metrics").all() as MetricRow[];
+      const usage = sqlite.prepare("SELECT * FROM service_usage_metrics").all() as UsageMetricRow[];
+      expect(JSON.stringify([operational, usage])).not.toMatch(/account-[ab]|site-key-test|Test Team|private|secret/);
+      expect(summarizeMetrics(operational)).toMatchObject({
+        analysisRequests: 7, completedAnalyses: 5, freshAnalyses: 2, inputTokens: 24_000,
+        analysisByPool: {
+          owner: { completedAnalyses: 2, cacheHits: 1, inputTokens: 12_000 },
+          member: { completedAnalyses: 2, cacheHits: 1, inputTokens: 12_000 },
+          unclassified: { analysisRequests: 3, rejectedRequests: 2, cacheHits: 1 },
+          legacy: { analysisRequests: 0 },
+        },
+      });
+      expect(summarizeUsageMetrics(usage)).toMatchObject({
+        byOperation: { analysis: { attempts: 6, successfulResponses: 4 } },
+        analysisByPool: {
+          owner: { attempts: 1, successfulResponses: 1 },
+          member: { attempts: 2, successfulResponses: 2 },
+          unclassified: { attempts: 3, rejectedRequests: 2 },
+          legacy: { attempts: 0 },
+        },
+      });
+    } finally { sqlite.close(); }
+  });
 
   it("uses a single prepaid site dispatch for Luna low, settles rounded up and reuses cache", async () => {
     const { siteEnv, gate } = siteSetup();

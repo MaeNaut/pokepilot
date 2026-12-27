@@ -1,4 +1,5 @@
 import type { PokePilotOperationalEvent } from "../server/pokepilotApi.js";
+import { analysisMetricKey, type AnalysisPool } from "../server/analysisMetrics.js";
 import { OPENAI_LUNA_MODEL_ID, POKEPILOT_AI_PROMPT_VERSION } from "../server/openAiLuna.js";
 import type { WorkerEnvironment } from "./env.js";
 
@@ -27,25 +28,27 @@ function positive(value: number | undefined) {
 
 // Explicit field selection prevents identity, fingerprints, and request bodies
 // from entering the aggregate even when operational events gain new properties.
-export function metricValues(route: string, status: number, elapsed: number, event?: PokePilotOperationalEvent, now = new Date()) {
+export function metricValues(route: string, status: number, elapsed: number, event?: PokePilotOperationalEvent, now = new Date(), pool?: AnalysisPool) {
   const analysis = event?.type === "analysis" ? event : undefined;
   const failed = event?.type === "analysis-failure" ? event : undefined;
   const paid = analysis?.cacheStatus === "miss" ? analysis : undefined;
   const duration = Math.round(positive(elapsed));
+  const isAnalysis = route === "/api/pokepilot/analyze";
+  const outcome = failed ? "failed" : analysis?.cacheStatus ?? "none";
   return [
     now.toISOString().slice(0, 10), route, status, event?.scope ?? "unknown",
-    failed ? "failed" : analysis?.cacheStatus ?? "none",
-    route === "/api/pokepilot/analyze"
+    isAnalysis ? analysisMetricKey(outcome, pool) : "none",
+    isAnalysis
       ? analysis || failed ? analysis?.modelId ?? failed?.modelId ?? OPENAI_LUNA_MODEL_ID : "unknown"
       : "none",
-    route === "/api/pokepilot/analyze" ? POKEPILOT_AI_PROMPT_VERSION : 0,
+    isAnalysis ? POKEPILOT_AI_PROMPT_VERSION : 0,
     latencyBucket(duration), duration,
     positive(failed?.usage.inputTokens ?? paid?.inputTokens), positive(failed?.usage.outputTokens ?? paid?.outputTokens),
     positive(failed?.usage.cachedInputTokens ?? paid?.cachedInputTokens), positive(failed?.usage.cacheWriteTokens ?? paid?.cacheWriteTokens), positive(failed?.usage.costUsd ?? paid?.costUsd),
   ];
 }
 
-export async function recordMetric(env: WorkerEnvironment, route: string, status: number, elapsed: number, event?: PokePilotOperationalEvent) {
+export async function recordMetric(env: WorkerEnvironment, route: string, status: number, elapsed: number, event?: PokePilotOperationalEvent, pool?: AnalysisPool) {
   if (env.POKEPILOT_METRICS_ENABLED !== "true") return;
   try {
     await env.DB.prepare(`INSERT INTO operational_metrics
@@ -57,7 +60,7 @@ export async function recordMetric(env: WorkerEnvironment, route: string, status
       cached_input_tokens=cached_input_tokens+excluded.cached_input_tokens,
       cache_write_tokens=cache_write_tokens+excluded.cache_write_tokens,
       estimated_cost_usd=estimated_cost_usd+excluded.estimated_cost_usd`)
-      .bind(...metricValues(route, status, elapsed, event)).run();
+      .bind(...metricValues(route, status, elapsed, event, new Date(), pool)).run();
   } catch {
     console.warn("[PokePilot metrics] Aggregate write failed.");
   }

@@ -1,24 +1,51 @@
+import { readAnalysisMetricKey, summarizeByPool, type ReportPool } from "../server/analysisMetrics";
+
 export type MetricRow = Record<string, string | number>;
+type AnalysisRow = MetricRow & { cache_status: string; pool: ReportPool };
 
 export function readAnalysisDimensions(value: string) {
-  if (["hit", "miss", "shared", "failed"].includes(value)) {
-    return { cacheStatus: value };
-  }
-  return null;
+  const tag = readAnalysisMetricKey(value);
+  return tag && tag.key !== "analysis" ? { cacheStatus: tag.key, pool: tag.pool } : null;
 }
 
-export function summarizeMetrics(rows: MetricRow[]) {
-  const sum = (key: string, selected = rows) => selected.reduce((total, row) => total + Number(row[key] ?? 0), 0);
-  const requests = sum("requests");
-  // Ignore retired aggregate formats when attributing usage to the service.
-  const analysis = rows.filter((row) => row.route === "/api/pokepilot/analyze" &&
-    (row.cache_status === "none" || readAnalysisDimensions(String(row.cache_status))));
-  const completed = analysis.filter((row) => Number(row.status) >= 200 && Number(row.status) < 300 && readAnalysisDimensions(String(row.cache_status)));
-  const dimensions = (row: MetricRow) => readAnalysisDimensions(String(row.cache_status));
-  const billed = analysis.filter((row) => ["miss", "failed"].includes(dimensions(row)?.cacheStatus ?? ""));
-  const configurations = new Map<string, {
-    scope: string; model: string; rows: MetricRow[];
-  }>();
+function sum(rows: MetricRow[], key: string) {
+  return rows.reduce((total, row) => total + Number(row[key] ?? 0), 0);
+}
+
+function responseTotals(rows: MetricRow[]) {
+  const requests = sum(rows, "requests");
+  return {
+    requests,
+    serverErrors: sum(rows.filter(row => Number(row.status) >= 500), "requests"),
+    meanDurationMs: requests ? sum(rows, "duration_ms") / requests : null,
+  };
+}
+
+function completed(row: AnalysisRow) {
+  return Number(row.status) >= 200 && Number(row.status) < 300
+    && ["miss", "hit", "shared"].includes(row.cache_status);
+}
+
+function analysisTotals(rows: AnalysisRow[]) {
+  const successful = rows.filter(completed);
+  const misses = successful.filter(row => row.cache_status === "miss");
+  const billed = rows.filter(row => row.cache_status === "miss" || row.cache_status === "failed");
+  return {
+    analysisRequests: sum(rows, "requests"),
+    completedAnalyses: sum(successful, "requests"),
+    freshAnalyses: sum(misses, "requests"),
+    cacheHits: sum(successful.filter(row => row.cache_status === "hit"), "requests"),
+    sharedResults: sum(successful.filter(row => row.cache_status === "shared"), "requests"),
+    inputTokens: sum(billed, "input_tokens"), outputTokens: sum(billed, "output_tokens"),
+    cachedInputTokens: sum(billed, "cached_input_tokens"), cacheWriteTokens: sum(billed, "cache_write_tokens"),
+    estimatedSuccessfulCallCostUsd: sum(misses, "estimated_cost_usd"),
+    estimatedFailedCallCostUsd: sum(billed.filter(row => row.cache_status === "failed"), "estimated_cost_usd"),
+    estimatedTotalCallCostUsd: sum(billed, "estimated_cost_usd"),
+  };
+}
+
+function byConfiguration(analysis: AnalysisRow[]) {
+  const configurations = new Map<string, { scope: string; model: string; rows: AnalysisRow[] }>();
   for (const row of analysis) {
     const configuration = {
       scope: String(row.scope ?? "unknown"), model: String(row.model ?? "unknown"),
@@ -28,34 +55,41 @@ export function summarizeMetrics(rows: MetricRow[]) {
     group.rows.push(row);
     configurations.set(key, group);
   }
-  const completedSet = new Set(completed);
-  const analysisByConfiguration = [...configurations.values()].map(({ rows: selected, ...configuration }) => {
-    const attempts = sum("requests", selected);
+  return [...configurations.values()].map(({ rows, ...configuration }) => {
+    const { requests: attempts, ...response } = responseTotals(rows);
+    const usage = analysisTotals(rows);
     return {
-      ...configuration, attempts,
-      completedAnalyses: sum("requests", selected.filter(row => completedSet.has(row))),
-      serverErrors: sum("requests", selected.filter(row => Number(row.status) >= 500)),
-      meanDurationMs: attempts ? sum("duration_ms", selected) / attempts : null,
-      inputTokens: sum("input_tokens", selected), outputTokens: sum("output_tokens", selected),
-      cachedInputTokens: sum("cached_input_tokens", selected),
-      estimatedCostUsd: sum("estimated_cost_usd", selected),
-      latencyBuckets: Object.fromEntries([...new Set(selected.map(row => String(row.latency_bucket ?? "unknown")))].sort()
-        .map(bucket => [bucket, sum("requests", selected.filter(row => String(row.latency_bucket ?? "unknown") === bucket))])),
+      ...configuration, attempts, ...response,
+      completedAnalyses: usage.completedAnalyses,
+      inputTokens: usage.inputTokens, outputTokens: usage.outputTokens,
+      cachedInputTokens: usage.cachedInputTokens, estimatedCostUsd: usage.estimatedTotalCallCostUsd,
+      latencyBuckets: Object.fromEntries([...new Set(rows.map(row => String(row.latency_bucket ?? "unknown")))].sort()
+        .map(bucket => [bucket, sum(rows.filter(row => String(row.latency_bucket ?? "unknown") === bucket), "requests")])),
     };
   });
+}
+
+export function summarizeMetrics(rows: MetricRow[]) {
+  const analysis: AnalysisRow[] = [];
+  for (const row of rows) {
+    if (row.route !== "/api/pokepilot/analyze") continue;
+    const dimensions = readAnalysisDimensions(String(row.cache_status));
+    // Exclude retired formats instead of crediting them to a current pool.
+    if (dimensions) analysis.push({ ...row, cache_status: dimensions.cacheStatus, pool: dimensions.pool });
+  }
   return {
-    requests,
-    serverErrors: sum("requests", rows.filter((row) => Number(row.status) >= 500)),
-    meanDurationMs: requests ? sum("duration_ms") / requests : null,
-    analysisRequests: sum("requests", analysis),
-    completedAnalyses: sum("requests", completed),
-    cacheHits: sum("requests", completed.filter((row) => dimensions(row)?.cacheStatus === "hit")),
-    sharedResults: sum("requests", completed.filter((row) => dimensions(row)?.cacheStatus === "shared")),
-    inputTokens: sum("input_tokens", billed), outputTokens: sum("output_tokens", billed),
-    cachedInputTokens: sum("cached_input_tokens", billed), cacheWriteTokens: sum("cache_write_tokens", billed),
-    estimatedSuccessfulCallCostUsd: sum("estimated_cost_usd", completed),
-    estimatedFailedCallCostUsd: sum("estimated_cost_usd", billed.filter((row) => dimensions(row)?.cacheStatus === "failed")),
-    estimatedTotalCallCostUsd: sum("estimated_cost_usd", billed),
-    analysisByConfiguration,
+    ...responseTotals(rows),
+    ...analysisTotals(analysis),
+    analysisByConfiguration: byConfiguration(analysis),
+    analysisByPool: summarizeByPool(pool => {
+      const selected = analysis.filter(row => row.pool === pool);
+      const { serverErrors, meanDurationMs } = responseTotals(selected);
+      return {
+        ...analysisTotals(selected),
+        rejectedRequests: sum(selected.filter(row => Number(row.status) >= 400 && Number(row.status) < 500), "requests"),
+        serverErrors, meanDurationMs,
+        analysisByConfiguration: byConfiguration(selected),
+      };
+    }),
   };
 }

@@ -17,6 +17,7 @@ import { handleAccountStorage } from "./accountStorage.js";
 import { handleTeamLibrary } from "./teamLibrary.js";
 import type { WorkerEnvironment } from "./env.js";
 import type { PokePilotOperationalEvent } from "../server/pokepilotApi.js";
+import type { AnalysisPool } from "../server/analysisMetrics.js";
 import { metricRoute, recordMetric, pruneMetrics } from "./metrics.js";
 import { handleCachedBattleUsage } from "./battleUsage.js";
 import { allowsUsageMetrics, serviceOperation, recordUsageMetric, pruneUsageMetrics, type TeamUsageOperation } from "./usageMetrics.js";
@@ -52,7 +53,13 @@ function getOperationsRuntime(env: WorkerEnvironment) {
   return runtime;
 }
 
-async function handleAnalyze(request: Request, env: WorkerEnvironment, onOperationalEvent?: (event: PokePilotOperationalEvent) => void) {
+type RequestMetrics = {
+  event?: PokePilotOperationalEvent;
+  teamOperation?: TeamUsageOperation;
+  analysisPool?: AnalysisPool;
+};
+
+async function handleAnalyze(request: Request, env: WorkerEnvironment, metrics: RequestMetrics) {
   if (env.POKEPILOT_ANALYSIS_PAUSED === "true") {
     const response = jsonResponse(503, {
       ok: false,
@@ -78,6 +85,10 @@ async function handleAnalyze(request: Request, env: WorkerEnvironment, onOperati
   // Only the session identifies the owner. The request header just detects stale tabs.
   const ownerId = env.POKEPILOT_OWNER_ACCOUNT_ID?.trim();
   const isOwner = Boolean(ownerId && session.account.id === ownerId);
+  // A missing owner setting cannot distinguish staff tests from member activity.
+  if (ownerId && request.method === "POST" && new URL(request.url).pathname === "/api/pokepilot/analyze") {
+    metrics.analysisPool = isOwner ? "owner" : "member";
+  }
   const authenticatedAccountId = await accountUsageId(session.account, env);
   if (new URL(request.url).pathname === "/api/pokepilot/analysis-quota") {
     if (request.method !== "GET") return jsonResponse(405, { ok: false });
@@ -108,7 +119,7 @@ async function handleAnalyze(request: Request, env: WorkerEnvironment, onOperati
     apiKey: env.OPENAI_API_KEY?.trim(),
     reasoningEffort: effort,
     modelId,
-    onOperationalEvent,
+    onOperationalEvent: (event) => { metrics.event = event; },
     authenticatedAccountId,
     isOwner,
     clientSecret: env.POKEPILOT_CLIENT_SECRET?.trim() || env.POKEPILOT_SESSION_SECRET,
@@ -120,8 +131,7 @@ async function handleAnalyze(request: Request, env: WorkerEnvironment, onOperati
 }
 
 const router = {
-  async fetch(request: Request, env: WorkerEnvironment, onOperationalEvent?: (event: PokePilotOperationalEvent) => void,
-    onTeamOperation?: (operation: TeamUsageOperation) => void): Promise<Response> {
+  async fetch(request: Request, env: WorkerEnvironment, metrics: RequestMetrics): Promise<Response> {
     const url = new URL(request.url);
     try {
       if (url.pathname === "/api/auth/google" && request.method === "GET") {
@@ -142,7 +152,7 @@ const router = {
       }
       if (url.pathname === "/api/pokepilot/account") return await handleAccount(request, env);
       if (url.pathname === "/api/pokepilot/team-library") {
-        return await handleTeamLibrary(request, env, onTeamOperation);
+        return await handleTeamLibrary(request, env, (operation) => { metrics.teamOperation = operation; });
       }
       if (url.pathname === "/api/pokepilot/teams") {
         return await handleAccountStorage(request, env, "teams");
@@ -154,7 +164,7 @@ const router = {
         return await handleAccountStorage(request, env, "preferences");
       }
       if (url.pathname === "/api/pokepilot/analyze" || url.pathname === "/api/pokepilot/analysis-quota") {
-        return await handleAnalyze(request, env, onOperationalEvent);
+        return await handleAnalyze(request, env, metrics);
       }
       if (url.pathname.startsWith("/api/battle-usage/")) return await handleCachedBattleUsage(request);
       if (url.pathname.startsWith("/api/")) {
@@ -170,17 +180,16 @@ const router = {
 export default {
   async fetch(request: Request, env: WorkerEnvironment, ctx?: ExecutionContext): Promise<Response> {
     const started = Date.now();
-    let event: PokePilotOperationalEvent | undefined;
-    let teamOperation: TeamUsageOperation | undefined;
-    const response = await router.fetch(request, env, (value) => { event = value; }, (value) => { teamOperation = value; });
+    const metrics: RequestMetrics = {};
+    const response = await router.fetch(request, env, metrics);
     const elapsed = Date.now() - started;
     const route = metricRoute(new URL(request.url).pathname);
     if (route && ctx && env.POKEPILOT_METRICS_ENABLED === "true") {
-      ctx.waitUntil(recordMetric(env, route, response.status, elapsed, event));
+      ctx.waitUntil(recordMetric(env, route, response.status, elapsed, metrics.event, metrics.analysisPool));
     }
     if (ctx && env.POKEPILOT_USAGE_METRICS_ENABLED === "true" && allowsUsageMetrics(request)) {
-      const operation = teamOperation ?? serviceOperation(request);
-      if (operation) ctx.waitUntil(recordUsageMetric(env, operation, response.status, elapsed));
+      const operation = metrics.teamOperation ?? serviceOperation(request);
+      if (operation) ctx.waitUntil(recordUsageMetric(env, operation, response.status, elapsed, metrics.analysisPool));
     }
     return response;
   },

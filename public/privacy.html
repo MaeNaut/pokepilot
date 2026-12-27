@@ -128,7 +128,7 @@
 
       <article lang="en">
         <h1>Privacy</h1>
-        <p class="meta">Public beta notice · Last updated December 26, 2026</p>
+        <p class="meta">Public beta notice · Last updated December 27, 2026</p>
 
         <section>
           <h2>Data kept in your browser</h2>
@@ -227,6 +227,10 @@
             90 days. These aggregates contain no account identifiers,
             IP addresses, team contents, prompts, or analysis text. They help us improve
             reliability and resource efficiency; they do not track individual browsing activity.</p>
+          <p>For AI analysis only, both sets of API statistics separate the operator's
+            requests from members' requests using the existing server-side quota check.
+            Requests we cannot classify are counted separately. Only the group label
+            is added, not an account ID or a per-user activity log.</p>
           <p>Cloudflare Web Analytics also measures page visits and page performance
             through a browser script. This is separate from the API aggregates above.
             It does not use cookies or local storage for analytics. PokePilot does not
@@ -236,7 +240,7 @@
           <h2>Additional service-operation statistics</h2>
           <p>For service reliability and improvement, the Worker counts existing functional
             API requests: account checks, team creation/updates/deletion/order changes,
-            history/preferences storage, AI analysis requests,
+            history/preferences storage, AI analysis requests by group,
             and battle-data requests. Daily totals contain only the UTC date, fixed operation,
             HTTP status, duration bucket, count and summed processing time, kept for about
             90 days. No account/IP identifiers, country/source/device segments, team contents,
@@ -246,8 +250,8 @@
             visits are not measured by these counters. You can disable these additional
             statistics in the app's Privacy dialog; only your refusal preference is saved
             in localStorage, and sent as a refusal header on existing API requests. DNT and
-            GPC are also respected. No activity is saved in sessionStorage. Existing totals
-            cannot be linked back to you. Basic operational metrics above and Cloudflare Web
+            GPC are also respected. No activity is saved in sessionStorage. These totals
+            are not joined to account records. Basic operational metrics above and Cloudflare Web
             Analytics are separate and are not disabled by this switch. These statistics do
             not contribute teams or analyses to an AI quality-improvement dataset.</p>
           <h2>Service providers</h2>
@@ -304,7 +308,7 @@
 
       <article class="ko" lang="ko">
         <h1>개인정보 안내</h1>
-        <p class="meta">공개 베타 안내 · 최종 수정 2026년 12월 26일</p>
+        <p class="meta">공개 베타 안내 · 최종 수정 2026년 12월 27일</p>
 
         <section>
           <h2>브라우저에 저장되는 데이터</h2>
@@ -397,6 +401,10 @@
             확인된 실패 호출의 추정 비용을
             날짜별로 집계하여 약 90일 동안 보관합니다. 이 집계에는 계정 식별자, IP 주소,
             팀 내용, 프롬프트나 분석 원문을 포함하지 않으며 개인의 탐색 활동을 추적하지 않습니다.</p>
+          <p>AI 분석에 한해 운영 지표와 추가 API 이용 통계 모두 기존 서버 한도 확인 결과를
+            이용해 운영자와 일반 이용자의 요청을 나누어 집계합니다. 구분할 수 없는 요청은
+            별도로 집계합니다. 통계에는 이 구분값만 추가하며 계정 ID나 개인별 활동 기록은
+            추가하지 않습니다.</p>
           <p>위 API 집계와 별도로 Cloudflare Web Analytics의 브라우저 스크립트로
             페이지 방문과 성능을 측정합니다. 이 분석에는 쿠키나 로컬 저장소를 사용하지
             않습니다. PokePilot은 이 측정 요청에 계정 식별자, 팀 내용, 분석 원문이나
@@ -406,7 +414,7 @@
           <h2>추가 API 이용 통계</h2>
           <p>서비스 안정성과 개선을 위해 Worker에서 실제 기능 API 요청을 집계합니다.
             계정 확인, 팀 생성·수정·삭제·정렬, 기록·설정 동기화,
-            AI 분석 요청과 배틀 데이터 요청을 구분합니다. UTC 날짜, 정해진 작업 이름,
+            그룹별 AI 분석 요청과 배틀 데이터 요청을 구분합니다. UTC 날짜, 정해진 작업 이름,
             HTTP 상태, 처리 시간 구간, 횟수와 처리 시간 합계만 약 90일 보관합니다.
             계정·IP 식별자, 국가·유입 경로·기기 분류, 팀 내용, API 키, 프롬프트,
             분석 원문, URL 원문이나 개인별 요청 기록은 저장하지 않습니다.</p>
@@ -415,7 +423,7 @@
             측정하지 않습니다. 앱의 개인정보 안내 창에서 추가 집계를 끌 수 있습니다.
             이 거부 설정만 localStorage에 저장하고 기존 API 요청의 거부 헤더로 전달합니다.
             DNT·GPC 신호도 존중하며 sessionStorage에는 활동 정보를 저장하지 않습니다.
-            기존 합계는 개인과 연결할 수 없습니다. 위 기본 운영 지표와 Cloudflare Web
+            이 통계는 계정 기록과 연결하지 않습니다. 위 기본 운영 지표와 Cloudflare Web
             Analytics는 별개이며 이 설정으로 꺼지지 않습니다. 팀·분석 정보를 AI 품질
             개선용 데이터로 기여하는 기능과도 별개입니다.</p>
           <h2>외부 서비스</h2>

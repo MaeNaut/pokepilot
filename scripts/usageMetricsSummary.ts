@@ -1,3 +1,5 @@
+import { readAnalysisMetricKey, summarizeByPool } from "../server/analysisMetrics";
+
 export type UsageMetricRow = {
   day: string; operation: string; status: number; latency_bucket: string;
   requests: number; duration_ms: number;
@@ -15,10 +17,17 @@ function totals(rows: UsageMetricRow[]) {
   };
 }
 
-export function summarizeUsageMetrics(rows: UsageMetricRow[]) {
+export function summarizeUsageMetrics(rawRows: UsageMetricRow[]) {
+  const rows = rawRows.map(row => {
+    const tag = readAnalysisMetricKey(row.operation);
+    return tag?.key === "analysis"
+      ? { ...row, operation: tag.key, pool: tag.pool }
+      : { ...row, pool: null };
+  });
   const operations = [...new Set(rows.map(row => row.operation))].sort();
   return {
     ...totals(rows),
     byOperation: Object.fromEntries(operations.map(operation => [operation, totals(rows.filter(row => row.operation === operation))])),
+    analysisByPool: summarizeByPool(pool => totals(rows.filter(row => row.pool === pool))),
   };
 }
