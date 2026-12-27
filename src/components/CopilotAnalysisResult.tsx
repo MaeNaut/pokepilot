@@ -11,7 +11,7 @@ import type { TranslationKey } from "../i18n/translations";
 import type {
   CopilotAnalysisResponse,
   CopilotAnalysisScope,
-  CopilotExecutionInfo,
+  CopilotExecutionStats,
   CopilotSetOptimizationCandidateSnapshot,
 } from "../utils/copilotContracts";
 import type { CopilotRecommendationCandidateSnapshot } from "../utils/pokemonRecommendations";
@@ -29,7 +29,7 @@ import { useSequentialTextReveal } from "../hooks/useSequentialTextReveal";
 
 type CopilotAnalysisResultProps = {
   response: CopilotAnalysisResponse;
-  execution?: CopilotExecutionInfo;
+  execution?: CopilotExecutionStats;
   scope: CopilotAnalysisScope;
   usedFallback: boolean;
   fallbackMessage: string;

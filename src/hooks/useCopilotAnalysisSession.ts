@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useCopilotHistory } from "./useCopilotHistory";
 import { executeCopilotAnalysis } from "../utils/copilotAnalysisExecution";
+import { siteAnalysisRoute, type AnalysisRoute, type ChatGPTConnection } from "../utils/copilotAnalysisRoute";
 import { CopilotApiError } from "../api/copilotApi";
 import {
   consumeAnalysisReveal,
@@ -28,6 +29,8 @@ import type { BattleUsageSource } from "../api/battleUsageData";
 
 type UseCopilotAnalysisSessionOptions = {
   accountId: string | null;
+  route?: AnalysisRoute;
+  connection?: ChatGPTConnection;
   accountResolved?: boolean;
   savedTeamId: string | null;
   request: CopilotAnalysisRequest;
@@ -38,15 +41,14 @@ type UseCopilotAnalysisSessionOptions = {
 
 const idleAnalysisState: AnalysisState = { status: "idle" };
 
-const modelId = "gpt-6-luna";
-const reasoningEffort = "low";
-
-function getAnalysisContextKey(teamKey: string, scope: CopilotAnalysisScope) {
-  return `${teamKey}:${scope}:${modelId}:${reasoningEffort}`;
+function getAnalysisContextKey(teamKey: string, scope: CopilotAnalysisScope, route: AnalysisRoute) {
+  return `${teamKey}:${scope}:${route.funding}:${route.modelId}:${route.reasoningEffort}`;
 }
 
 export function useCopilotAnalysisSession({
   accountId,
+  route = siteAnalysisRoute,
+  connection,
   accountResolved = true,
   savedTeamId,
   request,
@@ -54,6 +56,7 @@ export function useCopilotAnalysisSession({
   battleFormat,
   failedMessage,
 }: UseCopilotAnalysisSessionOptions) {
+  const { modelId, reasoningEffort, funding } = route;
   const [analysisByContext, setAnalysisByContext] = useState<
     Record<string, AnalysisState>
   >({});
@@ -75,7 +78,7 @@ export function useCopilotAnalysisSession({
     () => createCopilotHistoryTeamKey(savedTeamId, request),
     [request, savedTeamId],
   );
-  const analysisContextKey = getAnalysisContextKey(historyTeamKey, request.scope);
+  const analysisContextKey = getAnalysisContextKey(historyTeamKey, request.scope, route);
   const analysisState =
     analysisByContext[analysisContextKey] ?? idleAnalysisState;
   const response = analysisState.response;
@@ -99,6 +102,7 @@ export function useCopilotAnalysisSession({
       requestFingerprint,
       reasoningEffort,
       modelId,
+      funding,
     );
 
     if (!matchingEntry) {
@@ -111,9 +115,12 @@ export function useCopilotAnalysisSession({
   }, [
     analysisContextKey,
     analysisHistory,
+    funding,
     historyTeamKey,
     isHydrated,
     locale,
+    modelId,
+    reasoningEffort,
     request.scope,
     requestFingerprint,
   ]);
@@ -123,7 +130,7 @@ export function useCopilotAnalysisSession({
     // Never infer a draft's identity from its roster or a later team selection.
     if (!savedTarget?.teamId) return;
     const teamKey = createCopilotHistoryTeamKey(savedTarget.teamId, submittedRequest);
-    const submittedContextKey = getAnalysisContextKey(teamKey, submittedRequest.scope);
+    const submittedContextKey = getAnalysisContextKey(teamKey, submittedRequest.scope, route);
     const generation = accountGeneration.current;
     const isCurrentAccount = () => generation === accountGeneration.current;
     const displayGeneration = (displayGenerationByContext.current[submittedContextKey] ?? 0) + 1;
@@ -143,7 +150,7 @@ export function useCopilotAnalysisSession({
 
     try {
       const { response: nextResponse, execution, usedFallback, fallbackReason } =
-        await executeCopilotAnalysis(submittedRequest, accountId ?? undefined);
+        await executeCopilotAnalysis(submittedRequest, accountId ?? undefined, route, connection);
 
       if (!isCurrentAccount()) return;
       const historyEntry = createCopilotHistoryEntry({
@@ -191,7 +198,7 @@ export function useCopilotAnalysisSession({
 
   function selectHistory(entry: CopilotHistoryEntry) {
     // Old results retain their metadata, but never select a model for a new call.
-    const entryContextKey = getAnalysisContextKey(historyTeamKey, entry.scope);
+    const entryContextKey = getAnalysisContextKey(historyTeamKey, entry.scope, route);
     displayGenerationByContext.current[entryContextKey] =
       (displayGenerationByContext.current[entryContextKey] ?? 0) + 1;
 

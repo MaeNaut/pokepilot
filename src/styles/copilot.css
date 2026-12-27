@@ -433,6 +433,7 @@
 }
 
 .copilot-history-meta {
+  overflow-wrap: anywhere;
   color: var(--copilot-subtle);
   font-size: 0.61rem;
   line-height: 1.35;
@@ -539,6 +540,7 @@
 }
 
 .copilot-analyze-confirmation-model {
+  overflow-wrap: anywhere;
   display: block;
   margin-top: 5px;
   color: var(--copilot-accent);
@@ -601,6 +603,65 @@
 .copilot-analyze-confirmation-actions button:focus-visible {
   border-color: var(--copilot-accent);
   outline: none;
+}
+
+.copilot-route {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 0.75rem;
+  color: var(--copilot-copy);
+}
+
+.copilot-route > :not(label) {
+  grid-column: 1 / -1;
+}
+
+.copilot-route > [role="group"] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.copilot-route :is(select, button) {
+  width: 100%;
+  min-height: 32px;
+  border: 1px solid var(--copilot-border);
+  border-radius: var(--radius-sm);
+  padding: 4px 6px;
+  color: var(--copilot-text);
+  background: var(--copilot-surface);
+  font: inherit;
+}
+
+.copilot-route select {
+  display: block;
+  margin-top: 4px;
+}
+
+.copilot-route button[aria-pressed="true"] {
+  border-color: var(--copilot-accent);
+  color: var(--copilot-accent-text);
+  background: var(--copilot-accent-surface);
+}
+
+.copilot-plan-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.copilot-plan-status a {
+  color: var(--copilot-accent);
+  margin-left: auto;
+}
+
+.copilot-result-source {
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+  font-size: 0.75rem;
+  color: var(--copilot-muted);
 }
 
 .copilot-scope-tabs {
@@ -706,7 +767,7 @@
   color: var(--copilot-danger);
 }
 
-.copilot-empty-state.is-error button {
+.copilot-empty-state.is-error :is(button, a) {
   display: inline-flex;
   align-items: center;
   gap: 6px;

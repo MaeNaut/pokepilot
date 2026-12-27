@@ -6,11 +6,14 @@ import { useLocalization } from "../i18n/useLocalization";
 import type { CopilotAnalysisRequest, CopilotAnalysisScope } from "../utils/copilotContracts";
 import { readAnalysisQuota, type AnalysisQuota } from "../api/analysisQuota";
 import { estimateCopilotSeconds } from "../utils/copilotEstimate";
+import { siteAnalysisRoute, type AnalysisRoute } from "../utils/copilotAnalysisRoute";
 
 type Props = {
   scope: CopilotAnalysisScope;
   request: CopilotAnalysisRequest;
   accountId?: string;
+  route?: AnalysisRoute;
+  modelLabel?: string;
   battleContext?: string;
   isAnalyzeConfirmationOpen: boolean;
   isAnalyzeDisabled: boolean;
@@ -31,10 +34,13 @@ function formatMicroUsd(amount: number) {
 }
 
 export function CopilotAnalyzeControl({
-  scope, request, accountId, battleContext, isAnalyzeConfirmationOpen, isAnalyzeDisabled,
+  scope, request, accountId: signedInId, route = siteAnalysisRoute, modelLabel,
+  battleContext, isAnalyzeConfirmationOpen, isAnalyzeDisabled,
   isBusy, isEstimatePreparing = false, startedAt, hasResponse, analyzeLabel, onRequest, onClose, onConfirm,
 }: Props) {
   const { t } = useLocalization();
+  const onPlan = route.funding === "chatgpt";
+  const accountId = onPlan ? undefined : signedInId;
   const [allowance, setAllowance] = useState<{ id: string; quota: AnalysisQuota | null }>();
   const quota = allowance?.id === accountId ? allowance?.quota : undefined;
   const exhausted = quota?.owner ? quota.usedMicroUsd >= quota.limitMicroUsd : quota?.remaining === 0;
@@ -66,7 +72,7 @@ export function CopilotAnalyzeControl({
       window.removeEventListener("focus", onFocus);
     };
   }, [accountId, isAnalyzeConfirmationOpen]);
-  const seconds = isAnalyzeConfirmationOpen ? estimateCopilotSeconds(request) : null;
+  const seconds = isAnalyzeConfirmationOpen && !onPlan ? estimateCopilotSeconds(request) : null;
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     if (!isBusy || startedAt === undefined) return;
@@ -138,9 +144,11 @@ export function CopilotAnalyzeControl({
           <strong ref={analyzeConfirmationHeadingRef} tabIndex={-1}>
             {t("copilot.confirmAnalysis")}
           </strong>
-          <span className="copilot-analyze-confirmation-model">Luna low</span>
+          <span className="copilot-analyze-confirmation-model">
+            {onPlan ? `ChatGPT · ${modelLabel || route.modelId} · ${route.reasoningEffort}` : "Luna low"}
+          </span>
           {battleContext ? <small>{battleContext}</small> : null}
-          {seconds
+          {onPlan ? <p>{t("copilot.planNotice")}</p> : seconds
             ? <dl className="copilot-estimate">
                 <dt>{t("copilot.estimateTime")}</dt>
                 <dd>{seconds.join("–")}{t("copilot.execution.seconds")}</dd>
@@ -174,7 +182,7 @@ export function CopilotAnalyzeControl({
             }}>
               {t("common.cancel")}
             </button>
-            <button type="button" disabled={(Boolean(accountId) && quota === undefined) || exhausted} onClick={() => void onConfirm()}>
+            <button type="button" disabled={isAnalyzeDisabled || (Boolean(accountId) && quota === undefined) || exhausted} onClick={() => void onConfirm()}>
               {t("copilot.startAnalysis")}
             </button>
           </div>

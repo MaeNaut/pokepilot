@@ -1,10 +1,11 @@
 import type {
   CopilotAnalysisRequest,
   CopilotAnalysisResponse,
-  CopilotExecutionInfo,
+  CopilotExecutionStats,
   CopilotQualityWarningCode,
 } from "../utils/copilotContracts";
-import { isCopilotQualityWarningCode, normalizeCopilotExecutionInfo } from "../utils/copilotContracts";
+import { isCopilotQualityWarningCode, normalizeCopilotExecutionInfo, normalizeCopilotExecutionStats } from "../utils/copilotContracts";
+import { siteAnalysisRoute } from "../utils/copilotAnalysisRoute";
 import { validateCopilotModelOutput } from "../utils/copilotModelValidation";
 import { requestAccountRefresh } from "./accountSessionBoundary";
 import { withUsageMetricsPreference } from "../utils/usageMetrics";
@@ -24,10 +25,10 @@ type HostedAnalysisEnvelope = {
   };
 };
 
-export type HostedCopilotAnalysisResult = {
+export type CopilotAnalysisResult = {
   analysis: CopilotAnalysisResponse;
   qualityWarnings?: CopilotQualityWarningCode[];
-  execution?: CopilotExecutionInfo;
+  execution?: CopilotExecutionStats;
 };
 
 export class CopilotApiError extends Error {
@@ -70,7 +71,7 @@ async function fetchHostedCopilotAnalysis(
   request: CopilotAnalysisRequest,
   signal?: AbortSignal,
   accountId?: string,
-): Promise<HostedCopilotAnalysisResult> {
+): Promise<CopilotAnalysisResult> {
   let response: Response;
 
   try {
@@ -78,8 +79,8 @@ async function fetchHostedCopilotAnalysis(
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "X-PokePilot-Reasoning-Effort": "low",
-        "X-PokePilot-Model": "gpt-6-luna",
+        "X-PokePilot-Reasoning-Effort": siteAnalysisRoute.reasoningEffort,
+        "X-PokePilot-Model": siteAnalysisRoute.modelId,
         ...(accountId ? { "X-PokePilot-Account-Id": accountId } : {}),
       },
       body: JSON.stringify(request),
@@ -112,27 +113,39 @@ async function fetchHostedCopilotAnalysis(
     );
   }
 
-  const validation = validateCopilotModelOutput(envelope.analysis);
-  if (!validation.success || validation.data.scope !== request.scope) {
+  return readCopilotResult(request.scope, "hosted", envelope.analysis, envelope.metadata, response.status);
+}
+
+export function readCopilotResult(
+  scope: CopilotAnalysisRequest["scope"],
+  source: "hosted" | "chatgpt",
+  analysis: unknown,
+  metadata?: HostedAnalysisEnvelope["metadata"],
+  status = 0,
+): CopilotAnalysisResult {
+  const validation = validateCopilotModelOutput(analysis);
+  if (!validation.success || validation.data.scope !== scope) {
     throw new CopilotApiError(
-      "Hosted analysis returned invalid product data.",
+      "Analysis returned invalid product data.",
       "INVALID_RESPONSE",
-      response.status,
+      status,
     );
   }
-  const qualityWarnings = Array.isArray(envelope.metadata?.qualityWarnings)
+  const qualityWarnings = Array.isArray(metadata?.qualityWarnings)
     ? [...new Set(
-        envelope.metadata.qualityWarnings.filter(
+        metadata.qualityWarnings.filter(
           isCopilotQualityWarningCode,
         ),
       )]
     : [];
-  const execution = normalizeCopilotExecutionInfo(envelope.metadata?.execution);
+  const execution = source === "chatgpt"
+    ? normalizeCopilotExecutionStats(metadata?.execution)
+    : normalizeCopilotExecutionInfo(metadata?.execution);
 
   return {
     analysis: {
       ...validation.data,
-      source: "hosted",
+      source,
     },
     ...(qualityWarnings.length === 0 ? {} : { qualityWarnings }),
     ...(execution ? { execution } : {}),
@@ -143,7 +156,7 @@ export async function requestHostedCopilotAnalysis(
   request: CopilotAnalysisRequest,
   signal?: AbortSignal,
   accountId?: string,
-): Promise<HostedCopilotAnalysisResult> {
+): Promise<CopilotAnalysisResult> {
   if (signal?.aborted) {
     throw new CopilotApiError("Analysis request was cancelled before sending.", "REQUEST_CANCELLED", 0, undefined, false);
   }

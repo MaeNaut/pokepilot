@@ -1,6 +1,6 @@
 import type { HostedAnalysisFailureReason } from "../api/copilotFailure";
 import type { Locale } from "../i18n/gameTranslations";
-import type { CopilotAnalysisResponse, CopilotExecutionInfo } from "./copilotContracts";
+import type { CopilotAnalysisResponse, CopilotExecutionStats } from "./copilotContracts";
 import type { CopilotHistoryEntry } from "./copilotHistory";
 import type { BattleUsageSource } from "../api/battleUsageData";
 
@@ -9,7 +9,7 @@ export type AnalysisState = {
   startedAt?: number;
   fingerprint?: string;
   response?: CopilotAnalysisResponse;
-  execution?: CopilotExecutionInfo;
+  execution?: CopilotExecutionStats;
   usageSource?: BattleUsageSource;
   error?: string;
   errorCode?: string;

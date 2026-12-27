@@ -227,6 +227,9 @@ export function CopilotHistoryControl({
                         <time dateTime={entry.createdAt}>
                           {dateFormatter.format(new Date(entry.createdAt))}
                         </time>
+                        {entry.response.source === "chatgpt" ? (
+                          <> · ChatGPT · {entry.modelId} · {entry.reasoningEffort}</>
+                        ) : null}
                       </span>
                       <strong>{entry.response.title}</strong>
                       <span className="copilot-history-summary">

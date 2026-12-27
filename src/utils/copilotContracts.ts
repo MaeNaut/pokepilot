@@ -485,7 +485,7 @@ export type CopilotRecommendation = {
 
 export type CopilotAnalysisResponse = {
   version: 2;
-  source: "local" | "hosted";
+  source: "local" | "hosted" | "chatgpt";
   scope: CopilotAnalysisScope;
   title: string;
   paragraphs: string[];
@@ -495,21 +495,31 @@ export type CopilotAnalysisResponse = {
   optimizationCandidates?: CopilotSetOptimizationCandidateSnapshot[];
 };
 
-export type CopilotExecutionInfo = {
+export type CopilotExecutionStats = {
   durationMs: number;
   totalTokens: number;
-  estimatedCostUsd: number;
+  estimatedCostUsd?: number;
 };
 
-export function normalizeCopilotExecutionInfo(value: unknown): CopilotExecutionInfo | null {
+export type CopilotExecutionInfo = Required<CopilotExecutionStats>;
+
+export function normalizeCopilotExecutionStats(value: unknown): CopilotExecutionStats | null {
   if (!value || typeof value !== "object") return null;
-  const { durationMs, totalTokens, estimatedCostUsd } = value as Record<string, unknown>;
+  const { durationMs, totalTokens } = value as Record<string, unknown>;
   if (
     typeof durationMs !== "number" || !Number.isFinite(durationMs) || durationMs < 0 ||
-    typeof totalTokens !== "number" || !Number.isSafeInteger(totalTokens) || totalTokens <= 0 ||
-    typeof estimatedCostUsd !== "number" || !Number.isFinite(estimatedCostUsd) || estimatedCostUsd < 0
+    typeof totalTokens !== "number" || !Number.isSafeInteger(totalTokens) || totalTokens <= 0
   ) return null;
-  return { durationMs, totalTokens, estimatedCostUsd };
+  return { durationMs, totalTokens };
+}
+
+export function normalizeCopilotExecutionInfo(value: unknown): CopilotExecutionInfo | null {
+  const stats = normalizeCopilotExecutionStats(value);
+  if (!stats) return null;
+  const { estimatedCostUsd } = value as Record<string, unknown>;
+  return typeof estimatedCostUsd === "number" && Number.isFinite(estimatedCostUsd) && estimatedCostUsd >= 0
+    ? { ...stats, estimatedCostUsd }
+    : null;
 }
 
 export type CreateCopilotRequestInput = {

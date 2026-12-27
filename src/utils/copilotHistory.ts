@@ -8,12 +8,15 @@ import type {
   CopilotAnalysisRequest,
   CopilotAnalysisResponse,
   CopilotAnalysisScope,
-  CopilotExecutionInfo,
+  CopilotExecutionStats,
   CopilotQualityWarningCode,
   CopilotSetOptimizationCandidateSnapshot,
 } from "./copilotContracts";
 import type { CopilotRecommendationCandidateSnapshot } from "./pokemonRecommendations";
-import { isCopilotQualityWarningCode, normalizeCopilotExecutionInfo } from "./copilotContracts";
+import { isCopilotQualityWarningCode, normalizeCopilotExecutionInfo, normalizeCopilotExecutionStats } from "./copilotContracts";
+import {
+  isAnalysisModelId, isReasoningEffort, siteAnalysisRoute, type AnalysisRoute, type ReasoningEffort,
+} from "./copilotAnalysisRoute";
 import { isRecord } from "./typeGuards";
 import { BATTLE_USAGE_PROVIDER, type BattleUsageSource } from "../api/battleUsageData";
 import { normalizeCopilotRequestFingerprint } from "./copilotRequestFingerprint";
@@ -38,12 +41,12 @@ export type CopilotHistoryEntry = {
   locale: Locale;
   scope: CopilotAnalysisScope;
   battleFormat: BattleFormat;
-  reasoningEffort?: "low" | "medium";
-  modelId?: "gpt-6-luna" | "gpt-6-sol";
+  reasoningEffort?: ReasoningEffort;
+  modelId?: string;
   requestFingerprint: string;
   createdAt: string;
   response: CopilotAnalysisResponse;
-  execution?: CopilotExecutionInfo;
+  execution?: CopilotExecutionStats;
   usageSource?: BattleUsageSource;
   usedFallback: boolean;
   fallbackReason?: HostedAnalysisFailureReason;
@@ -93,7 +96,7 @@ function migrateLegacyModelOutput(value: unknown): unknown {
 }
 
 function normalizeResponse(value: unknown, legacyCandidates?: unknown): CopilotAnalysisResponse | null {
-  if (!isRecord(value) || (value.source !== "hosted" && value.source !== "local")) {
+  if (!isRecord(value) || (value.source !== "hosted" && value.source !== "local" && value.source !== "chatgpt")) {
     return null;
   }
 
@@ -171,7 +174,14 @@ export function normalizeCopilotHistoryEntry(value: unknown): CopilotHistoryEntr
   const fallbackReason = isHostedAnalysisFailureReason(value.fallbackReason)
     ? value.fallbackReason
     : undefined;
-  const execution = normalizeCopilotExecutionInfo(value.execution);
+  const plan = response?.source === "chatgpt";
+  // Legacy site entries predate model metadata. Never infer a plan or its settings.
+  const modelId = isAnalysisModelId(value.modelId) ? value.modelId : undefined;
+  const reasoningEffort = isReasoningEffort(value.reasoningEffort) ? value.reasoningEffort : undefined;
+  if (plan && (!modelId || !reasoningEffort || value.usedFallback !== false)) return null;
+  const execution = plan
+    ? normalizeCopilotExecutionStats(value.execution)
+    : normalizeCopilotExecutionInfo(value.execution);
   const source = value.usageSource;
   const usageSource: BattleUsageSource | undefined = isRecord(source) &&
     source.provider === BATTLE_USAGE_PROVIDER && typeof source.season === "string" && /^M\d+$/.test(source.season) &&
@@ -206,10 +216,8 @@ export function normalizeCopilotHistoryEntry(value: unknown): CopilotHistoryEntr
     locale: value.locale as Locale,
     scope: value.scope as CopilotAnalysisScope,
     battleFormat: value.battleFormat as BattleFormat,
-    ...(value.reasoningEffort === "low" || value.reasoningEffort === "medium"
-      ? { reasoningEffort: value.reasoningEffort }
-      : {}),
-    ...(value.modelId === "gpt-6-sol" ? { modelId: value.modelId } : {}),
+    ...(reasoningEffort ? { reasoningEffort } : {}),
+    ...(modelId ? { modelId } : {}),
     requestFingerprint: normalizeCopilotRequestFingerprint(value.requestFingerprint as string),
     createdAt: value.createdAt as string,
     response,
@@ -362,8 +370,9 @@ export function findMatchingCopilotHistoryEntry(
   scope: CopilotAnalysisScope,
   locale: Locale,
   requestFingerprint: string,
-  reasoningEffort: "low" | "medium" = "low",
-  modelId: "gpt-6-luna" | "gpt-6-sol" = "gpt-6-luna",
+  reasoningEffort: ReasoningEffort = siteAnalysisRoute.reasoningEffort,
+  modelId: string = siteAnalysisRoute.modelId,
+  funding: AnalysisRoute["funding"] = "site",
 ) {
   return entries.find(
     (entry) =>
@@ -371,8 +380,9 @@ export function findMatchingCopilotHistoryEntry(
       entry.scope === scope &&
       entry.locale === locale &&
       entry.requestFingerprint === requestFingerprint &&
-      (entry.reasoningEffort ?? "low") === reasoningEffort &&
-      (entry.modelId ?? "gpt-6-luna") === modelId,
+      (entry.response.source === "chatgpt") === (funding === "chatgpt") &&
+      (entry.reasoningEffort ?? siteAnalysisRoute.reasoningEffort) === reasoningEffort &&
+      (entry.modelId ?? siteAnalysisRoute.modelId) === modelId,
   );
 }
 

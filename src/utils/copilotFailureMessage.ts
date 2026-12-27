@@ -1,6 +1,9 @@
 import type { Locale } from "../i18n/gameTranslations";
 
 const failureMessages: Record<string, { ko: string; en: string }> = {
+  PLAN_PERMISSION_REQUIRED: { ko: "ChatGPT 구독 사용 권한이 필요합니다.", en: "Permission to use your ChatGPT plan is required." },
+  PLAN_EXPIRED: { ko: "ChatGPT 연결이 만료되었습니다. 다시 연결해 주세요.", en: "Your ChatGPT connection expired. Reconnect to continue." },
+  PLAN_LIMIT: { ko: "ChatGPT 사용 한도에 도달했습니다.", en: "Your ChatGPT usage limit has been reached." },
   AUTH_REQUIRED: { ko: "로그인이 만료되었습니다. 다시 로그인하시기 바랍니다.", en: "Your session expired. Sign in again." },
   AUTH_UNAVAILABLE: { ko: "로그인 서비스를 이용할 수 없습니다. 잠시 후 다시 시도하시기 바랍니다.", en: "Sign-in is unavailable. Try again shortly." },
   AI_QUOTA_EXCEEDED: { ko: "현재 무료 분석을 제공할 수 없습니다. 나중에 다시 시도해 주세요.", en: "Free analysis is unavailable right now. Please try again later." },

@@ -4,6 +4,8 @@ import { act, type ComponentProps } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { reviewHostedCopilotAnalysis } from "../../server/pokepilotAnalysisValidation";
+import { readAccountCopilotHistory, writeAccountCopilotHistory } from "../api/accountStorage";
+import type { ChatGPTConnection } from "../utils/copilotAnalysisRoute";
 import { useCopilotAnalysisSession } from "../hooks/useCopilotAnalysisSession";
 import { LocalizationContext, type LocalizationContextValue } from "../i18n/LocalizationContext";
 import { getUiTranslation } from "../i18n/translations";
@@ -25,10 +27,11 @@ afterEach(async () => {
 });
 
 const cases = (["ko", "en"] as const).flatMap(locale =>
-  (["pokemon", "team", "recommendation", "optimization"] as const).map(scope => ({ locale, scope })),
+  (["pokemon", "team", "recommendation", "optimization"] as const).flatMap(scope =>
+    (["hosted", "chatgpt"] as const).map(source => ({ locale, scope, source }))),
 );
 
-it.each(cases)("preserves $locale $scope from review through display and history reload", async ({ locale, scope }) => {
+it.each(cases)("preserves $source $locale $scope through display and history reload", async ({ locale, scope, source }) => {
   const example = JSON.parse(readFileSync(`public/help/analysis-examples/${locale}-${scope}-low.json`, "utf8")) as {
     response: CopilotAnalysisResponse; execution: CopilotExecutionInfo;
   };
@@ -51,9 +54,22 @@ it.each(cases)("preserves $locale $scope from review through display and history
   }), { status: 200, headers: { "Content-Type": "application/json" } }));
   vi.stubGlobal("fetch", fetchMock);
 
+  const plan = source === "chatgpt";
+  const connection = {
+    status: "ready", accountId: "tester", signal: new AbortController().signal,
+    models: [{ id: "example", label: "Example", efforts: ["high"] }],
+    analyze: vi.fn(async () => ({ ok: true as const, ...reviewed, execution: example.execution })),
+  } satisfies ChatGPTConnection;
+  const expectedStats = plan
+    ? { durationMs: example.execution.durationMs, totalTokens: example.execution.totalTokens }
+    : example.execution;
+  vi.mocked(readAccountCopilotHistory).mockResolvedValue({ value: [], version: '"v1"' });
+  vi.mocked(writeAccountCopilotHistory).mockResolvedValue('"v2"');
   const mountSession = async () => {
     const hook = await renderHook(() => useCopilotAnalysisSession({
-      accountId: null, savedTeamId: "validator-qa", request, locale,
+      accountId: plan ? connection.accountId : null, savedTeamId: "validator-qa", request, locale,
+      route: plan ? { funding: "chatgpt", modelId: "example", reasoningEffort: "high" } : undefined,
+      connection: plan ? connection : undefined,
       battleFormat: "singles", failedMessage: "Failed",
     }), undefined);
     cleanups.push(hook.unmount);
@@ -63,19 +79,26 @@ it.each(cases)("preserves $locale $scope from review through display and history
   await act(async () => { await first.current.analyze(); });
   expect(first.current.analysisState.status).toBe("ready");
   expect(first.current.response?.paragraphs).toEqual(analysis.paragraphs);
-  expect(fetchMock).toHaveBeenCalledOnce();
+  expect(fetchMock).toHaveBeenCalledTimes(plan ? 0 : 1);
+  expect(connection.analyze).toHaveBeenCalledTimes(plan ? 1 : 0);
   const stored = getStoredCopilotHistory();
   expect(stored).toHaveLength(1);
+  expect(stored[0].response.source).toBe(source);
   expect(stored[0].response.recommendations).toEqual(analysis.recommendations);
-  expect(stored[0].execution).toEqual(example.execution);
+  expect(stored[0].execution).toEqual(expectedStats);
   expect(JSON.stringify(stored)).not.toMatch(/strategyAudit|rawAuditErrors|not-a-supplied-candidate/);
   await first.unmount(); cleanups.pop();
 
+  if (plan) {
+    vi.mocked(readAccountCopilotHistory).mockResolvedValue({ value: stored, version: '"v2"' });
+    localStorage.clear();
+  }
   const reloaded = await mountSession();
   await act(async () => { reloaded.current.selectHistory(reloaded.current.teamHistory[0]); });
   expect(reloaded.current.response?.paragraphs).toEqual(analysis.paragraphs);
-  expect(reloaded.current.analysisState.execution).toEqual(example.execution);
-  expect(fetchMock).toHaveBeenCalledOnce();
+  expect(reloaded.current.analysisState.execution).toEqual(expectedStats);
+  expect(fetchMock).toHaveBeenCalledTimes(plan ? 0 : 1);
+  expect(connection.analyze).toHaveBeenCalledTimes(plan ? 1 : 0);
   const response = reloaded.current.response!;
   const localization: LocalizationContextValue = {
     locale, setLocale: () => {}, t: (key, variables) => getUiTranslation(locale, key, variables),

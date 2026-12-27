@@ -40,6 +40,9 @@ import type { CopilotHistoryEntry } from "../utils/copilotHistory";
 import { useCopilotRequestPreparation } from "../hooks/useCopilotRequestPreparation";
 import { useCopilotCandidateActions, type CopilotCandidateCallbacks } from "../hooks/useCopilotCandidateActions";
 import { useCopilotAnalysisSession } from "../hooks/useCopilotAnalysisSession";
+import { useCopilotRoute } from "../hooks/useCopilotRoute";
+import { siteAnalysisRoute, type ChatGPTConnection } from "../utils/copilotAnalysisRoute";
+import { ChatGPTUsageLink, CopilotRouteControl } from "./CopilotRouteControl";
 import { CopilotAnalysisResult } from "./CopilotAnalysisResult";
 import { CopilotHistoryControl } from "./CopilotHistoryControl";
 import { CopilotAnalyzeControl } from "./CopilotAnalyzeControl";
@@ -56,6 +59,7 @@ type CopilotPanelProps = CopilotCandidateCallbacks & {
   analysisPreference: AnalysisPreference;
   setAnalysisPreference: Dispatch<SetStateAction<AnalysisPreference>>;
   account: ReturnType<typeof useAccount>;
+  chatGPT?: ChatGPTConnection;
   savedTeamId: string | null;
   onSaveTeamForAnalysis: () => Promise<{ teamId: string; isCurrent: () => boolean } | null>;
   teamName: string;
@@ -119,6 +123,7 @@ export function CopilotPanel({
   analysisPreference,
   setAnalysisPreference,
   account,
+  chatGPT,
   savedTeamId,
   onSaveTeamForAnalysis,
   teamName,
@@ -141,8 +146,11 @@ export function CopilotPanel({
 }: CopilotPanelProps) {
   const { locale, t } = useLocalization();
   const { scope } = analysisPreference;
+  const accountId = account.status === "ready" ? account.user?.id ?? null : null;
+  const routing = useCopilotRoute(accountId, chatGPT);
+  const { route, grant, blocked } = routing;
   const setScope = (next: CopilotAnalysisScope) =>
-    setAnalysisPreference({ scope: next, modelId: "gpt-6-luna", reasoningEffort: "low" });
+    setAnalysisPreference({ scope: next, modelId: siteAnalysisRoute.modelId, reasoningEffort: siteAnalysisRoute.reasoningEffort });
   const [isAnalyzeConfirmationOpen, setIsAnalyzeConfirmationOpen] = useState(false);
   const [isAnalysisStarting, setIsAnalysisStarting] = useState(false);
   const [isEstimatePreparing, setIsEstimatePreparing] = useState(false);
@@ -209,7 +217,9 @@ export function CopilotPanel({
     consumeReveal,
     selectHistory,
   } = useCopilotAnalysisSession({
-    accountId: account.status === "ready" ? account.user?.id ?? null : null,
+    accountId,
+    route,
+    connection: grant,
     accountResolved: account.status !== "loading" && account.status !== "error",
     savedTeamId,
     request,
@@ -218,7 +228,9 @@ export function CopilotPanel({
     failedMessage: t("copilot.failed"),
   });
   const recommendationCandidates = response?.recommendationCandidates ?? request.recommendationCandidates;
-  const submissionContext = JSON.stringify([requestFingerprint, scope, locale, account.user?.id]);
+  const submissionContext = JSON.stringify([
+    requestFingerprint, scope, locale, accountId, route.funding, route.modelId, route.reasoningEffort, blocked,
+  ]);
   const latestSubmissionContext = useRef(submissionContext);
   latestSubmissionContext.current = submissionContext;
   useEffect(() => { setAnalysisStartError(null); }, [submissionContext, savedTeamId]);
@@ -274,6 +286,7 @@ export function CopilotPanel({
   const visibleTeamHistory = teamHistory.filter((entry) =>
     isVisibleCopilotScope(entry.scope),
   );
+  const viewedEntry = visibleTeamHistory.find(entry => entry.id === analysisState.historyEntryId);
   const fallbackMessage = t(fallbackTranslationKeys[analysisState.fallbackReason ?? "unavailable"]);
   const activeProgress = analysisProgress?.context === submissionContext ? analysisProgress : null;
   const isAnalysisBusy = Boolean(activeProgress) || analysisState.status === "loading";
@@ -294,6 +307,7 @@ export function CopilotPanel({
                   ? t("copilot.analyzeMatchup")
                   : t("copilot.optimizeSet");
   const isAnalyzeDisabled =
+    blocked ||
     analysisState.status === "loading" ||
     isAnalysisStarting ||
     isEstimatePreparing ||
@@ -328,7 +342,7 @@ export function CopilotPanel({
     try {
       const source = usesUsageData(scope) ? await loadBattleUsageSource(battleFormat) : null;
       const preparedRequest = await prepareRequest();
-      if (latestSubmissionContext.current !== context) return;
+      if (latestSubmissionContext.current !== context || grant?.signal.aborted) return;
       if (!preparedRequest) { setAnalysisStartError("before-call"); return; }
       setConfirmationRequest({ context, request: preparedRequest, source });
       setIsAnalyzeConfirmationOpen(true);
@@ -347,7 +361,7 @@ export function CopilotPanel({
     setAnalysisProgress({ context: submissionContext, startedAt: Date.now(), stage: "auth" });
     setAnalysisStartError(null);
     setIsAnalyzeConfirmationOpen(false);
-    const isCurrent = () => submissionContext === latestSubmissionContext.current;
+    const isCurrent = () => submissionContext === latestSubmissionContext.current && !grant?.signal.aborted;
     const reportStage = (stage: AnalysisProgress["stage"]) => {
       if (isCurrent()) setAnalysisProgress((progress) => progress ? { ...progress, stage } : null);
     };
@@ -431,9 +445,11 @@ export function CopilotPanel({
 
           <CopilotAnalyzeControl
             scope={scope}
+            route={route}
+            modelLabel={routing.modelLabel}
             request={confirmationRequest?.context === submissionContext ? confirmationRequest.request : request}
             battleContext={battleContext}
-            isAnalyzeConfirmationOpen={isAnalyzeConfirmationOpen}
+            isAnalyzeConfirmationOpen={isAnalyzeConfirmationOpen && confirmationRequest?.context === submissionContext}
             isAnalyzeDisabled={isAnalyzeDisabled}
             isBusy={isAnalysisBusy}
             isEstimatePreparing={isEstimatePreparing}
@@ -448,6 +464,13 @@ export function CopilotPanel({
         </div>
       </header>
 
+      <CopilotRouteControl
+        route={route}
+        models={routing.models}
+        choose={routing.choose}
+        blocked={blocked}
+        disabled={isAnalysisBusy || isAnalysisStarting || isEstimatePreparing}
+      />
       <div
         className="copilot-scope-tabs"
         role="tablist"
@@ -547,13 +570,21 @@ export function CopilotPanel({
             {analysisState.providerAttempted === false ? (
               <span>{getCopilotNoDispatchMessage(locale)}</span>
             ) : null}
-            <button type="button" onClick={requestAnalyze} disabled={isAnalyzeDisabled}>
+            {route.funding === "chatgpt" && analysisState.errorCode === "PLAN_LIMIT" ? (
+              <ChatGPTUsageLink />
+            ) : <button type="button" onClick={requestAnalyze} disabled={isAnalyzeDisabled}>
               <FontAwesomeIcon icon={faRotateRight} aria-hidden="true" />
               {t("copilot.refresh")}
-            </button>
+            </button>}
           </div>
         ) : response ? (
           <>
+          {response.source === "chatgpt" || route.funding === "chatgpt" ? (
+            <p className="copilot-result-source">
+              {[response.source === "chatgpt" ? "ChatGPT" : t("copilot.savedAnalysis"),
+                viewedEntry?.modelId, viewedEntry?.reasoningEffort].filter(Boolean).join(" · ")}
+            </p>
+          ) : null}
           <CopilotAnalysisResult
             key={
               analysisState.historyEntryId ??

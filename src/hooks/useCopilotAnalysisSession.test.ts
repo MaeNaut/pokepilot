@@ -239,7 +239,9 @@ describe("analysis account lifecycle", () => {
     expect(legacy.reasoningEffort).toBe(reasoningEffort);
     await act(async () => { await hook.current.analyze(); });
     expect(executeCopilotAnalysis).toHaveBeenCalledTimes(2);
-    expect(executeCopilotAnalysis).toHaveBeenLastCalledWith(request, "a");
+    expect(executeCopilotAnalysis).toHaveBeenLastCalledWith(request, "a", {
+      funding: "site", modelId: "gpt-6-luna", reasoningEffort: "low",
+    }, undefined);
     const latest = hook.current.teamHistory[0];
     expect(latest.modelId ?? "gpt-6-luna").toBe("gpt-6-luna");
     expect(latest.reasoningEffort).toBe("low");

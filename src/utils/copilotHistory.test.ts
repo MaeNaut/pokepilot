@@ -74,6 +74,37 @@ afterEach(() => {
 });
 
 describe("PokePilot analysis history", () => {
+  it("isolates plan matches from legacy results even for the same model, effort and team", () => {
+    vi.stubGlobal("localStorage", createMemoryStorage());
+    const legacy = createEntry(2);
+    const plan = {
+      ...legacy, id: "plan", modelId: "gpt-6-luna", reasoningEffort: "low" as const,
+      response: { ...legacy.response, source: "chatgpt" as const },
+    };
+    const high = { ...plan, id: "high", modelId: "example-model", reasoningEffort: "high" as const };
+    storeCopilotHistory([high, plan, legacy]);
+    const entries = getStoredCopilotHistory();
+    const query = [legacy.teamKey, legacy.scope, legacy.locale, legacy.requestFingerprint] as const;
+    expect(findMatchingCopilotHistoryEntry(entries, ...query)).toEqual(legacy);
+    expect(findMatchingCopilotHistoryEntry(entries, ...query, "low", plan.modelId, "chatgpt")).toEqual(plan);
+    expect(findMatchingCopilotHistoryEntry(entries, ...query, "high", high.modelId, "chatgpt")).toEqual(high);
+    expect(findMatchingCopilotHistoryEntry(entries, ...query, "low", high.modelId, "chatgpt")).toBeUndefined();
+  });
+
+  it("never infers missing plan metadata or retains billing and connection details", () => {
+    const entry = createEntry(2);
+    const plan = {
+      ...entry, response: { ...entry.response, source: "chatgpt" }, modelId: "example-model", reasoningEffort: "medium",
+      execution: { durationMs: 5, totalTokens: 40, estimatedCostUsd: 12, raw: "discard" }, connection: "discard",
+    };
+    const restored = normalizeCopilotHistoryEntry(plan);
+    expect(restored?.execution).toEqual({ durationMs: 5, totalTokens: 40 });
+    expect(restored).not.toHaveProperty("connection");
+    for (const change of [{ modelId: undefined }, { modelId: "bad id" }, { reasoningEffort: "bad" }, { usedFallback: true }]) {
+      expect(normalizeCopilotHistoryEntry({ ...plan, ...change })).toBeNull();
+    }
+  });
+
   it("retains analysis provenance across serialization, even after the current season changes", () => {
     vi.stubGlobal("localStorage", createMemoryStorage());
     const usageSource = { provider: "champions-battle-data" as const, season: "M6", sourceDate: "2026-10-01", generatedAt: "2026-10-01T00:00:00Z", stale: true };
