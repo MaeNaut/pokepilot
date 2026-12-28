@@ -6,7 +6,7 @@ export const DEFAULT_BATTLE_FORMAT: BattleFormat = "singles";
 export const BATTLE_FORMAT_STORAGE_KEY = "pokepilot:battle-format";
 
 export function isBattleFormat(value: string | null): value is BattleFormat {
-  return value === "singles" || value === "doubles";
+  return battleFormats.some((format) => format === value);
 }
 
 export function resolveBattleFormat(
