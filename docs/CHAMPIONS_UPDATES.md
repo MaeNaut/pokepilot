@@ -37,9 +37,14 @@ call, paid analysis or production credential is required.
   No automatic rollback: QA may have already changed if a live check fails.
   If dispatch fails after a push, manually run QA on develop at the same
   SHA. Resolve competing branch changes and rerun the scan if necessary.
-- See [owner approval](DEPLOYMENT_CHECKLIST.md#1-automated-gate). Main is the
-  automation control branch, not proof of the live production version.
-  A successful manual production deploy is the release record.
+- [Owner approval](DEPLOYMENT_CHECKLIST.md#1-automated-gate) is mandatory.
+  After successful QA, Champions promotion reads only the trusted main policy.
+  It accepts one direct child of main: a bot-triggered catalog refresh or an
+  owner-merged Champions PR with a verified issue, source/test scope and tree.
+  Manual work, multiple commits and mixed changes require manual review.
+  It advances main without force, then explicitly requests CI on that SHA.
+  The scheduled model must never push main, dispatch CI or approve a release.
+  A QA issue or updated main alone is not proof of production deployment.
 
 ## Official evidence
 

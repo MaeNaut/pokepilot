@@ -1,10 +1,11 @@
 name: CI
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('Production approval · {0}', github.sha) || github.event.pull_request.title || github.event.head_commit.message }}
 
 on:
   workflow_dispatch:
     inputs:
       approved_sha:
-        description: "Approve production: full 40-character SHA already verified on QA and promoted to main"
+        description: "Request Production review: full 40-character SHA verified on QA and promoted to main"
         required: true
         type: string
   pull_request:
@@ -15,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
@@ -29,25 +30,14 @@ jobs:
     timeout-minutes: 15
 
     steps:
-      - name: Require owner approval and successful QA for the exact main SHA
-        if: github.event_name == 'workflow_dispatch'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          APPROVED_SHA: ${{ inputs.approved_sha }}
-          OWNER: ${{ github.repository_owner }}
-          TRIGGER: ${{ github.triggering_actor }}
-        run: |
-          set -euo pipefail
-          [[ "$GITHUB_REF" == refs/heads/main && "$GITHUB_ACTOR" == "$OWNER" && "$TRIGGER" == "$OWNER" ]]
-          [[ "$APPROVED_SHA" == "$GITHUB_SHA" && "$APPROVED_SHA" =~ ^[a-f0-9]{40}$ ]]
-          api="repos/$GITHUB_REPOSITORY/actions"
-          qa=$(gh api "$api/workflows/qa.yml/runs?branch=develop&head_sha=$GITHUB_SHA&per_page=1")
-          run=$(jq -er '.workflow_runs[0] | select(.conclusion=="success" and .head_sha==env.GITHUB_SHA) | .id' <<< "$qa")
-          gh api "$api/runs/$run/jobs" | jq -e 'any(.jobs[]; .name=="deploy" and .conclusion=="success" and
-            any(.steps[]; .name=="Verify deployed Champions data" and .conclusion=="success"))'
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Require current QA and protected Production before requesting approval
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/champions-release.mjs ${{ github.event_name == 'push' && 'inspect' || 'request' }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
@@ -57,17 +47,46 @@ jobs:
       - run: npm run audit:all
       - name: Pass only the public site build to the deployment job
         id: assets
-        if: github.repository == 'MaeNaut/pokepilot' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner && inputs.approved_sha == github.sha
+        if: github.repository == 'MaeNaut/pokepilot' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && (github.actor == github.repository_owner || github.actor == 'github-actions[bot]') && github.triggering_actor == github.actor && inputs.approved_sha == github.sha
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: site-${{ github.run_attempt }}
           path: dist/
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 30
+
+  request:
+    needs: verify
+    if: github.repository == 'MaeNaut/pokepilot' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && (github.actor == github.repository_owner || github.actor == 'github-actions[bot]') && github.triggering_actor == github.actor && inputs.approved_sha == github.sha
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      issues: write
+    outputs:
+      issue: ${{ steps.request.outputs.issue }}
+    steps:
+      - id: request
+        name: Send the owner a link to this exact release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          base="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          issue=$(gh issue create --title "Production: 승인 요청 (${GITHUB_SHA:0:10})" \
+            --body "[변경 내역]($base/commit/$GITHUB_SHA) · [QA 사이트](https://qa-pokepilot.pokepilot-ai.workers.dev/) · [운영 승인]($base/actions/runs/$GITHUB_RUN_ID)
+
+          @MaeNaut QA 및 빌드 검증 통과. Review deployments → Production → Approve and deploy. 승인 전에는 운영에 배포되지 않습니다.")
+          echo "issue=$issue" >> "$GITHUB_OUTPUT"
 
   deploy:
-    needs: verify
-    if: github.repository == 'MaeNaut/pokepilot' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner && inputs.approved_sha == github.sha
+    needs: [verify, request]
+    if: github.repository == 'MaeNaut/pokepilot' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && (github.actor == github.repository_owner || github.actor == 'github-actions[bot]') && github.triggering_actor == github.actor && inputs.approved_sha == github.sha
+    permissions:
+      actions: read
+      contents: read
+    concurrency:
+      group: pokepilot-production
+      cancel-in-progress: false
     environment: Production
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -92,20 +111,12 @@ jobs:
           digest-mismatch: error
       - run: test -s dist/index.html
 
-      - name: Check that this is still the latest main commit
-        id: release
+      - name: Require the owner's recorded approval and recheck both branches and QA
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          latest=$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)
-          if [ "$latest" = "$GITHUB_SHA" ]; then
-            echo "current=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "Skipping deployment: main has a newer commit."
-          fi
+        run: node scripts/champions-release.mjs approved
 
       - name: Apply D1 migrations before deploying the Worker
-        if: steps.release.outputs.current == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PRODUCTION_DEPLOY_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -117,7 +128,6 @@ jobs:
       # Dashboard secret edits make Wrangler compare account-wide custom
       # domains. Keep the token scoped to this Worker and its single zone.
       - name: Deploy verified Worker and apply production triggers separately
-        if: steps.release.outputs.current == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PRODUCTION_DEPLOY_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -127,7 +137,6 @@ jobs:
           npx --no-install wrangler triggers deploy --config wrangler.jsonc
 
       - name: Verify production authentication boundary without paid calls
-        if: steps.release.outputs.current == 'true'
         run: |
           node --input-type=module <<'NODE'
           let resumed = false;
@@ -150,7 +159,6 @@ jobs:
           npm run verify:deployment
 
       - name: Verify production service usage schema without printing usage
-        if: steps.release.outputs.current == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PRODUCTION_DEPLOY_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -158,4 +166,46 @@ jobs:
           npx --no-install wrangler d1 execute pokepilot --remote
           --command "SELECT requests FROM service_usage_metrics LIMIT 0"
           --json > /dev/null
+
+      - name: Verify production pages, catalogs and battle usage without paid calls
+        run: |
+          node --import tsx scripts/verify-champions-qa.ts --production
+          node --import tsx scripts/qa-battle-usage.ts --base-url=https://pokepilot.app
+
+  report:
+    needs: [verify, request, deploy]
+    if: always() && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'MaeNaut/pokepilot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      issues: write
+    steps:
+      - name: Report production outcome without deployment credentials
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE: ${{ needs.request.outputs.issue }}
+          RESULT: ${{ needs.deploy.result }}
+        run: |
+          link="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          if [[ "$RESULT" == success ]]; then
+            title="Production: 배포 및 검증 완료"
+            message="[운영 사이트](https://pokepilot.app/) 인증, DB 구조, 페이지, 게임 데이터 및 싱글·더블 사용률 검증 통과."
+          else
+            title="Production: 배포 또는 검증 미완료"
+            message="상태: $RESULT. 승인 거절·버전 변경 또는 실패 단계를 확인하세요. 배포 후 검사 실패 시 자동 롤백되지 않습니다."
+          fi
+          title="$title (${GITHUB_SHA:0:10})"
+          body="@MaeNaut $message [실행 기록]($link)"
+          echo "$title: $body" >> "$GITHUB_STEP_SUMMARY"
+          if [[ -n "$ISSUE" ]]; then
+            number=${ISSUE##*/}
+            [[ "$number" =~ ^[0-9]+$ ]]
+            gh api "repos/$GITHUB_REPOSITORY/issues/$number/comments" -f body="$body" --silent
+            state=open
+            if [[ "$RESULT" == success ]]; then state=closed; fi
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$number" -f title="$title" -f state="$state" --silent
+          else
+            gh issue create --title "$title" --body "$body"
+          fi
 

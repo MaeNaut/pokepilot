@@ -1,0 +1,58 @@
+name: Champions promotion
+
+on:
+  workflow_run:
+    workflows: [QA]
+    types: [completed]
+    branches: [develop]
+
+permissions: {}
+
+concurrency:
+  group: champions-promotion
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    if: >-
+      github.repository == 'MaeNaut/pokepilot' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.path == '.github/workflows/qa.yml' &&
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      contents: write
+      actions: write
+      pull-requests: read
+      issues: read
+    steps:
+      # Trust only the default branch's policy, never the triggering branch or its artifacts.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/champions-release.mjs
+            scripts/lib/championsRelease.mjs
+          sparse-checkout-cone-mode: false
+      - name: Promote only eligible Champions updates and request CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/champions-release.mjs promote
+
+  notify:
+    needs: promote
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      issues: write
+    steps:
+      - name: Report a blocked promotion or dispatch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh issue create --title "Champions: promotion needs attention ($GITHUB_RUN_ID)" \
+            --body "Check main and CI before retrying. [Promotion log]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."

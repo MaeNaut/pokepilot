@@ -6,19 +6,25 @@ provider requirements.
 
 ## 1. Automated gate
 
-Pushes to `main` and pull requests verify only. To approve a production release:
+Pull requests and direct pushes to `main` verify only. For eligible Champions
+updates, the promotion workflow performs steps 1-3 automatically. For ordinary
+changes or recovery after a failed dispatch, perform them manually:
 1. Check the successful QA run, including **Verify deployed Champions data**.
 2. Fast-forward main to that exact develop SHA. Do not squash or create a merge
    commit: a new SHA needs its own develop QA run.
 3. As repository owner, open Actions > CI > Run workflow on main, enter the
-   full 40-character SHA in `approved_sha`, and run. Only this dispatch can
-   deploy; an automatic push, a different SHA, a skipped or failed QA run,
-   or rerunning a push job cannot authorize it. Keep the environment branch
-   restrictions below. Direct Wrangler deployments bypass this gate.
+   full 40-character SHA in `approved_sha`, and run. This requests review only.
+4. Open the Production issue's Actions link, inspect the diff and QA, then
+   Review deployments > Production > Approve and deploy (or Reject).
+   Only the owner can approve. CI rechecks the review history, environment,
+   latest QA and both tips before migrations. A stale request cannot deploy.
+   Do not bypass this with a direct Wrangler deployment.
 
 CI repeats lint, tests, build, dry run, and audit. Deployment then runs the unpaid
-production authentication smoke test. A smoke-test failure is reported but does
-not automatically roll back a completed deployment. The initial analysis-gate
+production authentication smoke test, schema check, five pages, four catalogs
+and both formats' usage checks. A separate job reports to the release issue
+and closes it only on success. A failed check does not automatically roll
+back a completed deployment. The initial analysis-gate
 cutover used a verified 465-second maintenance drain. Those one-time steps and
 their detector are retired; ordinary deployments never automatically pause analysis.
 See `docs/ANALYSIS_OPERATIONS.md` for the migration record.
@@ -34,12 +40,15 @@ supported on the production Durable Object-owning Worker.
 
 Each deployment uses a fresh runner and a commit-pinned set of actions. Only the
 public `dist/` output from the same run is transferred by artifact ID. Pull
-requests only verify. If the one-day artifact expires, rerun **all** jobs on the
-latest commit. Manual QA runs must target `develop`.
+requests only verify. Production artifacts are retained for 30 days. If a
+request expires or is rejected, verify the latest QA and request a new run,
+not a rerun of an old deployment. Manual QA runs must target `develop`.
 
 Configure GitHub Settings > Environments before relying on deployment isolation:
 
-- `Production`: selected deployment branch `main` only, no tags.
+- `Production`: selected deployment branch `main` only, no tags. Require
+  MaeNaut as the sole reviewer, allow self-review for owner requests and
+  disallow administrator bypass. Keep this rule enabled before promotion.
 - `Preview`: selected deployment branch `develop` only, no tags.
 
 Create two distinct tokens. Store each as an **environment secret** only:
