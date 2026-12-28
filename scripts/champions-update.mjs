@@ -1,5 +1,5 @@
 import { appendFile, copyFile, mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { generateShowdownCatalogs } from "./generate-showdown-catalogs.mjs";
 import { sources } from "./lib/championsSources.mjs";
 import { compareCatalogs, compareSources, paths } from "./lib/championsReview.mjs";
@@ -29,7 +29,9 @@ if (process.argv.includes("--fingerprints")) {
 if (hold.length) throw new Error("Review official data before regenerating catalogs");
 
 await mkdir(".tmp", { recursive: true });
-const dir = await mkdtemp(".tmp/champions-");
+const staging = resolve(".tmp");
+const dir = await mkdtemp(join(staging, "champions-"));
+if (dirname(dir) !== staging) throw new Error("Invalid staging path");
 try {
   await generateShowdownCatalogs(dir);
   const result = compareCatalogs(await load("."), await load(dir), current);

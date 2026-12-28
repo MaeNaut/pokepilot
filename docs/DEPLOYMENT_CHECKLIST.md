@@ -14,7 +14,7 @@ Pushes to `main` and pull requests verify only. To approve a production release:
    full 40-character SHA in `approved_sha`, and run. Only this dispatch can
    deploy; an automatic push, a different SHA, a skipped or failed QA run,
    or rerunning a push job cannot authorize it. Keep the environment branch
-   restrictions below. Collateral direct Wrangler deployments bypass this gate.
+   restrictions below. Direct Wrangler deployments bypass this gate.
 
 CI repeats lint, tests, build, dry run, and audit. Deployment then runs the unpaid
 production authentication smoke test. A smoke-test failure is reported but does

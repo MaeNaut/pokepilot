@@ -7,11 +7,16 @@ const revision = championsRevision();
 const files = new Map(catalogs.map(file => [file + "?v=" + revision, readFileSync("public/" + file, "utf8")]));
 files.set("", readFileSync("dist/index.html", "utf8"));
 
+// Vite can emit CR-CR-LF at the end of a noscript block on Windows.
+function normalize(path: string, content: string) {
+  return path === "" ? content.replace(/\r+\n/g, "\n") : content.replaceAll("\r\n", "\n");
+}
+
 for (let attempt = 0; attempt < 8 && files.size; attempt++) {
   if (attempt) await wait(5000);
   for (const [path, expected] of files) {
     const response = await fetch(base + path, { redirect: "error", signal: AbortSignal.timeout(20000) });
-    if (response.ok && (await response.text()).replaceAll("\r\n", "\n") === expected.replaceAll("\r\n", "\n")) {
+    if (response.ok && normalize(path, await response.text()) === normalize(path, expected)) {
       files.delete(path);
     }
   }
