@@ -218,7 +218,28 @@ Check deployments and access changes after rotating credentials.
   screenshots or logs, or reuse the production-funded site key for evaluation.
 - Verify the privacy notice, help pages, `ads.txt`, `robots.txt`, and sitemap at
   the production domain.
-- Verify both public M-C example pages, their team-text download, and guest
+- Verify all four localized entries: `/ko/team-builder.html`,
+  `/en/team-builder.html`, `/ko/damage-calculator.html` and
+  `/en/damage-calculator.html`. The URL selects the tool, even if the saved
+  mode differs. A saved language selects the translated URL without a new
+  history entry; visitors without a preference keep the linked language.
+  Verify the same rule for public guides using the locally saved language.
+  A visit must not rewrite existing preferences.
+  Switch tools, change language, and navigate Back with an edited team.
+  The home page retains its first-visit tutorial and remembered preferences.
+- Run `node scripts/verify-public-site.mjs http://127.0.0.1:8793` against a
+  local Worker (substitute its port), then repeat with the QA URL. It checks
+  sitemap membership, titles, descriptions, canonical URLs, language return
+  links, article anchors and permanent aliases. Canonicals use the production
+  origin on every host. Tool metadata comes from `src/appMode/toolPages.ts`;
+  keep the localized HTML fallback, public help links and sitemap in sync.
+- After production release, inspect the four URLs in the PokePilot Search
+  Console property and check the last read of `/sitemap.xml`. Compare equal
+  periods before and after indexing, separating branded terms (PokePilot,
+  Poke Pilot) from team builder, damage calculator and team recommendation
+  queries in both languages. Record impressions and clicks per page and
+  query group. A successful routing check does not establish indexing.
+- Verify both public M-D example pages in both languages, their downloads and guest
   links. Recheck published calculations after mechanics changes. Follow the
   [AdSense readiness checklist](./ADSENSE_READINESS.md) before requesting review;
   a successful deployment is not advertising approval.

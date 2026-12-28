@@ -1,6 +1,16 @@
 # The app lives at /; preserve query strings used by authentication.
 / /index.html 200
 
+# Direct tool links use the same explicit HTML canonicals as the guides.
+/en/team-builder /en/team-builder.html 301
+/en/team-builder/ /en/team-builder.html 301
+/ko/team-builder /ko/team-builder.html 301
+/ko/team-builder/ /ko/team-builder.html 301
+/en/damage-calculator /en/damage-calculator.html 301
+/en/damage-calculator/ /en/damage-calculator.html 301
+/ko/damage-calculator /ko/damage-calculator.html 301
+/ko/damage-calculator/ /ko/damage-calculator.html 301
+
 # Keep previously served extensionless document URLs working.
 /privacy /privacy.html 301
 /privacy/ /privacy.html 301

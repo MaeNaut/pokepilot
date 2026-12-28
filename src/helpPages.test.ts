@@ -100,6 +100,25 @@ it("offers public navigation to JavaScript-disabled visitors without replacing t
   }
 });
 
+it.each(["", "singles-", "doubles-", "hippowdon-"])("uses the saved language on %shelp links without switching hosts", prefix => {
+  const dom = new JSDOM(readFileSync(new URL(`help/${prefix}en.html`, publicRoot), "utf8"), {
+    url: `https://qa.example/help/${prefix}en.html?source=test#content`, runScripts: "outside-only", pretendToBeVisual: true,
+  });
+  try {
+    dom.window.matchMedia = () => ({ matches: false, addEventListener() {} }) as unknown as MediaQueryList;
+    dom.window.localStorage.setItem("pokepilot:locale", "ko");
+    let destination = "";
+    const run = new dom.window.Function("location", readFileSync(new URL("help/help.js", publicRoot), "utf8"));
+    run({
+      href: dom.window.location.href,
+      pathname: dom.window.location.pathname,
+      hash: dom.window.location.hash,
+      replace: (url: string) => { destination = url; },
+    });
+    expect(destination).toBe(`https://qa.example/help/${prefix}ko.html?source=test#content`);
+  } finally { dom.window.close(); }
+});
+
 describe.each(["singles", "doubles", "hippowdon"])("%s article preferences", (page) => {
   it("preserves the initial hash and the currently read section when changing language", () => {
     const dom = new JSDOM(readFileSync(new URL(`help/${page}-ko.html`, publicRoot), "utf8"), {

@@ -1,6 +1,7 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCalculator, faUsers } from "@fortawesome/free-solid-svg-icons";
 import type { AppMode } from "../appMode/appMode";
+import { getToolPage } from "../appMode/toolPages";
 import { battleFormats, type BattleFormat } from "../battleFormat/battleFormat";
 import { useLocalization } from "../i18n/useLocalization";
 
@@ -64,7 +65,7 @@ type AppModeControlProps = {
 };
 
 export function AppModeControl({ appMode, onChange }: AppModeControlProps) {
-  const { t } = useLocalization();
+  const { t, locale } = useLocalization();
   const nextMode = appMode === "builder" ? "calculator" : "builder";
   const switchLabel = t(
     appMode === "builder" ? "nav.switchToCalculator" : "nav.switchToBuilder",
@@ -72,12 +73,16 @@ export function AppModeControl({ appMode, onChange }: AppModeControlProps) {
 
   return (
     <div className="header-mode-controls">
-      <button
+      <a
         className={`app-mode-toggle is-${appMode}`}
-        type="button"
+        href={getToolPage(nextMode, locale).path}
         aria-label={switchLabel}
         title={switchLabel}
-        onClick={() => onChange(nextMode)}
+        onClick={(event) => {
+          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          onChange(nextMode);
+        }}
       >
         <span
           className={`app-mode-icon${appMode === "builder" ? " is-active" : ""}`}
@@ -93,7 +98,7 @@ export function AppModeControl({ appMode, onChange }: AppModeControlProps) {
         >
           <FontAwesomeIcon icon={faCalculator} />
         </span>
-      </button>
+      </a>
     </div>
   );
 }

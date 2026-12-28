@@ -81,6 +81,7 @@ import { useLocalization } from "./i18n/useLocalization";
 import { useTheme } from "./theme/useTheme";
 import { useBattleFormat } from "./battleFormat/useBattleFormat";
 import { useAppMode } from "./appMode/useAppMode";
+import { getToolPage } from "./appMode/toolPages";
 import { useAccount } from "./hooks/useAccount";
 import { useAccountPreferencesSync } from "./hooks/useAccountPreferencesSync";
 import { DEFAULT_ANALYSIS_PREFERENCE } from "./utils/accountPreferences";
@@ -141,7 +142,7 @@ function App() {
   const isTeamSaveUnavailable = account.status === "loading" || account.status === "error";
   const accountStorageId = account.status === "ready" ? account.user?.id ?? null : null;
   const { battleFormat, setBattleFormat } = useBattleFormat();
-  const { appMode, setAppMode } = useAppMode();
+  const { appMode, setAppMode, page } = useAppMode(locale);
   const [analysisPreference, setAnalysisPreference] = useState(DEFAULT_ANALYSIS_PREFERENCE);
   const [tutorialCompleted, setTutorialCompleted] = useState(getWorkspaceTutorialCompleted);
   // Dismissing the tutorial while the index loads is still part of the first visit.
@@ -1350,6 +1351,7 @@ function App() {
       }`}
     >
       <header className="app-header">
+        <h1 className="sr-only">{getToolPage(appMode, locale).heading} | PokePilot</h1>
         <span className="app-wordmark"><img src="/favicon.svg" width="22" height="22" alt="" />PokePilot</span>
         <div className="app-header-layout">
           <div className="header-builder-workspace">
@@ -1758,6 +1760,7 @@ function App() {
           </span>
       </footer>
       <WorkspaceTutorial
+        autoOpen={!page}
         completed={tutorialCompleted}
         onComplete={() => {
           storeWorkspaceTutorialCompleted();

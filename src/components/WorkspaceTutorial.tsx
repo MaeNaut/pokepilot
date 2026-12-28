@@ -33,11 +33,13 @@ const steps = [
 ];
 
 type WorkspaceTutorialProps = {
+  autoOpen?: boolean;
   completed?: boolean;
   onComplete?: () => void;
 };
 
 export function WorkspaceTutorial({
+  autoOpen = true,
   completed,
   onComplete,
 }: WorkspaceTutorialProps) {
@@ -47,7 +49,7 @@ export function WorkspaceTutorial({
     getWorkspaceTutorialCompleted,
   );
   const isCompleted = completed ?? localCompleted;
-  const [open, setOpen] = useState(() => !isCompleted);
+  const [open, setOpen] = useState(() => autoOpen && !isCompleted);
   const [index, setIndex] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
   const previousCompleted = useRef(isCompleted);
@@ -63,12 +65,12 @@ export function WorkspaceTutorial({
   useEffect(() => {
     if (isCompleted) {
       setOpen(false);
-    } else if (previousCompleted.current) {
+    } else if (previousCompleted.current && autoOpen) {
       setIndex(0);
       setOpen(true);
     }
     previousCompleted.current = isCompleted;
-  }, [isCompleted]);
+  }, [isCompleted, autoOpen]);
 
   useEffect(() => {
     function restart() { setIndex(0); setOpen(true); }

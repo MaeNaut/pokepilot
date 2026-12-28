@@ -1,5 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { findToolPage, toolMetadata, toolPages } from "./src/appMode/toolPages";
 import { resolveOpenAiApiKey } from "./server/openAiEnvironment";
 import { resolvePokePilotSafeguardMode } from "./server/pokepilotOperations";
 import { createPokePilotOperationsRuntime } from "./server/pokepilotOperationsRuntime";
@@ -13,8 +14,24 @@ export default defineConfig(({ mode }) => {
   const operationsRuntime = createPokePilotOperationsRuntime();
 
   return {
+    build: {
+      rollupOptions: {
+        input: ["index.html", ...toolPages.map(page => page.path.slice(1))],
+      },
+    },
     plugins: [
       react(),
+      {
+        name: "pokepilot-tool-metadata",
+        transformIndexHtml(_html, { path }) {
+          const page = findToolPage(path);
+          if (!page) return;
+          const { title, tags } = toolMetadata(page);
+          return [{ tag: "title", children: title }, ...tags].map(tag => ({
+            ...tag, injectTo: "head" as const,
+          }));
+        },
+      },
       viteBattleUsagePlugin(),
       vitePokePilotApiPlugin(
         openAiApiKey,

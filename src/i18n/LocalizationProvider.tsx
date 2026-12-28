@@ -13,6 +13,7 @@ import {
   translatePokemonName,
   type Locale,
 } from "./gameTranslations";
+import { useToolPage } from "../appMode/useToolPage";
 import { getUiTranslation } from "./translations";
 import {
   LocalizationContext,
@@ -20,24 +21,20 @@ import {
 } from "./LocalizationContext";
 
 const LOCALE_STORAGE_KEY = "pokepilot:locale";
-const supportedLocales = new Set<Locale>(["en", "ko"]);
 
-function getInitialLocale(): Locale {
+function readStoredLocale(): Locale | null {
   try {
-    const storedLocale = localStorage.getItem(LOCALE_STORAGE_KEY) as Locale | null;
-
-    if (storedLocale && supportedLocales.has(storedLocale)) {
-      return storedLocale;
-    }
+    const stored = localStorage.getItem(LOCALE_STORAGE_KEY);
+    return stored === "en" || stored === "ko" ? stored : null;
   } catch {
-    // localStorage may be unavailable in private or restricted browser contexts.
+    return null;
   }
-
-  return navigator.language.toLowerCase().startsWith("ko") ? "ko" : "en";
 }
 
 export function LocalizationProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>(getInitialLocale);
+  const [savedLocale, setLocaleState] = useState(readStoredLocale);
+  const page = useToolPage();
+  const locale = savedLocale ?? page?.locale ?? (navigator.language.toLowerCase().startsWith("ko") ? "ko" : "en");
 
   const setLocale = useCallback((nextLocale: Locale) => {
     setLocaleState(nextLocale);

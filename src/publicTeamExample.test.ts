@@ -3,6 +3,7 @@ import { JSDOM } from "jsdom";
 import { afterAll, describe, expect, it } from "vitest";
 import { getLegalAbilities, getLegalMoves, hydrateShowdownLegalitySnapshot, isItemLegal, isPokemonLegal } from "./api/showdownLegality";
 import { normalizeShowdownId } from "./api/showdownIds";
+import { findToolPage } from "./appMode/toolPages";
 import { TEAM_PRESETS } from "./data/teamPresets";
 import { parseShowdownTeam } from "./utils/showdownText";
 import { normalizeImportedEvs } from "./utils/showdownImport";
@@ -69,7 +70,9 @@ describe.each(articles)("M-D $battleFormat ($locale)", ({ battleFormat, locale, 
     }
     for (const element of document.querySelectorAll("[src], [href]")) {
       const path = element.getAttribute("src") ?? element.getAttribute("href") ?? "";
-      if (path.startsWith("/") && path !== "/") expect(existsSync(new URL(path.slice(1), publicRoot)), path).toBe(true);
+      if (!path.startsWith("/") || path === "/") continue;
+      const root = findToolPage(path) ? new URL("../", import.meta.url) : publicRoot;
+      expect(existsSync(new URL(path.slice(1), root)), path).toBe(true);
     }
     for (const link of document.querySelectorAll('a[target="_blank"]')) {
       expect(link.getAttribute("rel")).toBe("noopener noreferrer");

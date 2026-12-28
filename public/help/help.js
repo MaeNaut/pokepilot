@@ -1,5 +1,18 @@
 const helpLocale = document.documentElement.lang === "ko" ? "ko" : "en";
 
+// Use the translated article's path, never its production host on QA or local.
+try {
+  const saved = localStorage.getItem("pokepilot:locale");
+  if ((saved === "ko" || saved === "en") && saved !== helpLocale) {
+    const alternate = document.head.querySelector(`link[rel="alternate"][hreflang="${saved}"]`);
+    if (alternate) {
+      const target = new URL(location.href);
+      target.pathname = new URL(alternate.href).pathname;
+      if (target.pathname !== location.pathname) location.replace(target.href);
+    }
+  }
+} catch { /* Keep the linked language when storage is unavailable. */ }
+
 const helpCopy = helpLocale === "ko"
   ? {
       settings: "설정",
