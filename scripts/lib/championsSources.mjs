@@ -24,63 +24,108 @@ export function officialRoster(html) {
   return rows;
 }
 
+export async function newsFeed() {
+  const { data } = JSON.parse(await get(news + "json/list.json"));
+  if (!Array.isArray(data)) throw new Error("Invalid official news feed");
+  return data;
+}
+
+export function watchedNotices(data, sinceId, now) {
+  const articles = data.filter(row => Number(row.id) >= Number(sinceId) &&
+    !(Number(row.stAt) * 1000 > now) &&
+    (row.kindTxt === "레귤레이션" || /업데이트|밸런스|이상 현상|오류 수정|사용 금지|점검\s*종료/.test(row.title)));
+  if (articles.some(row => !/^\d+$/.test(row.id)) || new Set(articles.map(row => row.id)).size !== articles.length) {
+    throw new Error("Invalid or duplicate news identifier");
+  }
+  return articles;
+}
+
 export function officialArticles(data, currentId, sinceId, now = Date.now()) {
-  if (!Array.isArray(data) || !data.some(row => row.id === currentId && row.kindTxt === "레귤레이션")) {
+  const articles = watchedNotices(data, sinceId, now);
+  if (!articles.some(row => row.id === currentId && row.kindTxt === "레귤레이션")) {
     throw new Error("Current regulation is missing from the official news feed");
   }
   const latest = data.filter(row => /^「랭크배틀 시즌 M-\d+」/.test(row.title) &&
     Number(row.stAt) * 1000 <= now && Number(row.endAt) * 1000 >= now)
     .sort((a, b) => b.stAt - a.stAt)[0];
-  if (!latest) throw new Error("Missing ranked season");
-  const articles = data.filter(row => Number(row.id) >= Number(sinceId) &&
-    (row.kindTxt === "레귤레이션" || /업데이트|밸런스|이상 현상|오류 수정|사용 금지/.test(row.title)));
-  if (articles.some(row => !/^\d+$/.test(row.id)) || !/^\d+$/.test(latest.id)) {
-    throw new Error("Unexpected news identifier");
-  }
+  if (!latest || !/^\d+$/.test(latest.id)) throw new Error("Missing ranked season");
   return { articles, latest };
 }
 
-async function article(id) {
-  const doc = new JSDOM(await get(news + "page/" + id + ".html")).window.document;
+async function article(id, load) {
+  const url = news + "page/" + id + ".html";
+  const doc = new JSDOM(await load(url)).window.document;
   const body = doc.querySelector("article");
+  body?.querySelectorAll("script,style,template,noscript").forEach(node => node.remove());
   if (!body?.textContent.trim()) throw new Error("Invalid official notice " + id);
-  return { body, text: body.textContent.replace(/\s+/g, " ").trim() };
+  const text = body.textContent.replace(/\s+/g, " ").trim();
+  const links = Array.from(body.querySelectorAll("a[href]"), a => a.href);
+  return { url, text, links };
 }
 
-export async function readOfficial(config) {
-  const { articles, latest } = officialArticles(JSON.parse(await get(news + "json/list.json")).data, config.id, config.sinceId);
-  const season = "M" + latest.title.match(/M-(\d+)/)[1];
-  const seasonText = (await article(latest.id)).text;
-  if (!seasonText.includes("레귤레이션 " + config.regulation)) {
-    throw new Error("New ranked rules or unrecognized season notice: " + latest.id);
-  }
+// Keep untrusted text in a single JSON log record, never in Markdown or Actions commands.
+export function noticeLog(record) {
+  const json = JSON.stringify(record).replace(/:(?=:)|#(?=#)|[\u0085\u2028\u2029\u202a-\u202e\u2066-\u2069]/g,
+    char => "\\u" + char.charCodeAt(0).toString(16).padStart(4, "0"));
+  if (Buffer.byteLength(json) > 32_000) throw new Error("Official notice exceeds evidence limit");
+  return "ChampionsNoticeV1 " + json;
+}
+
+export async function collectNotices(config, data, now, load = get) {
+  const articles = watchedNotices(data, config.sinceId, now);
   const notices = {};
   const review = [];
-  let roster, items;
-  for (const row of articles) {
-    const { body, text } = await article(row.id);
-    const hash = digest(JSON.stringify([text, row.stAt, row.endAt]));
-    notices[row.id] = hash;
-    if (row.kindTxt === "레귤레이션" && row.id !== config.id) review.push("New regulation: " + row.id);
-    if (config.notices[row.id] !== hash) review.push("New or edited notice: " + news + "page/" + row.id + ".html");
-    if (row.id !== config.id) continue;
-    if (!text.includes(config.regulation) || !(Number(row.endAt) * 1000 > Date.now())) {
-      throw new Error("Regulation expired or no longer matches");
+  const records = [];
+  let ruleLinks = [];
+  for (const { id, title, stAt, endAt, kindTxt } of articles) {
+    if (!Number.isFinite(Number(stAt)) || !Number.isFinite(Number(endAt)) || !(Number(endAt) > Number(stAt))) {
+      throw new Error("Invalid notice dates: " + id);
     }
-    const links = Array.from(body.querySelectorAll("a[href]"), a => a.href);
-    const url = links.find(link => /^https:\/\/web-view\.app\.pokemonchampions\.jp\/battle\/pages\/events\/[a-z0-9]+\/ko\/pokemon\.html$/.test(link));
-    if (!url || !links.includes(url.replace("pokemon.html", "item.html"))) throw new Error("Invalid official rule links");
-    roster = officialRoster(await get(url));
-    const doc = new JSDOM(await get(url.replace("pokemon.html", "item.html"))).window.document;
-    items = Array.from(doc.querySelectorAll("article .grid p"), p => p.textContent.trim().replace(/^・/, ""));
-    if (!items.length || items.some(name => !name)) throw new Error("Empty item list");
+    const { url, text, links } = await article(id, load);
+    const hash = digest(JSON.stringify([text, stAt, endAt]));
+    const changed = config.notices[id] !== hash;
+    notices[id] = hash;
+    records.push({ id, title, url, stAt, endAt, hash, changed, text });
+    if (kindTxt === "레귤레이션" && id !== config.id) review.push("New regulation: " + id);
+    if (changed) review.push("New or edited notice: " + url);
+    if (id === config.id) ruleLinks = links;
   }
+  return { notices, review, records, ruleLinks };
+}
+
+export async function readOfficial(config, { data, now = Date.now(), load = get, report } = {}) {
+  data ??= await newsFeed();
+  const { notices, review, records, ruleLinks } = await collectNotices(config, data, now, load);
+  // A season transition or a legacy rules page can block publishing, not evidence collection.
+  report?.(records);
+  const { latest } = officialArticles(data, config.id, config.sinceId, now);
+  const season = "M" + latest.title.match(/M-(\d+)/)[1];
+  if (!(await article(latest.id, load)).text.includes("레귤레이션 " + config.regulation)) {
+    throw new Error("New ranked rules or unrecognized season notice: " + latest.id);
+  }
+  const rule = records.find(row => row.id === config.id);
+  if (!rule.text.includes(config.regulation) || !(Number(rule.endAt) * 1000 > now)) {
+    throw new Error("Regulation expired or no longer matches");
+  }
+  const url = ruleLinks.find(link => /^https:\/\/web-view\.app\.pokemonchampions\.jp\/battle\/pages\/events\/[a-z0-9]+\/ko\/pokemon\.html$/.test(link));
+  if (!url) throw new Error("Missing official roster link");
+  const roster = officialRoster(await load(url));
+  const itemUrl = url.replace("pokemon.html", "item.html");
+  if (!ruleLinks.includes(itemUrl)) throw new Error("Missing matching official item link; manual review required");
+  const doc = new JSDOM(await load(itemUrl)).window.document;
+  const items = Array.from(doc.querySelectorAll("article .grid p"), p => p.textContent.trim().replace(/^・/, ""));
+  if (!items.length || items.some(name => !name)) throw new Error("Empty item list");
   return { season, review, notices, roster, items };
 }
 
-export async function sources(config) {
-  const [official, calc, scripts, abilities, index] = await Promise.all([
-    readOfficial(config),
+export function logNotices(records) {
+  for (const line of records.map(noticeLog)) console.log(line);
+  console.log("ChampionsNoticeEndV1 " + records.length);
+}
+
+export async function sources(config, report) {
+  const official = await readOfficial(config, { report });
+  const [calc, scripts, abilities, index] = await Promise.all([
     get("https://registry.npmjs.org/@smogon%2fcalc/latest"),
     get(mod + "scripts.ts"), get(mod + "abilities.ts"),
     get("https://championsbattledata.com/api"),
