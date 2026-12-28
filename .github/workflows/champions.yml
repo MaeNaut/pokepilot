@@ -3,8 +3,8 @@ name: Champions updates
 on:
   schedule:
     # Korean notices have landed by 16:05 KST. Recheck on patch Wednesdays for upstream lag.
-    - cron: "23 7 * * *"  # 16:23 KST daily
-    - cron: "23 13 * * 3" # 22:23 KST Wednesday
+    - cron: "30 7 * * *"  # Daily at 02:30 EST / 03:30 EDT
+    - cron: "30 13 * * 3" # Wednesday at 08:30 EST / 09:30 EDT
   workflow_dispatch:
   push:
     branches: [main]
