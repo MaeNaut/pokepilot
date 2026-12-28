@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { officialArticles, officialRoster } from "./lib/championsSources.mjs";
+import {
+  collectNotices, noticeLog, officialArticles, officialRoster, readOfficial, watchedNotices,
+} from "./lib/championsSources.mjs";
 import { compareCatalogs, compareSources, paths } from "./lib/championsReview.mjs";
 import { translateGameName } from "../src/i18n/gameTranslations";
 import { createPokemonIndex } from "../src/api/pokemonIndex";
@@ -15,6 +17,56 @@ const official = {
 };
 const config = { notices: { "878": "notice" }, fingerprints: { roster: "abc", calc: "1.0" } };
 const current = { ...config, review: [], season: "M10", formats: [{ format: "singles", season: "M10", count: 288 }] };
+
+describe("Champions notice evidence", () => {
+  const news = "https://champions-news.pokemon-home.com/ko/page/";
+  const rule = { id: "878", kindTxt: "레귤레이션", title: "M-D", stAt: 1, endAt: "100" };
+  const season = { id: "884", title: "「랭크배틀 시즌 M-9」 개최 중!", stAt: 2, endAt: "99" };
+  const setup = { id: "878", regulation: "M-D", sinceId: "877", notices: {} };
+  const patch = { id: "905", title: " 점검 종료 알림", stAt: 3, endAt: "101" };
+  const roster = "https://web-view.app.pokemonchampions.jp/battle/pages/events/test/ko/pokemon.html";
+
+  it("picks up maintenance results at publication, including whitespace variations", () => {
+    const feed = [patch, { ...patch, id: "908", title: "점검종료 알림" },
+      { ...patch, id: "907", title: "점검 실시 알림" }, { ...patch, id: "885", title: "배틀 패스" },
+      { ...patch, id: "855" }];
+    expect(watchedNotices(feed, "877", 2999)).toEqual([]);
+    expect(watchedNotices(feed, "877", 3000).map(row => row.id)).toEqual(["905", "908"]);
+    expect(() => watchedNotices([patch, patch], "877", 3000)).toThrow(/duplicate/);
+  });
+
+  it("tracks body changes under identical titles without logging HTML or active commands", async () => {
+    const scan = (text, notices) => collectNotices({ ...setup, notices }, [patch], 4000, async url => {
+      expect(url).toBe(news + "905.html");
+      return "<article><script>throw Error()</script>" + text + "</article>";
+    });
+    const first = await scan("도구 수정", {});
+    expect((await scan("도구   수정", first.notices)).review).toEqual([]);
+    const next = await scan("효과 수정\n::warning::bad ##[error]example", first.notices);
+    expect(next.review).toEqual(["New or edited notice: " + news + "905.html"]);
+    const line = noticeLog(next.records[0]);
+    expect(line).not.toMatch(/::|##\[|\n|script|throw/);
+    expect(JSON.parse(line.slice("ChampionsNoticeV1 ".length))).toEqual(next.records[0]);
+    expect(() => noticeLog({ text: "x".repeat(33000) })).toThrow(/limit/);
+    await expect(scan("", {})).rejects.toThrow(/Invalid official notice/);
+  });
+
+  it("preserves evidence but never guesses the item list on legacy rules pages", async () => {
+    const seen = [];
+    const load = async url => {
+      if (url === news + "878.html") return '<article>M-D<a href="' + roster + '">참가 목록</a></article>';
+      if (url === news + "884.html") return "<article>레귤레이션 M-D</article>";
+      if (url === news + "905.html") return "<article>도구 발동 오류</article>";
+      if (url === roster) return '<script>const pokemons = [["0003-000",1,"Venusaur"]];</script>';
+      throw new Error("Unexpected fetch: " + url);
+    };
+    const opts = { now: 4000, load, report: rows => seen.push(rows.map(row => row.id)) };
+    await expect(readOfficial(setup, { ...opts, data: [rule, patch, season] })).rejects.toThrow(/item link/);
+    await expect(readOfficial(setup, { ...opts, data: [patch, season] })).rejects.toThrow(/regulation/);
+    await expect(readOfficial(setup, { ...opts, data: [rule, patch] })).rejects.toThrow(/ranked season/);
+    expect(seen).toEqual([["878", "905"], ["905"], ["878", "905"]]);
+  });
+});
 
 describe("Champions refresh boundaries", () => {
   it("selects only the active season and watches announcements, not rewards", () => {
