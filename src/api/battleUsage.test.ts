@@ -22,6 +22,21 @@ describe("battle usage client", () => {
     expect(fetcher).toHaveBeenCalledTimes(2);
     expect(await api.loadBattleUsageSource("doubles")).toBeNull();
   });
+  it("accepts an already published local date before UTC midnight on network and cache reads", async () => {
+    vi.setSystemTime(new Date("2026-12-27T23:40:00Z"));
+    const fixture = battleUsageFixture("28_12_2026", "M9");
+    const snapshot = parseBattleUsageIndex(fixture.index, "singles", Date.parse("2026-12-28T05:00:00Z"));
+    snapshot.generatedAt = "2026-12-27T23:09:57Z";
+    const fetcher = vi.fn().mockResolvedValueOnce(Response.json(snapshot))
+      .mockResolvedValueOnce(Response.json({ ...snapshot.sets[0], ability: "Sand Veil" }));
+    vi.stubGlobal("fetch", fetcher);
+    const api = await import("./battleUsage");
+    expect(await api.loadPopularUsageSet("garchomp", "singles")).toMatchObject({ ability: "Sand Veil" });
+    vi.resetModules();
+    const restored = await import("./battleUsage");
+    expect(await restored.loadBattleUsageSource("singles")).toMatchObject({ sourceDate: "2026-12-28", stale: false });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
   it("falls back to recent cached data and marks it stale", async () => {
     const snapshot = parseBattleUsageIndex(battleUsageFixture().index, "singles");
     localStorage.setItem("pokepilot:battle-usage:v2:singles", JSON.stringify({ ...snapshot, cachedAt: Date.now() - 7_200_000 }));
@@ -63,6 +78,18 @@ describe("battle usage client", () => {
     snapshot = parseBattleUsageIndex(battleUsageFixture("01_10_2026", "M7").index, "singles");
     expect(await api.loadPopularUsageSet("garchomp", "singles")).toMatchObject({ season: "M7", sourceDate: "2026-10-01" });
     expect(fetch).toHaveBeenCalledTimes(4);
+  });
+  it("keeps the matching base set until a different-day detail agrees with the cached index", async () => {
+    const snapshot = parseBattleUsageIndex(battleUsageFixture().index, "singles");
+    localStorage.setItem("pokepilot:battle-usage:v2:singles", JSON.stringify({ ...snapshot, cachedAt: Date.now() }));
+    const detail = { ...snapshot.sets[0], ability: "Sand Veil" };
+    const fetcher = vi.fn().mockResolvedValueOnce(Response.json({ ...detail, sourceDate: "2026-10-01" }))
+      .mockResolvedValueOnce(Response.json(detail));
+    vi.stubGlobal("fetch", fetcher);
+    const api = await import("./battleUsage");
+    expect(await api.loadPopularUsageSet("garchomp", "singles")).toEqual(snapshot.sets[0]);
+    expect(await api.loadPopularUsageSet("garchomp", "singles")).toEqual(detail);
+    expect(fetcher).toHaveBeenCalledTimes(2);
   });
   it("rejects mismatched details and retries instead of permanently caching failures", async () => {
     const snapshot = parseBattleUsageIndex(battleUsageFixture().index, "singles");

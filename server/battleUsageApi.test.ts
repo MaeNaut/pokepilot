@@ -21,6 +21,21 @@ describe("battle usage API", () => {
     expect(upstream.headers.has("authorization")).toBe(false);
     expect(await a.text()).not.toContain("battleDataCsvs");
   });
+  it("uses the published date for both formats and details before UTC midnight", async () => {
+    vi.setSystemTime(new Date("2026-12-27T23:40:00Z"));
+    const fixture = battleUsageFixture("28_12_2026", "M9");
+    fixture.index.generatedAt = "2026-12-27T23:09:57Z";
+    const fetcher = vi.fn().mockResolvedValueOnce(Response.json(fixture.index))
+      .mockResolvedValueOnce(Response.json(fixture.detail()));
+    vi.stubGlobal("fetch", fetcher);
+    const handler = createBattleUsageApi();
+    for (const path of ["singles", "doubles", "singles/garchomp"]) {
+      const response = await handler(new Request("https://pokepilot.app/api/battle-usage/" + path));
+      expect(response.status).toBe(200);
+      expect(await response.json()).toMatchObject({ season: "M9", sourceDate: "2026-12-28" });
+    }
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
   it("rejects upstream redirects without following another origin", async () => {
     const fetcher = vi.fn().mockResolvedValue(new Response(null, {
       status: 302, headers: { Location: "https://untrusted.test/api" },

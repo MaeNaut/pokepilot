@@ -1,5 +1,5 @@
 import {
-  BATTLE_USAGE_MAX_AGE, BATTLE_USAGE_PATH, BATTLE_USAGE_TTL,
+  BATTLE_USAGE_PATH, BATTLE_USAGE_TTL, isBattleUsageDateCurrent,
   parseBattleUsageDetail, parseBattleUsageIndex,
   type BattleUsageSet, type BattleUsageSnapshot,
 } from "../src/api/battleUsageData";
@@ -27,7 +27,7 @@ export function createBattleUsageApi() {
   async function loadIndex(format: BattleFormat) {
     const cached = index.get(format);
     if (cached && Date.now() - cached.fetchedAt < BATTLE_USAGE_TTL &&
-      Date.now() - Date.parse(cached.value.sourceDate) < BATTLE_USAGE_MAX_AGE) return cached.value;
+      isBattleUsageDateCurrent(cached.value.sourceDate, cached.value.generatedAt)) return cached.value;
     if (Date.now() < (retryAfter.get(format) ?? 0)) throw new Error("Usage refresh deferred");
     if (!pendingIndex) {
       pendingIndex = (async () => {
@@ -89,7 +89,7 @@ export function createBattleUsageApi() {
       });
     } catch {
       const previous = index.get(format)?.value;
-      if (!match[2] && previous && Date.now() - Date.parse(previous.sourceDate) < BATTLE_USAGE_MAX_AGE) {
+      if (!match[2] && previous && isBattleUsageDateCurrent(previous.sourceDate, previous.generatedAt)) {
         return new Response(request.method === "HEAD" ? null : JSON.stringify({ ...previous, stale: true }), {
           headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
         });

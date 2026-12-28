@@ -102,6 +102,14 @@ season/date and warns on refresh failure or data older than two days. An index
 with mixed dates is rejected when less than 90% of its ranked entries share the
 latest date/season. Detail must match the index date, species, and format.
 
+The provider's `generatedAt` is a timestamp, but a daily file's `sourceDate`
+is a calendar label. The label can be a day ahead of UTC before midnight.
+Check it against the actual publication timestamp (latest possible local
+calendar date at UTC+14), not against UTC midnight on the client or Worker.
+Reject future publication timestamps, impossible dates and data seven days
+old or older. Never shift or relabel a source date. When separate caches
+straddle a rollover, keep the matching summary and retry the detail later.
+
 Season and date discovery do not require monthly code edits. The provider does
 not expose a regulation identifier in the checked index: season discovery is
 NOT proof of regulation compatibility. New regulation releases still require

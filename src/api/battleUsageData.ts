@@ -108,9 +108,18 @@ function sourceDate(value: unknown) {
   const stamp = Date.parse(date);
   return Number.isFinite(stamp) && new Date(stamp).toISOString().slice(0, 10) === date ? date : null;
 }
-function usableDate(date: string, now: number) {
-  const stamp = Date.parse(date);
-  return Number.isFinite(stamp) && stamp <= now && now - stamp <= BATTLE_USAGE_MAX_AGE;
+
+// Daily files carry a calendar label, not a UTC instant. At publication
+// time a real local date can already be tomorrow (at most UTC+14).
+const MAX_LOCAL_DATE_LEAD_MS = 14 * 60 * 60 * 1000;
+
+export function isBattleUsageDateCurrent(date: string, generatedAt: string, now = Date.now()) {
+  const published = Date.parse(generatedAt);
+  const day = Date.parse(date);
+  return typeof generatedAt === "string" && Number.isFinite(published) && published <= now &&
+    now - published < BATTLE_USAGE_MAX_AGE &&
+    Number.isFinite(day) && new Date(day).toISOString().slice(0, 10) === date &&
+    day <= published + MAX_LOCAL_DATE_LEAD_MS && now - day < BATTLE_USAGE_MAX_AGE;
 }
 function nature(row: RecordValue) {
   const id = normalizeShowdownId(text(row.name));
@@ -157,7 +166,7 @@ function createSet(name: string, rank: number, date: string, season: string, row
 export function parseBattleUsageIndex(input: unknown, battleFormat: BattleFormat, now = Date.now()): BattleUsageSnapshot {
   const root = record(input);
   const generatedAt = text(root.generatedAt);
-  if (!usableDate(generatedAt, now) || !Array.isArray(root.pokemon)) throw new Error("Invalid battle usage index");
+  if (!generatedAt || !Array.isArray(root.pokemon)) throw new Error("Invalid battle usage index");
   const format = battleFormat === "singles" ? "Singles" : "Doubles";
   let rankedEntries = 0;
   const sets = root.pokemon.flatMap((value) => {
@@ -174,7 +183,7 @@ export function parseBattleUsageIndex(input: unknown, battleFormat: BattleFormat
       .filter((file) => file.date && /^M\d+$/.test(file.season))
       .sort((a, b) => b.date!.localeCompare(a.date!));
     const latest = dated[0];
-    if (!latest?.date || !usableDate(latest.date, now)) return [];
+    if (!latest?.date || !isBattleUsageDateCurrent(latest.date, generatedAt, now)) return [];
     const rows = Object.values(record(battle.top)).map(record);
     const set = createSet(name, rank, latest.date, latest.season, rows, record(battle.values));
     return set.moveIds.length && set.nature && set.evs ? [set] : [];

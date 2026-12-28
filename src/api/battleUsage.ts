@@ -4,8 +4,8 @@ import type { BattleFormat } from "../battleFormat/battleFormat";
 import { getPokemonLookupAliases } from "../utils/pokemonAliases";
 import { normalizeShowdownId } from "./showdownIds";
 import {
-  BATTLE_USAGE_MAX_AGE, BATTLE_USAGE_PATH, BATTLE_USAGE_PROVIDER, BATTLE_USAGE_TTL,
-  isBattleUsageSet,
+  BATTLE_USAGE_PATH, BATTLE_USAGE_PROVIDER, BATTLE_USAGE_TTL,
+  isBattleUsageDateCurrent, isBattleUsageSet,
   type BattleUsageSnapshot, type BattleUsageSet, type BattleUsageSource,
 } from "./battleUsageData";
 export type { BattleUsageSet, BattleUsageSpread, BattleUsageOption, BattleUsageSource } from "./battleUsageData";
@@ -22,8 +22,7 @@ function valid(value: unknown, format: BattleFormat): value is Cached {
   return !!item && item.provider === BATTLE_USAGE_PROVIDER && item.battleFormat === format &&
     /^M\d+$/.test(item.season) && /^\d{4}-\d{2}-\d{2}$/.test(item.sourceDate) &&
     Number.isFinite(item.cachedAt) && item.cachedAt <= Date.now() &&
-    Date.parse(item.sourceDate) <= Date.now() && Date.now() - Date.parse(item.sourceDate) < BATTLE_USAGE_MAX_AGE &&
-    Number.isFinite(Date.parse(item.generatedAt)) && Date.parse(item.generatedAt) <= Date.now() &&
+    isBattleUsageDateCurrent(item.sourceDate, item.generatedAt) &&
     Array.isArray(item.sets) && item.sets.length > 0 && item.sets.every((set) => isBattleUsageSet(set, item.sourceDate, item.season));
 }
 function readCache(format: BattleFormat) {

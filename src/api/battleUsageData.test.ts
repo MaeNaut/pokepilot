@@ -54,6 +54,19 @@ describe("Champions battle statistics conversion", () => {
       expect(isBattleUsageSet({ ...set, ...patch }, snapshot.sourceDate, snapshot.season)).toBe(false);
     }
   });
+  it("allows a local calendar date at year rollover, not a future publication or an impossible day", () => {
+    const fixture = battleUsageFixture("01_01_2027", "M10");
+    const at = Date.parse("2026-12-31T23:30:00Z");
+    fixture.index.generatedAt = "2026-12-31T23:09:57Z";
+    expect(parseBattleUsageIndex(fixture.index, "doubles", at).sourceDate).toBe("2027-01-01");
+    for (const timestamp of ["2026-12-31T23:30:01Z", "2026-12-31T09:59:59Z", "2026-12-24T20:00:00Z"]) {
+      expect(() => parseBattleUsageIndex({ ...fixture.index, generatedAt: timestamp }, "doubles", at)).toThrow();
+    }
+    for (const day of ["02_01_2027", "31_12_2025", "31_02_2027"]) {
+      const index = battleUsageFixture(day).index;
+      expect(() => parseBattleUsageIndex({ ...index, generatedAt: fixture.index.generatedAt }, "singles", at)).toThrow();
+    }
+  });
   it("rejects old, future, empty, and invalid data", () => {
     for (const index of [{}, battleUsageFixture("01_09_2026").index, battleUsageFixture("01_10_2026").index]) {
       expect(() => parseBattleUsageIndex(index, "singles", now)).toThrow();
