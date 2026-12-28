@@ -1,0 +1,120 @@
+name: Champions updates
+
+on:
+  schedule:
+    - cron: "23 7 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/champions.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: champions-updates
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    if: github.repository == 'MaeNaut/pokepilot' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      base: ${{ steps.base.outputs.commit }}
+      candidate: ${{ steps.files.outputs.artifact-id }}
+      review: ${{ steps.refresh.outputs.review }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: base
+        with:
+          ref: develop
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check official rules, season, mechanics and upstream catalogs
+        id: refresh
+        run: npm run champions:check -- --apply
+      - name: Test candidate before publishing
+        if: steps.refresh.outputs.changed == 'true'
+        run: |
+          npm run check:cloudflare
+          npm run audit:all
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: files
+        if: steps.refresh.outputs.changed == 'true'
+        with:
+          name: catalogs-${{ github.run_attempt }}
+          retention-days: 1
+          if-no-files-found: error
+          path: |
+            public/data/showdown-battle-md.json
+            public/data/showdown-regulation-md.json
+            public/data/showdown-items-md.json
+            public/data/showdown-abilities-md.json
+            server/battleReference.generated.json
+
+  publish:
+    needs: inspect
+    if: needs.inspect.outputs.candidate != ''
+    permissions:
+      contents: write
+      actions: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.inspect.outputs.base }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.inspect.outputs.candidate }}
+          path: ${{ runner.temp }}/catalogs
+          merge-multiple: true
+          digest-mismatch: error
+      # No package installation or execution of candidate code in this job.
+      - name: Commit only data to develop and dispatch QA
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/branches/develop" --jq .commit.sha)" == "$(git rev-parse HEAD)" ]]
+          files=(public/data/showdown-{battle,regulation,items,abilities}-md.json server/battleReference.generated.json)
+          for file in "${files[@]}"; do
+            src="$RUNNER_TEMP/catalogs/$file"
+            [[ -f "$src" && ! -L "$src" && -f "$file" && ! -L "$file" ]]
+            jq -e 'type=="object"' "$src" >/dev/null
+            cp "$src" "$file"
+          done
+          git add -- "${files[@]}"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh Champions data for QA'
+          git push origin HEAD:refs/heads/develop
+          # GITHUB_TOKEN pushes do not fire a second push workflow.
+          sha=$(git rev-parse HEAD)
+          gh workflow run qa.yml --ref develop -f candidate="$sha"
+          echo "Queued QA for $sha. Production requires separate owner approval." >> "$GITHUB_STEP_SUMMARY"
+
+  review:
+    needs: [inspect, publish]
+    if: always() && github.repository == 'MaeNaut/pokepilot' && github.ref == 'refs/heads/main' && (failure() || needs.inspect.outputs.review == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      issues: write
+    steps:
+      - name: Report once until reviewed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          FAILED: ${{ needs.inspect.result == 'failure' || needs.publish.result == 'failure' }}
+        run: |
+          title="Champions: review official updates"
+          if [[ "$FAILED" == true ]]; then title="Champions: automatic update blocked"; fi
+          existing=$(gh issue list --state open --limit 100 --json title,author --jq '.[] | select(.author.is_bot) | .title')
+          if ! grep -Fxq "$title" <<< "$existing"; then
+            gh issue create --title "$title" --body "Review the [check results]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) and latest Champions updates workflow. No production deployment was requested. Close after review."
+          fi

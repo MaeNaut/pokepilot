@@ -1,3 +1,4 @@
+import { catalogRevision, catalogUrl } from "./catalogUrl";
 import {
   pokemonTypes,
   type PokemonMove,
@@ -87,6 +88,7 @@ type RawShowdownMoveSecondary = {
 
 type ShowdownDataCachePayload = ShowdownDataSnapshot & {
   cachedAt: number;
+  revision: string;
 };
 
 const SHOWDOWN_DATA_CACHE_KEY = "pokepilot:showdown-data:md-v1";
@@ -461,7 +463,7 @@ function getCachedSnapshot() {
 
     const parsed = JSON.parse(cachedValue) as Partial<ShowdownDataCachePayload>;
     const isFresh =
-      typeof parsed.cachedAt === "number" &&
+      parsed.revision === catalogRevision && typeof parsed.cachedAt === "number" &&
       Date.now() - parsed.cachedAt < SHOWDOWN_DATA_CACHE_TTL_MS;
 
     if (!isFresh || !parsed.speciesById || !parsed.movesById) {
@@ -482,7 +484,7 @@ function saveSnapshot(snapshot: ShowdownDataSnapshot) {
   try {
     localStorage.setItem(
       SHOWDOWN_DATA_CACHE_KEY,
-      JSON.stringify({ ...snapshot, cachedAt: Date.now() }),
+      JSON.stringify({ ...snapshot, revision: catalogRevision, cachedAt: Date.now() }),
     );
   } catch {
     // The in-memory snapshot still prevents duplicate requests for this session.
@@ -511,7 +513,7 @@ export async function loadShowdownData(): Promise<ShowdownDataSnapshot> {
       return cached;
     }
 
-    const data = await fetchJson<{ species: Record<string, RawShowdownSpecies>; moves: Record<string, RawShowdownMove> }>("/data/showdown-battle-md.json");
+    const data = await fetchJson<{ species: Record<string, RawShowdownSpecies>; moves: Record<string, RawShowdownMove> }>(catalogUrl("/data/showdown-battle-md.json"));
     const snapshot = normalizeShowdownSnapshot(data.species, data.moves);
 
     saveSnapshot(snapshot);

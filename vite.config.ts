@@ -1,4 +1,5 @@
 import { defineConfig } from "vite";
+import { championsRevision } from "./scripts/lib/championsRevision";
 import react from "@vitejs/plugin-react";
 import { findToolPage, toolMetadata, toolPages } from "./src/appMode/toolPages";
 import { resolveOpenAiApiKey } from "./server/openAiEnvironment";
@@ -14,6 +15,7 @@ export default defineConfig(({ mode }) => {
   const operationsRuntime = createPokePilotOperationsRuntime();
 
   return {
+    define: { __CHAMPIONS_REVISION__: JSON.stringify(mode === "test" ? "" : championsRevision()) },
     build: {
       rollupOptions: {
         input: ["index.html", ...toolPages.map(page => page.path.slice(1))],

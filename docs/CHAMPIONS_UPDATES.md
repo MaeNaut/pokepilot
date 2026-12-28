@@ -1,0 +1,57 @@
+# Champions updates
+
+Actions > Champions updates runs at 07:23 UTC (16:23 KST) daily, when
+the workflow itself is installed on main, or by manual dispatch from main.
+Scheduled runs can be delayed. Monitor the Actions schedule, especially on
+a public repository after prolonged inactivity. Keep Issues enabled.
+
+## Daily check
+
+The scanner checks out develop read-only. It reads the official Korean
+[feed](https://champions-news.pokemon-home.com/ko/json/list.json),
+the current season and regulation, recent balance and update articles
+(including edits), the linked roster and items, Champions Battle Data for
+both formats, Showdown data and mechanics, and the published Smogon calc
+version. These are external sources, not a stable API contract. No model
+call, paid analysis or production credential is required.
+
+- Source failure, season mismatch, expired regulation, different official
+  roster/items, unsupported rule changes and large or incomplete exports
+  stop the job. Check the failed step and summary; do not force publish.
+- New notices, engine and calculator changes request human review. They
+  do not install dependencies, run remote scripts or rewrite battle logic.
+  A notice is not itself an instruction to change a value or a release date.
+- The generator runs in a temporary directory. No commit for generation
+  timestamps alone. Ordinary catalog deltas can reach QA even while an
+  advisory is open; review advisories before approving production.
+- Only the four M-D JSON catalogs and server battle reference can be
+  published. After checks, a separate job stages those exact paths from a
+  verified artifact and fast-forwards develop only if its base is current.
+  The bot explicitly dispatches QA because its push does not trigger QA.
+- QA verifies the build, login boundary, deployed index, catalog contents,
+  both usage lists and sample details. Check the issue and Actions log.
+  No automatic rollback: QA may have already changed if a live check fails.
+  If dispatch fails after a push, manually run QA on develop at the same
+  SHA. Resolve competing branch changes and rerun the scan if necessary.
+- See [owner approval](DEPLOYMENT_CHECKLIST.md#1-automated-gate). Main is the
+  automation control branch, not proof of the live production version.
+  A successful manual production deploy is the release record.
+
+## Review
+
+Run `npm run champions:check` locally for a dry run. Use
+`npm run champions:check -- --fingerprints` to inspect observed hashes.
+Compare notices, official lists and upstream mechanics before editing
+`scripts/champions-baseline.json` by hand. The scanner never approves its
+own changes to that file. The lower notice ID includes the advance
+balance announcement for the current regulation. Check the Korean site
+if a feed entry disappears or an active season cannot be determined.
+After resolving, rerun the scan and close related issues. Repeated review
+or blocked runs share their open issue; consult the latest run summary.
+
+At a regulation transition, follow [Regulation data](REGULATION_DATA.md).
+Review the actual effective date, eligibility, forms, item and move changes,
+localized names, sprites, damage engine, AI evidence and public examples.
+Update the generator, file lists, versioned paths, tests, and baseline
+together. Never relabel M-D data as a new regulation. A passing data diff
+does not prove that a new mechanic is modeled correctly.

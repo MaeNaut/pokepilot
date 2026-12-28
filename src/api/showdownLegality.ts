@@ -1,3 +1,4 @@
+import { catalogUrl } from "./catalogUrl";
 import type {
   PokemonCandidateFilterValue,
   PokemonIndexEntry,
@@ -32,7 +33,7 @@ export type ShowdownLegalityPayload = {
 };
 
 const SHOWDOWN_DEFAULT_FORMAT_ID = "gen9-regulation-md";
-const REGULATION_MD_SNAPSHOT_URL = "/data/showdown-regulation-md.json";
+const REGULATION_MD_SNAPSHOT_URL = catalogUrl("/data/showdown-regulation-md.json");
 let regulationMdSnapshotPromise: Promise<ShowdownLegalitySnapshot> | null = null;
 
 function isRegulationMdFormat(formatId: string) {

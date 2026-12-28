@@ -6,7 +6,7 @@ describe("Showdown move mechanics normalization", () => {
     vi.resetModules();
     const old = { cachedAt: Date.now(), speciesById: {}, movesById: { wish: { description: "Old short summary" } } };
     const storage = {
-      getItem: vi.fn((key: string) => key.endsWith("mc-v5") ? JSON.stringify(old) : null),
+      getItem: vi.fn(() => JSON.stringify({ ...old, revision: "previous-release" })),
       setItem: vi.fn(), removeItem: vi.fn(),
     };
     const desc = "The Pokemon at the user's position recovers HP next turn.";

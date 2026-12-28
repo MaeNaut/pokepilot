@@ -1,3 +1,4 @@
+import { catalogUrl } from "./catalogUrl";
 import type { ItemIndexEntry, PokemonAbility, PokemonItem } from "../types";
 import { cleanLegacyDataCaches } from "./legacyDataCache";
 import { normalizeShowdownId } from "./showdownIds";
@@ -38,8 +39,8 @@ type ItemCatalog = {
 const POKEAPI_ITEM_SPRITES_URL =
   "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items";
 const POKEAPI_GEN9_ITEM_SPRITES_URL = `${POKEAPI_ITEM_SPRITES_URL}/gen9`;
-const ITEM_CATALOG_URL = "/data/showdown-items-md.json";
-const ABILITY_CATALOG_URL = "/data/showdown-abilities-md.json";
+const ITEM_CATALOG_URL = catalogUrl("/data/showdown-items-md.json");
+const ABILITY_CATALOG_URL = catalogUrl("/data/showdown-abilities-md.json");
 
 let itemCatalogPromise: Promise<ItemCatalog> | null = null;
 let abilityCatalogPromise: Promise<Map<string, PokemonAbility>> | null = null;

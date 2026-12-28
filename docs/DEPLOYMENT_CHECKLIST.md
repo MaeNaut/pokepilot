@@ -6,9 +6,17 @@ provider requirements.
 
 ## 1. Automated gate
 
-`.github/workflows/ci.yml` verifies pull requests without deploying. Pushes to
-`main` deploy the verified build with the lockfile-installed Wrangler only after
-lint, tests, build, dry run, and audit pass. Deployment then runs the unpaid
+Pushes to `main` and pull requests verify only. To approve a production release:
+1. Check the successful QA run, including **Verify deployed Champions data**.
+2. Fast-forward main to that exact develop SHA. Do not squash or create a merge
+   commit: a new SHA needs its own develop QA run.
+3. As repository owner, open Actions > CI > Run workflow on main, enter the
+   full 40-character SHA in `approved_sha`, and run. Only this dispatch can
+   deploy; an automatic push, a different SHA, a skipped or failed QA run,
+   or rerunning a push job cannot authorize it. Keep the environment branch
+   restrictions below. Collateral direct Wrangler deployments bypass this gate.
+
+CI repeats lint, tests, build, dry run, and audit. Deployment then runs the unpaid
 production authentication smoke test. A smoke-test failure is reported but does
 not automatically roll back a completed deployment. The initial analysis-gate
 cutover used a verified 465-second maintenance drain. Those one-time steps and
@@ -17,9 +25,9 @@ See `docs/ANALYSIS_OPERATIONS.md` for the migration record.
 
 Pushing `develop` runs `.github/workflows/qa.yml` and deploys only the separate
 `qa-pokepilot` Worker, after verification and QA D1 migrations. Missing QA OAuth,
-analysis or session secrets are reported as bootstrap only; a green deployment
-does not claim authenticated QA passed. Open a pull request to run CI, then merge
-into `main` to trigger production deployment. Version URL aliases are not
+analysis or session secrets fail the job. No paid AI calls are made.
+See [Champions updates](CHAMPIONS_UPDATES.md) for scheduled refreshes.
+Version URL aliases are not
 supported on the production Durable Object-owning Worker.
 
 ### Deployment credentials

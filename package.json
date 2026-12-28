@@ -12,6 +12,8 @@
     "dev:ai:fresh": "vite --mode ai-fresh",
     "data:locales": "node scripts/generate-pokeapi-locales.mjs",
     "data:showdown": "node scripts/generate-showdown-catalogs.mjs",
+    "champions:check": "node --import tsx scripts/champions-update.mjs",
+    "champions:qa": "tsx scripts/verify-champions-qa.ts && tsx scripts/qa-battle-usage.ts --base-url=https://qa-pokepilot.pokepilot-ai.workers.dev",
     "eval:ai": "tsx scripts/run-ai-evaluation.ts",
     "eval:matchup": "tsx scripts/run-matchup-analysis-qa.ts",
     "eval:threats": "tsx scripts/run-meta-threat-analysis-qa.ts",

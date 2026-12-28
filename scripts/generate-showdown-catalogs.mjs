@@ -45,7 +45,7 @@ function normalizeAssetId(value) {
 }
 
 async function fetchSource(url) {
-  const response = await fetch(url);
+  const response = await fetch(url, { signal: AbortSignal.timeout(60_000), redirect: "error" });
 
   if (!response.ok) {
     throw new Error(`Could not fetch ${url} (${response.status}).`);
@@ -440,16 +440,16 @@ export function buildRegulationMdSnapshot({
   return snapshot;
 }
 
-async function writeDataFile(filename, payload) {
+async function writeDataFile(filename, payload, directory = outputDirectory) {
   await writeFile(
-    resolve(outputDirectory, filename),
+    resolve(directory, filename),
     `${JSON.stringify(payload)}\n`,
     "utf8",
   );
 }
 
 // The Worker and the local estimate share a small projection, not the full species/move database.
-async function writeBattleReference(moves, abilities, regulation) {
+async function writeBattleReference(moves, abilities, regulation, root = projectRoot) {
   const ko = JSON.parse(await readFile(resolve(projectRoot, "src/i18n/data/ko-game-data.json"), "utf8"));
   const legal = new Set(regulation.abilityByPokemon.flatMap(([, ids]) => ids));
   const entryStageEffects = abilities
@@ -474,13 +474,14 @@ async function writeBattleReference(moves, abilities, regulation) {
     }
   }
   await writeFile(
-    resolve(projectRoot, "server", "battleReference.generated.json"),
+    resolve(root, "server", "battleReference.generated.json"),
     `${JSON.stringify({ targets, targetRules, fields, entryStageEffects })}\n`,
     "utf8",
   );
 }
 
-export async function generateShowdownCatalogs() {
+export async function generateShowdownCatalogs(root = projectRoot) {
+  const directory = resolve(root, "public/data");
   const [
     abilitySource,
     baseLearnsets,
@@ -532,26 +533,27 @@ export async function generateShowdownCatalogs() {
   }
 
   const abilities = normalizeAbilities(withChampionsText(rawAbilities, abilityText));
-  await mkdir(outputDirectory, { recursive: true });
+  await mkdir(directory, { recursive: true });
+  await mkdir(resolve(root, "server"), { recursive: true });
   await Promise.all([
-    writeBattleReference(moves, abilities, snapshot),
+    writeBattleReference(moves, abilities, snapshot, root),
     writeDataFile("showdown-battle-md.json", {
       species: battleSpecies,
       moves,
-    }),
+    }, directory),
     writeDataFile("showdown-items-md.json", {
       schemaVersion: 1,
       generatedAt,
       source: SOURCES.items,
       items: normalizeItems(withChampionsText(rawItems, itemText)),
-    }),
+    }, directory),
     writeDataFile("showdown-abilities-md.json", {
       schemaVersion: 1,
       generatedAt,
       source: SOURCES.abilities,
       abilities,
-    }),
-    writeDataFile("showdown-regulation-md.json", snapshot),
+    }, directory),
+    writeDataFile("showdown-regulation-md.json", snapshot, directory),
   ]);
 
   console.log("Generated compact Showdown catalogs and Regulation M-D snapshot.");

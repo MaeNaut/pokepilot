@@ -4,6 +4,10 @@ on:
   push:
     branches: [develop]
   workflow_dispatch:
+    inputs:
+      candidate:
+        description: "Expected develop SHA (optional for a manual QA run)"
+        type: string
 
 permissions:
   contents: read
@@ -20,6 +24,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - name: Reject superseded update candidates
+        env:
+          EXPECTED: ${{ inputs.candidate }}
+        run: '[[ -z "$EXPECTED" || "$EXPECTED" == "$GITHUB_SHA" ]]'
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -45,6 +53,8 @@ jobs:
     needs: verify
     if: github.repository == 'MaeNaut/pokepilot' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/develop'
     environment: Preview
+    outputs:
+      checked: ${{ steps.release.outputs.current == 'true' && steps.provision.outcome == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -108,7 +118,12 @@ jobs:
           NODE
           npm run verify:deployment -- --url https://qa-pokepilot.pokepilot-ai.workers.dev
 
+      - name: Verify deployed Champions data
+        if: steps.release.outputs.current == 'true'
+        run: npm run champions:qa
+
       - name: Check QA login and analysis provisioning without reading secret values
+        id: provision
         if: steps.release.outputs.current == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_QA_DEPLOY_TOKEN }}
@@ -125,6 +140,7 @@ jobs:
             console.log(`::warning::QA Worker deployed; login or analysis setup is incomplete. Missing: ${missing.join(', ')}`);
             appendFileSync(process.env.GITHUB_STEP_SUMMARY,
               `## QA bootstrap only\nLogin or analysis is not ready. Register these secrets on qa-pokepilot: ${missing.join(', ')}.\n`);
+            throw new Error('QA provisioning incomplete.');
           } else {
             const response = await fetch('https://qa-pokepilot.pokepilot-ai.workers.dev/api/auth/google', {
               redirect: 'manual', signal: AbortSignal.timeout(20000),
@@ -138,3 +154,21 @@ jobs:
               '## QA deployed\nGuest safeguards and Google login initiation passed. Authenticated browser QA remains a separate check.\n');
           }
           NODE
+
+  notify:
+    needs: [verify, deploy]
+    if: always() && github.repository == 'MaeNaut/pokepilot' && github.ref == 'refs/heads/develop' && inputs.candidate != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      issues: write
+    steps:
+      - name: Report candidate, never promote it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DEPLOYED: ${{ needs.deploy.outputs.checked }}
+        run: |
+          title="Champions: check failed or superseded"
+          if [[ "$DEPLOYED" == true ]]; then title="Champions: QA ready for owner review"; fi
+          gh issue create --title "$title (${GITHUB_SHA:0:10})" --body "Candidate $GITHUB_SHA. [QA checks]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) | [Data diff]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$GITHUB_SHA). Production has not been deployed. See docs/DEPLOYMENT_CHECKLIST.md."
