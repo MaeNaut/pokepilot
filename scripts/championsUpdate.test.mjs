@@ -76,6 +76,8 @@ describe("Champions refresh boundaries", () => {
     expect(guard).toContain("github.event_name == 'workflow_dispatch'");
     expect(guard).toContain("github.actor == github.repository_owner");
     expect(guard).toContain("inputs.approved_sha == github.sha");
+    expect(ci).toContain("runs?branch=develop&head_sha=$GITHUB_SHA");
+    expect(ci).toContain(".head_sha==env.GITHUB_SHA");
     expect(ci).toContain("Verify deployed Champions data");
     expect(workflow("qa")).toContain("Verify deployed Champions data");
   });
