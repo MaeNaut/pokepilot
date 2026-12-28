@@ -1,7 +1,11 @@
 # Champions updates
 
-Actions > Champions updates runs at 07:23 UTC (16:23 KST) daily, when
-the workflow itself is installed on main, or by manual dispatch from main.
+Actions > Champions updates runs daily at 07:23 UTC (16:23 KST), plus
+13:23 UTC (22:23 KST) on Wednesdays to catch delayed upstream data.
+The June-December 2026 [official feed](https://champions-news.pokemon-home.com/ko/json/list.json)
+listed regular patches on Wednesdays at 13:00-16:00 KST. This is an observed
+pattern, not a guaranteed release window. The workflow also runs when its
+file changes on main, or by manual dispatch from main.
 Scheduled runs can be delayed. Monitor the Actions schedule, especially on
 a public repository after prolonged inactivity. Keep Issues enabled.
 
