@@ -40,15 +40,23 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Check official rules, season, mechanics and upstream catalogs
         id: refresh
+        env:
+          CHAMPIONS_NOTICE_FILE: ${{ runner.temp }}/champions-notices.jsonl
         run: npm run champions:check -- --apply
+      - name: Verify official notice evidence
+        id: evidence
+        if: ${{ !cancelled() && (steps.refresh.outcome == 'success' || steps.refresh.outcome == 'failure') }}
+        env:
+          CHAMPIONS_NOTICE_FILE: ${{ runner.temp }}/champions-notices.jsonl
+        run: node --import tsx scripts/verify-champions-notices.mjs
       - name: Test candidate before publishing
-        if: steps.refresh.outputs.changed == 'true'
+        if: steps.evidence.outcome == 'success' && steps.refresh.outputs.changed == 'true'
         run: |
           npm run check:cloudflare
           npm run audit:all
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         id: files
-        if: steps.refresh.outputs.changed == 'true'
+        if: steps.evidence.outcome == 'success' && steps.refresh.outputs.changed == 'true'
         with:
           name: catalogs-${{ github.run_attempt }}
           retention-days: 1
@@ -62,7 +70,7 @@ jobs:
 
   publish:
     needs: inspect
-    if: needs.inspect.outputs.candidate != ''
+    if: needs.inspect.result == 'success' && needs.inspect.outputs.candidate != ''
     permissions:
       contents: write
       actions: write

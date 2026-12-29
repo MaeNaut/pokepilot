@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { writeFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
 import { parseBattleUsageIndex } from "../../src/api/battleUsageData.ts";
 
@@ -118,9 +119,52 @@ export async function readOfficial(config, { data, now = Date.now(), load = get,
   return { season, review, notices, roster, items };
 }
 
-export function logNotices(records) {
-  for (const line of records.map(noticeLog)) console.log(line);
-  console.log("ChampionsNoticeEndV1 " + records.length);
+export function noticeBlock(records) {
+  return [...records.map(noticeLog), "ChampionsNoticeEndV1 " + records.length].join("\n");
+}
+
+export function stageNotices(records, baseline) {
+  const block = noticeBlock(records);
+  if (!process.env.CHAMPIONS_NOTICE_FILE) return verifiedNoticeLines(block, baseline);
+  writeFileSync(process.env.CHAMPIONS_NOTICE_FILE, block, { flag: "wx" });
+  return [];
+}
+
+// Verify the serialized evidence, not the in-memory article used to produce it.
+// Return nothing to the caller until every record has passed.
+export function verifiedNoticeLines(block, baseline) {
+  const lines = block.split("\n");
+  const end = lines.pop();
+  if (!lines.length || end !== "ChampionsNoticeEndV1 " + lines.length) {
+    throw new Error("Missing or incomplete Champions notice block");
+  }
+  const seen = new Set();
+  const verified = [];
+  for (const line of lines) {
+    const prefix = "ChampionsNoticeV1 ";
+    if (!line.startsWith(prefix)) throw new Error("Unexpected notice record");
+    const record = JSON.parse(line.slice(prefix.length));
+    const { id, title, url, stAt, endAt, text, hash, changed } = record;
+    if (typeof id !== "string" || !/^\d+$/.test(id) || seen.has(id)) {
+      throw new Error("Invalid or duplicate notice ID");
+    }
+    seen.add(id);
+    if (url !== news + "page/" + id + ".html" || typeof title !== "string" || !title.trim() ||
+        typeof text !== "string" || !text.trim() || ![stAt, endAt].every(value =>
+          (typeof value === "string" || typeof value === "number") &&
+          /^\d+$/.test(value) && Number.isSafeInteger(Number(value))) ||
+        Number(endAt) <= Number(stAt) || typeof hash !== "string" || !/^[a-f0-9]{64}$/.test(hash)) {
+      throw new Error("Invalid notice fields: " + id);
+    }
+    // stAt and endAt can have different JSON types. Never coerce them for hashing.
+    if (digest(JSON.stringify([text, stAt, endAt])) !== hash) {
+      throw new Error("Notice SHA-256 mismatch: " + id);
+    }
+    if (changed !== (baseline[id] !== hash)) throw new Error("Incorrect notice review flag: " + id);
+    if (noticeLog(record) !== line) throw new Error("Noncanonical notice record: " + id);
+    verified.push(line.replace(prefix, "ChampionsVerifiedNoticeV1 "));
+  }
+  return [...verified, "ChampionsVerifiedEndV1 " + verified.length];
 }
 
 export async function sources(config, report) {

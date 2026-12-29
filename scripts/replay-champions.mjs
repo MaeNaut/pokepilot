@@ -1,7 +1,7 @@
 // Read-only replay. The public archive contains current revisions, not every original HTML version.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { logNotices, newsFeed, readOfficial, watchedNotices } from "./lib/championsSources.mjs";
+import { newsFeed, noticeBlock, readOfficial, stageNotices, verifiedNoticeLines, watchedNotices } from "./lib/championsSources.mjs";
 
 const feed = await newsFeed();
 const config = JSON.parse(readFileSync("scripts/champions-baseline.json", "utf8"));
@@ -20,25 +20,23 @@ for (const id of cases) {
 }
 assert.deepEqual([...selected], cases.filter(id => id !== "885"));
 
-const collected = new Map();
-function capture(records) {
-  for (const row of records) {
-    if (!selected.has(row.id)) continue;
-    const prior = collected.get(row.id);
-    if (prior) assert.equal(prior.hash, row.hash);
-    else collected.set(row.id, row);
-  }
-}
+let legacyRecords;
 await assert.rejects(readOfficial(legacy, {
-  data: feed, now: Date.parse("2026-11-25T07:30Z"), report: capture,
+  data: feed, now: Date.parse("2026-11-25T07:30Z"), report: rows => { legacyRecords = rows; },
 }), /Missing matching official item link/);
-assert.ok(collected.has("866") && collected.has("877") && collected.has("878"));
+verifiedNoticeLines(noticeBlock(legacyRecords), legacy.notices);
+const prior = new Map(legacyRecords.map(row => [row.id, row.hash]));
+assert.ok(prior.has("866") && prior.has("877") && prior.has("878"));
 console.log("M-C: captured evidence, catalog publication blocked");
+let records;
 const current = await readOfficial(config, {
-  data: feed, now: Date.parse("2026-12-27T07:30Z"), report: capture,
+  data: feed, now: Date.parse("2026-12-27T07:30Z"), report: rows => { records = rows; },
 });
 assert.equal(current.season, "M9");
 assert.equal(current.roster.length, 288);
 assert.equal(current.items.length, 178);
-assert.equal(collected.size, selected.size);
-logNotices([...selected].map(id => collected.get(id)));
+for (const row of records) {
+  if (prior.has(row.id)) assert.equal(prior.get(row.id), row.hash);
+}
+assert.deepEqual(records.map(row => row.id).sort(), [...selected].filter(id => id !== "866"));
+for (const line of stageNotices(records, config.notices)) console.log(line);

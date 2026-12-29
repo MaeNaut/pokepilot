@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
-  collectNotices, noticeLog, officialArticles, officialRoster, readOfficial, watchedNotices,
+  collectNotices, noticeBlock, noticeLog, officialArticles, officialRoster, readOfficial, verifiedNoticeLines, watchedNotices,
 } from "./lib/championsSources.mjs";
 import { compareCatalogs, compareSources, paths } from "./lib/championsReview.mjs";
 import { translateGameName } from "../src/i18n/gameTranslations";
@@ -49,6 +49,31 @@ describe("Champions notice evidence", () => {
     expect(JSON.parse(line.slice("ChampionsNoticeV1 ".length))).toEqual(next.records[0]);
     expect(() => noticeLog({ text: "x".repeat(33000) })).toThrow(/limit/);
     await expect(scan("", {})).rejects.toThrow(/Invalid official notice/);
+  });
+
+  it("verifies serialized notices before exposing any evidence, retaining numeric and string times", async () => {
+    const { records } = await collectNotices(setup, [patch, { ...patch, id: "908" }], 4000,
+      async () => "<article>수정 내용 ::warning:: ##[error]</article>");
+    const [a, b] = records;
+    const baseline = { [a.id]: a.hash };
+    const known = { ...a, changed: false };
+    const block = noticeBlock([known, b]);
+    const lines = verifiedNoticeLines(block, baseline);
+    expect(lines.at(-1)).toBe("ChampionsVerifiedEndV1 2");
+    expect(lines[0]).toMatch(/^ChampionsVerifiedNoticeV1 /);
+    expect(lines[0]).not.toMatch(/::|##\[/);
+    expect(JSON.parse(lines[0].slice("ChampionsVerifiedNoticeV1 ".length))).toEqual(known);
+    for (const delta of [
+      { text: b.text + "!" }, { stAt: String(b.stAt) }, { endAt: Number(b.endAt) }, { hash: "0".repeat(64) },
+    ]) {
+      expect(() => verifiedNoticeLines(noticeBlock([known, { ...b, ...delta }]), baseline))
+        .toThrow("Notice SHA-256 mismatch: 908");
+    }
+    for (const invalid of [
+      "", noticeBlock([]), block.slice(0, -1), block + "\n" + block, noticeBlock([known, known]),
+      noticeBlock([a]), noticeBlock([{ ...b, url: a.url }]), noticeBlock([{ ...b, endAt: null }]),
+      noticeBlock([{ ...b, text: "" }]), noticeBlock([{ ...b, hash: "invalid" }]),
+    ]) expect(() => verifiedNoticeLines(invalid, baseline)).toThrow();
   });
 
   it("preserves evidence but never guesses the item list on legacy rules pages", async () => {
@@ -123,6 +148,10 @@ describe("Champions refresh boundaries", () => {
     expect(daily).not.toMatch(/secrets\.|environment:|git push .*main|workflow run ci/);
     expect(daily).toContain("git push origin HEAD:refs/heads/develop");
     expect(daily).toContain("gh workflow run qa.yml --ref develop");
+    expect(daily).toContain("Verify official notice evidence");
+    expect(daily).toContain("node --import tsx scripts/verify-champions-notices.mjs");
+    expect(daily.match(/steps\.evidence\.outcome == 'success'/g)).toHaveLength(2);
+    expect(daily).toContain("needs.inspect.result == 'success' && needs.inspect.outputs.candidate");
     const ci = workflow("ci");
     const guard = ci.split("\n  deploy:")[1].split("environment:")[0];
     expect(guard).toContain("github.event_name == 'workflow_dispatch'");

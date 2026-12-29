@@ -2,7 +2,7 @@ name: Champions notice replay
 
 on:
   push:
-    branches: [test/champions-notice-replay]
+    branches: [test/champions-notice-replay, test/champions-notice-replay-verified]
 
 permissions:
   contents: read
@@ -23,4 +23,10 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run test:run -- scripts/championsUpdate.test.mjs
       - name: Replay archived official announcements without publishing
+        env:
+          CHAMPIONS_NOTICE_FILE: ${{ runner.temp }}/champions-notices.jsonl
         run: node --import tsx scripts/replay-champions.mjs
+      - name: Verify official notice evidence
+        env:
+          CHAMPIONS_NOTICE_FILE: ${{ runner.temp }}/champions-notices.jsonl
+        run: node --import tsx scripts/verify-champions-notices.mjs

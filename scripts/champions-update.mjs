@@ -1,7 +1,7 @@
 import { appendFile, copyFile, mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { generateShowdownCatalogs } from "./generate-showdown-catalogs.mjs";
-import { logNotices, sources } from "./lib/championsSources.mjs";
+import { sources, stageNotices } from "./lib/championsSources.mjs";
 import { compareCatalogs, compareSources, paths } from "./lib/championsReview.mjs";
 
 const read = async file => JSON.parse(await readFile(file, "utf8"));
@@ -14,7 +14,7 @@ const summary = async lines => {
   if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, text);
 };
 
-const current = await sources(config, process.env.GITHUB_ACTIONS === "true" ? logNotices : undefined);
+const current = await sources(config, records => stageNotices(records, config.notices));
 const { review, hold } = compareSources(config, current);
 await summary([
   "## Champions " + config.regulation + " / " + current.season,
