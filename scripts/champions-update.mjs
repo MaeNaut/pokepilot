@@ -1,7 +1,7 @@
 import { appendFile, copyFile, mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { generateShowdownCatalogs } from "./generate-showdown-catalogs.mjs";
-import { sources, stageNotices } from "./lib/championsSources.mjs";
+import { digest, sources, stageNotices } from "./lib/championsSources.mjs";
 import { compareCatalogs, compareSources, paths } from "./lib/championsReview.mjs";
 
 const read = async file => JSON.parse(await readFile(file, "utf8"));
@@ -14,8 +14,16 @@ const summary = async lines => {
   if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, text);
 };
 
-const current = await sources(config, records => stageNotices(records, config.notices));
+const localReview = [];
+const current = await sources(config, records => {
+  stageNotices(records, config.notices);
+  // Local dry runs have no GitHub history. Actions makes this decision after verification.
+  if (!process.env.CHAMPIONS_NOTICE_FILE) {
+    for (const row of records) if (row.changed) localReview.push("New or edited notice: " + row.url);
+  }
+});
 const { review, hold } = compareSources(config, current);
+review.push(...localReview);
 await summary([
   "## Champions " + config.regulation + " / " + current.season,
   "- Official: " + current.roster.length + " forms, " + current.items.length + " items",
@@ -47,7 +55,8 @@ try {
     for (const key of result.changed) await copyFile(join(dir, paths[key]), paths[key]);
   }
   if (process.env.GITHUB_OUTPUT) {
-    await appendFile(process.env.GITHUB_OUTPUT, "changed=" + changed + "\nreview=" + (review.length > 0) + "\n");
+    const source = digest(JSON.stringify([current.season, current.fingerprints]));
+    await appendFile(process.env.GITHUB_OUTPUT, "changed=" + changed + "\nreview=" + (review.length > 0) + "\nsource=" + source + "\n");
   }
 } finally {
   await rm(dir, { recursive: true, force: true });

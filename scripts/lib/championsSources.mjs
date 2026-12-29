@@ -88,7 +88,6 @@ export async function collectNotices(config, data, now, load = get) {
     notices[id] = hash;
     records.push({ id, title, url, stAt, endAt, hash, changed, text });
     if (kindTxt === "레귤레이션" && id !== config.id) review.push("New regulation: " + id);
-    if (changed) review.push("New or edited notice: " + url);
     if (id === config.id) ruleLinks = links;
   }
   return { notices, review, records, ruleLinks };

@@ -4,6 +4,7 @@ import {
   collectNotices, noticeBlock, noticeLog, officialArticles, officialRoster, readOfficial, verifiedNoticeLines, watchedNotices,
 } from "./lib/championsSources.mjs";
 import { compareCatalogs, compareSources, paths } from "./lib/championsReview.mjs";
+import { reviewHistory, reviewQueue } from "./lib/championsDecisions.mjs";
 import { translateGameName } from "../src/i18n/gameTranslations";
 import { createPokemonIndex } from "../src/api/pokemonIndex";
 import { normalizeShowdownSnapshot } from "../src/api/showdownData";
@@ -41,9 +42,9 @@ describe("Champions notice evidence", () => {
       return "<article><script>throw Error()</script>" + text + "</article>";
     });
     const first = await scan("도구 수정", {});
-    expect((await scan("도구   수정", first.notices)).review).toEqual([]);
+    expect((await scan("도구   수정", first.notices)).records[0].changed).toBe(false);
     const next = await scan("효과 수정\n::warning::bad ##[error]example", first.notices);
-    expect(next.review).toEqual(["New or edited notice: " + news + "905.html"]);
+    expect(next.records[0].changed).toBe(true);
     const line = noticeLog(next.records[0]);
     expect(line).not.toMatch(/::|##\[|\n|script|throw/);
     expect(JSON.parse(line.slice("ChampionsNoticeV1 ".length))).toEqual(next.records[0]);
@@ -90,6 +91,53 @@ describe("Champions notice evidence", () => {
     await expect(readOfficial(setup, { ...opts, data: [patch, season] })).rejects.toThrow(/regulation/);
     await expect(readOfficial(setup, { ...opts, data: [rule, patch] })).rejects.toThrow(/ranked season/);
     expect(seen).toEqual([["878", "905"], ["905"], ["878", "905"]]);
+  });
+});
+
+describe("Champions review history", () => {
+  const a = { id: "905", hash: "a".repeat(64), changed: true };
+  const b = { id: "908", hash: "b".repeat(64), changed: true };
+  const issue = { number: 10, user: { login: "github-actions[bot]" }, comments: 1,
+    title: "Champions: review official updates", state: "open" };
+  const entry = (row, status) => "ChampionsReviewV1 " + row.id + ":" + row.hash + " " + status;
+  const comment = (body, id = 1) => ({ id, user: { login: "MaeNaut" }, body });
+  const history = (comments, ticket = issue) => reviewHistory(async path =>
+    path.startsWith("issues?") ? [ticket] : comments);
+
+  it("remembers exact revisions through closure but requeues edits and new notices", async () => {
+    const comments = [comment([entry(a, "no-change"), entry(b, "no-change")].join("\r\n"))];
+    expect(reviewQueue([a, b], await history(comments))).toMatchObject({ pending: [], close: 10 });
+    const closed = await history(comments, { ...issue, state: "closed" });
+    expect(reviewQueue([a, b], closed)).toMatchObject({ pending: [], close: null });
+    const edited = { ...a, hash: b.hash };
+    expect(reviewQueue([edited, b, { ...b, id: "909" }], closed).pending)
+      .toEqual(["905:" + b.hash, "909:" + b.hash]);
+    expect(reviewQueue([a, b], await history([comment(entry(a, "no-change"))])).close).toBeNull();
+  });
+
+  it("waits for the effective time or new supporting evidence, not feed reordering", async () => {
+    const before = Date.parse("2026-12-31T23:59:59Z");
+    const { context } = reviewQueue([a, b], new Map(), "M9");
+    const decisions = await history([comment(entry(a, "scheduled 2027-01-01T00:00:00Z")),
+      comment(entry(b, "hold " + context), 2)]);
+    expect(reviewQueue([b, a], decisions, "M9", before).pending).toEqual([]);
+    expect(reviewQueue([a, b], decisions, "M9", before + 1000).pending).toEqual(["905:" + a.hash]);
+    expect(reviewQueue([a, b], decisions, "M10", before).pending).toEqual(["908:" + b.hash]);
+    expect(reviewQueue([b, { ...a, hash: b.hash }], decisions, "M9", before).pending).toHaveLength(2);
+  });
+
+  it("ignores other authors, unrelated tickets, malformed records and superseded decisions", async () => {
+    const ok = comment(entry(a, "applied 12345"));
+    expect(reviewQueue([a], await history([ok])).pending).toEqual([]);
+    for (const ticket of [{ ...issue, pull_request: {} }, { ...issue, title: "other" },
+      { ...issue, user: { login: "MaeNaut" } }]) {
+      expect((await history([ok], ticket)).size).toBe(0);
+    }
+    for (const comments of [[{ ...ok, user: { login: "other" } }], [comment(entry(a, "applied"))],
+      [comment(entry(a, "scheduled 2030-02-31T00:00:00Z"))], [comment(entry(a, "reopen"), 2), ok]]) {
+      expect(reviewQueue([a], await history(comments)).pending).toHaveLength(1);
+    }
+    await expect(reviewHistory(async () => { throw new Error("unavailable"); })).rejects.toThrow("unavailable");
   });
 });
 
@@ -149,6 +197,10 @@ describe("Champions refresh boundaries", () => {
     expect(daily).toContain("git push origin HEAD:refs/heads/develop");
     expect(daily).toContain("gh workflow run qa.yml --ref develop");
     expect(daily).toContain("Verify official notice evidence");
+    expect(daily).toContain("CHAMPIONS_REVIEW_HISTORY: github");
+    expect(daily).toContain("steps.refresh.outputs.review == 'true' || steps.evidence.outputs.review == 'true'");
+    expect(daily).toContain('if [[ "$FAILED" == false && "$REVIEW" == false ]]');
+    expect(daily).toContain('(.pull_request == null) and .user.login == "github-actions[bot]"');
     expect(daily).toContain("node --import tsx scripts/verify-champions-notices.mjs");
     expect(daily.match(/steps\.evidence\.outcome == 'success'/g)).toHaveLength(2);
     expect(daily).toContain("needs.inspect.result == 'success' && needs.inspect.outputs.candidate");

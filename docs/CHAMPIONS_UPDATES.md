@@ -89,8 +89,40 @@ Compare notices, official lists and upstream mechanics before editing
 own changes to that file. The lower notice ID includes the advance
 balance announcement for the current regulation. Check the Korean site
 if a feed entry disappears or an active season cannot be determined.
-After resolving, rerun the scan and close related issues. Repeated review
-or blocked runs share their open issue; consult the latest run summary.
+Local checks show all baseline differences, without private GitHub access.
+The scheduled scan and read-only replay additionally consult review history.
+
+### Notice decisions
+
+The verifier emits one `ChampionsReviewQueueV1` JSON object. Only its
+`pending` revisions need interpretation. A verified `changed:true` means
+different from the baseline, not necessarily unreviewed. The queue never
+suppresses regulation, upstream, missing-source, safety or failure checks.
+
+Append decisions as MaeNaut comments on the detector's
+`Champions: review official updates` issue. Keep the reasoning and evidence
+link in the same comment. Put each marker on a separate line, copying the
+exact key from pending; never calculate or guess it. The newest owner
+comment ID for a key wins, including on closed issues. Do not edit or delete
+the history. Use a new comment to correct a decision.
+
+- `ChampionsReviewV1 <id>:<hash> no-change`: no app changes are needed.
+- `ChampionsReviewV1 <id>:<hash> applied <QA-run-ID>`: only after confirming
+  the merged change, successful deployment and checks on that exact SHA.
+  Include the PR and QA links. This is an owner attestation, not a release
+  authorization or proof of production deployment.
+- `ChampionsReviewV1 <id>:<hash> scheduled <YYYY-MM-DDTHH:mm:ssZ>`: review
+  again at the first scan on or after the official effective time (UTC).
+- `ChampionsReviewV1 <id>:<hash> hold <context>`: recheck when the sorted
+  notice revisions, season or source fingerprints change. Copy the context
+  from the regular scan, not the historical replay.
+- `ChampionsReviewV1 <id>:<hash> reopen`: request a fresh review.
+
+Only the scheduled workflow closes a matching bot review ticket on a
+successful scan with no outstanding work. It never closes a blocked ticket.
+Read errors fail the scan; missing or malformed decisions do not grant an
+exemption. The agent cannot close issues or change the baseline. No additional
+write permission is granted to the detector's inspection job.
 
 At a regulation transition, follow [Regulation data](REGULATION_DATA.md).
 Review the actual effective date, eligibility, forms, item and move changes,

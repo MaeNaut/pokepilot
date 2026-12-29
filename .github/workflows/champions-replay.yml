@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: read
+  issues: read
 
 jobs:
   replay:
@@ -29,4 +30,6 @@ jobs:
       - name: Verify official notice evidence
         env:
           CHAMPIONS_NOTICE_FILE: ${{ runner.temp }}/champions-notices.jsonl
+          CHAMPIONS_REVIEW_HISTORY: github
+          GH_TOKEN: ${{ github.token }}
         run: node --import tsx scripts/verify-champions-notices.mjs

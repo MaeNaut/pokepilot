@@ -21,12 +21,16 @@ concurrency:
 jobs:
   inspect:
     if: github.repository == 'MaeNaut/pokepilot' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      issues: read
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs:
       base: ${{ steps.base.outputs.commit }}
       candidate: ${{ steps.files.outputs.artifact-id }}
-      review: ${{ steps.refresh.outputs.review }}
+      review: ${{ steps.refresh.outputs.review == 'true' || steps.evidence.outputs.review == 'true' }}
+      resolved: ${{ steps.evidence.outputs.close }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         id: base
@@ -48,6 +52,9 @@ jobs:
         if: ${{ !cancelled() && (steps.refresh.outcome == 'success' || steps.refresh.outcome == 'failure') }}
         env:
           CHAMPIONS_NOTICE_FILE: ${{ runner.temp }}/champions-notices.jsonl
+          CHAMPIONS_SOURCE: ${{ steps.refresh.outputs.source }}
+          CHAMPIONS_REVIEW_HISTORY: github
+          GH_TOKEN: ${{ github.token }}
         run: node --import tsx scripts/verify-champions-notices.mjs
       - name: Test candidate before publishing
         if: steps.evidence.outcome == 'success' && steps.refresh.outputs.changed == 'true'
@@ -110,7 +117,10 @@ jobs:
 
   review:
     needs: [inspect, publish]
-    if: always() && github.repository == 'MaeNaut/pokepilot' && github.ref == 'refs/heads/main' && (failure() || needs.inspect.outputs.review == 'true')
+    if: >-
+      always() && !cancelled() && github.repository == 'MaeNaut/pokepilot' && github.ref == 'refs/heads/main' &&
+      (failure() || needs.inspect.outputs.review == 'true' ||
+      (needs.inspect.result == 'success' && needs.inspect.outputs.review == 'false' && needs.inspect.outputs.resolved != ''))
     runs-on: ubuntu-latest
     timeout-minutes: 3
     permissions:
@@ -121,8 +131,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           FAILED: ${{ needs.inspect.result == 'failure' || needs.publish.result == 'failure' }}
+          REVIEW: ${{ needs.inspect.outputs.review }}
+          RESOLVED: ${{ needs.inspect.outputs.resolved }}
         run: |
+          set -euo pipefail
           title="Champions: review official updates"
+          if [[ "$FAILED" == false && "$REVIEW" == false ]]; then
+            [[ "$RESOLVED" =~ ^[1-9][0-9]*$ ]]
+            # Never close a PR, a failure report or a manually created ticket.
+            gh api "repos/$GH_REPO/issues/$RESOLVED" | jq -e --arg title "$title" \
+              '(.pull_request == null) and .user.login == "github-actions[bot]" and .title == $title and .state == "open"' >/dev/null
+            gh issue close "$RESOLVED" --reason completed --comment "All current notice decisions verified. [Scan]($GITHUB_SERVER_URL/$GITHUB_RUN_ID)"
+            exit 0
+          fi
           if [[ "$FAILED" == true ]]; then title="Champions: automatic update blocked"; fi
           existing=$(gh issue list --state open --limit 100 --json title,author --jq '.[] | select(.author.is_bot) | .title')
           if ! grep -Fxq "$title" <<< "$existing"; then
