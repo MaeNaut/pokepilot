@@ -938,6 +938,23 @@ describe("Champions damage calculator adapter", () => {
     });
   });
 
+  it.each([
+    ["Lightning Rod", "specialAttack", "Thunderbolt", "electric"],
+    ["Motor Drive", "speed", "Thunderbolt", "electric"],
+    ["Storm Drain", "specialAttack", "Surf", "water"],
+    ["Sap Sipper", "attack", "Energy Ball", "grass"],
+  ] as const)("keeps %s immunity at the boost cap", (ability, stat, name, type) => {
+    const move = { ...flamethrower, name, type, id: name.toLowerCase().replace(" ", "-") };
+    const attacker = createPokemon(garchomp, { move });
+    const target = createPokemon(incineroar, { ability: "Blaze" });
+    target.boosts[stat] = 6;
+    const unprotected = calculateChampionsDamage(attacker, target, field);
+    expect(unprotected.status === "ready" && unprotected.minDamage).toBeGreaterThan(0);
+    expect(calculateChampionsDamage(attacker, { ...target, ability }, field)).toMatchObject({
+      status: "ready", minDamage: 0, maxDamage: 0,
+    });
+  });
+
   it("reports immunity as zero damage without asking the engine for a KO chance", () => {
     const result = calculateChampionsDamage(
       createPokemon(garchomp, { move: bodySlam }),

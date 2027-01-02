@@ -167,6 +167,12 @@ describe("Champions refresh boundaries", () => {
     });
   });
 
+  it("flags item behavior changes even when the list of legal items is identical", () => {
+    const before = { ...config, fingerprints: { items: "same", itemMechanics: "old" } };
+    const after = { ...current, fingerprints: { items: "same", itemMechanics: "new" } };
+    expect(compareSources(before, after)).toEqual({ review: ["Changed source: itemMechanics"], hold: [] });
+  });
+
   it("suppresses timestamp churn but stages an actual accuracy change", () => {
     const candidate = structuredClone(original);
     candidate.regulation.generatedAt++;

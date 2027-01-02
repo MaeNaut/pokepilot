@@ -80,6 +80,20 @@ lists. Only M-D records go to the same verifier as the scheduled scan.
 The separate replay workflow runs only on dedicated test branches and is
 not an input to the regular update agent. No replay data is committed.
 
+## January 2027 review
+
+The [Showdown changes through 57ac552](https://github.com/smogon/pokemon-showdown/compare/6ac48d8b3c1c285bbaa47609d821bc5d8f4af117...57ac5524ef9dc2b2134f6cc677fcbcc8a63a4544)
+add ability announcements at stat caps and an explicit Champions Focus Punch
+condition. The calculator models a successful hit, not flinch or interruption
+events. Focus Punch retains 150 power and -3 priority. Tests cover damage
+immunity at +6 for the four affected legal abilities. Blocked Intimidate
+does not activate Adrenaline Orb. Track the Champions item script separately
+from the official item list so effect-only changes trigger review.
+
+Miniflare 5.20261217.1 pins ws 8.23.1. Remove the scoped ws override
+when updating to a Miniflare release that uses a patched version; verify
+the installed tree and run both audits before publishing.
+
 ## Review
 
 Run `npm run champions:check` locally for a dry run. Use

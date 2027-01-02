@@ -10,8 +10,9 @@
   "fingerprints": {
     "roster": "969baf2dfc3264c23e190e5f81a02b1ed05ad7b60976b4479512956f931ebbe5",
     "items": "f0cf12c6a8fab66cc4256360c7b49a82998038aba342cf19c012b08cbdf55bb8",
-    "scripts": "9271e6fdbbc66adeb6c0ae3e449b0b6e2542f50ddb97c3f6389059abc6d373ae",
-    "abilities": "938220f1903ff295f02759a29ae007abad71216c5a37f5e950681cea9e36873f",
+    "scripts": "e2d264c9b3fec46c5c2506d2719dbcf80a2443b0b8c109fbbb2f887d7e6631cf",
+    "abilities": "6a6b9f442d3d53bb55a55f692816b690f3f4aa58cb11085aa82ce92b684a0952",
+    "itemMechanics": "29badd444bd5a2cad8e06ba65503868a3336cc163e95a15b88db32bbdc4fbc9c",
     "calc": "0.12.0"
   }
 }

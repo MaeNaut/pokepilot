@@ -480,7 +480,7 @@ async function writeBattleReference(moves, abilities, regulation, root = project
   );
 }
 
-export async function generateShowdownCatalogs(root = projectRoot) {
+export async function generateShowdownCatalogs(root = projectRoot, itemMechanics) {
   const directory = resolve(root, "public/data");
   const [
     abilitySource,
@@ -495,7 +495,7 @@ export async function generateShowdownCatalogs(root = projectRoot) {
     fetchSource(SOURCES.abilities),
     fetchJson(SOURCES.baseLearnsets),
     fetchSource(SOURCES.championsFormats),
-    fetchSource(SOURCES.championsItems),
+    itemMechanics ?? fetchSource(SOURCES.championsItems),
     fetchSource(SOURCES.championsLearnsets),
     fetchSource(SOURCES.items),
     fetchJson(SOURCES.pokedex),

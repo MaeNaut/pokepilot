@@ -41,7 +41,7 @@ const staging = resolve(".tmp");
 const dir = await mkdtemp(join(staging, "champions-"));
 if (dirname(dir) !== staging) throw new Error("Invalid staging path");
 try {
-  await generateShowdownCatalogs(dir);
+  await generateShowdownCatalogs(dir, current.itemMechanics);
   const result = compareCatalogs(await load("."), await load(dir), current);
   const changed = result.changed.length > 0;
   await summary([

@@ -168,9 +168,9 @@ export function verifiedNoticeLines(block, baseline) {
 
 export async function sources(config, report) {
   const official = await readOfficial(config, { report });
-  const [calc, scripts, abilities, index] = await Promise.all([
+  const [calc, scripts, abilities, itemMechanics, index] = await Promise.all([
     get("https://registry.npmjs.org/@smogon%2fcalc/latest"),
-    get(mod + "scripts.ts"), get(mod + "abilities.ts"),
+    get(mod + "scripts.ts"), get(mod + "abilities.ts"), get(mod + "items.ts"),
     get("https://championsbattledata.com/api"),
   ]);
   const usage = JSON.parse(index);
@@ -179,10 +179,11 @@ export async function sources(config, report) {
     return { format, season: snapshot.season, date: snapshot.sourceDate, count: snapshot.sets.length };
   });
   return {
-    ...official, formats,
+    ...official, formats, itemMechanics,
     fingerprints: {
       roster: digest(JSON.stringify(official.roster)), items: digest(JSON.stringify(official.items)),
-      scripts: digest(scripts), abilities: digest(abilities), calc: JSON.parse(calc).version,
+      scripts: digest(scripts), abilities: digest(abilities), itemMechanics: digest(itemMechanics),
+      calc: JSON.parse(calc).version,
     },
   };
 }
